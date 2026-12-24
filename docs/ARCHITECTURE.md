@@ -108,13 +108,38 @@ dans la rue que ceux de `options.boosts`.
 
 **Passages secrets.** `src/core/Passage.ts` en place un par trajet, dans la partie du milieu, et vide la
 rue autour. `state.signal` perd une barre à chaque distance de `GAME_CONFIG.passages.signal` : c'est
-l'indice. Chaque ville a son geste : sauter puis sauter encore pendant le rebond (`bounce`), pousser plus
-loin que le bord (`edge`), se baisser au-dessus (`duck`). S'il est bon, `state.bonus` s'ouvre : pas de
-messages, pas d'obstacles, des files d'objets à ramasser. Au retour, `followBonus` décale l'arrivée et le
-directeur, pour que le détour ne compte ni dans le chemin ni dans la difficulté.
+l'indice. Chaque ville a son geste, `passage.enter`. S'il est bon, `state.bonus` s'ouvre : pas de messages,
+pas d'obstacles, des files d'objets à ramasser. Au retour, `followBonus` décale l'arrivée et le directeur,
+pour que le détour ne compte ni dans le chemin ni dans la difficulté.
+
+| `enter`  | Le geste                                                          | Où       |
+| -------- | ----------------------------------------------------------------- | -------- |
+| `bounce` | sauter dessus, puis sauter encore pendant le rebond               | Genève   |
+| `edge`   | pousser à gauche, plus loin que le bord                           | New York |
+| `duck`   | se baisser au-dessus                                              | Paris    |
+| `scan`   | passer dessus le téléphone levé                                   | Tokyo    |
+| `dance`  | faire trois pas de côté dessus                                    | Mumbai   |
+| `header` | sauter dessous                                                    | Rio      |
+| `follow` | prendre les mêmes virages qu'un chat, qui trotte devant (`Chase`) | Le Caire |
 
 **Grands finals.** Sur la fin du dernier niveau d'une ville, le `Director` pioche dans les patterns de
 `level.finale` au lieu de ceux de la ville.
+
+## Ce qui ne vient pas tout droit
+
+`src/core/motion.ts` dit où l'on voit un obstacle quand le joueur en est à une certaine distance. Pour
+les règles, rien ne change : il croise le joueur à `z`, dans son couloir.
+
+- `crosses` : un piéton attend au bord, puis traverse. Il arrive dans son couloir au moment du choc.
+- `bounces` : un ballon. Le hasard décide s'il croise le joueur au sol (on saute) ou en l'air (on se
+  baisse).
+- `behind` : un véhicule qui double. Il klaxonne (`honk`), des flèches s'allument au sol dans son couloir,
+  il passe, puis se rabat sur la chaussée une fois devant. Se jeter dessus pendant qu'il passe fait mal
+  aussi. Il ne freine pour personne : `runsOver` permet au directeur de laisser sa route libre.
+
+**L'écran sali.** Certains obstacles (`splash`) et la mousson (`city.monsoon`) couvrent l'écran du
+téléphone : `state.smear`. Un glissement sur le côté l'essuie. D'ici là, on peut baisser le téléphone,
+mais pas répondre.
 
 ## Messages qui se répondent
 
@@ -159,7 +184,7 @@ pour que le choc arrive quand ils remplissent l'écran. Une fois dépassés, ils
 caméra au lieu d'être traversés.
 
 **Chutes.** Un choc ne change rien aux règles, c'est du spectacle. L'obstacle percuté sort de la
-circulation et joue sa chute (`FALLS` dans `falls.ts` : salto, toupie, vitre brisée...), certaines de
+circulation et joue sa chute (`FALLS` dans `fallList.ts` : salto, toupie, vitre brisée...), certaines de
 ses pièces partent de leur côté, des morceaux giclent. Le joueur trébuche selon ce qu'il a percuté.
 En fin de partie, la caméra se couche et le téléphone file sur le trottoir : `GameScene` attend 1,7 s
 avant l'écran de fin. Les chutes avancent au temps réel, elles continuent quand la simulation s'arrête.
@@ -170,31 +195,43 @@ fenêtres) et leur donne un matériau qui éclaire.
 
 **Mondes secrets.** `StreetView` prépare deux décors, la ville et le monde de son passage, et bascule de
 l'un à l'autre (`visit`). Un monde se compose comme une ville, dans `STREET_SETS`, avec ses couleurs
-(`WORLDS`) et sa lumière (`WORLD_AMBIENCES`).
+(`WORLDS`) et sa lumière (`WORLD_AMBIENCES`). Le nœud `crowd` de ses modèles danse, et `pixels` dessine
+le tout en gros carrés (la borne d'arcade de Tokyo).
 
 **Mains et photos.** Les mains sont modélisées en 3D, puis photographiées une fois au démarrage avec
 la lumière de la rue (`PhotoStudio.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
-Les photos à liker sont prises au même moment, à partir des modèles de la rue (`PHOTO_MANIFEST`), et les
-vues des villes et des mondes secrets pour les menus aussi (`placePictures.ts`).
-En mode gaucher, les deux mains sont dessinées dans un repère retourné (`PhoneHands.ts`).
+En mode gaucher, elles sont dessinées dans un repère retourné (`PhoneHands.ts`).
+Les photos à liker (`PHOTO_MANIFEST`) et les vues des villes pour les menus sont tirées d'avance, avec la
+page `tools/pictures.html`, et rangées dans `public/assets`. Les fabriquer en jeu demanderait de charger
+toutes les villes.
 
 | Fichier de `src/render/street3d` | Rôle                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
 | `Stage.ts`                       | canvas three.js partagé entre les parties, lumières, brume   |
 | `camera.ts`                      | perspective de `layout.ts` traduite en caméra 3D             |
-| `streetSets.ts`                  | composition de chaque ville et de chaque monde secret        |
+| `streets/`, `streetSets.ts`      | composition de chaque ville, et des mondes secrets           |
 | `Scenery.ts`                     | tronçons de 21 m assemblés puis répétés en boucle, véhicules |
 | `ambiences.ts`, `Rain.ts`        | lumière selon l'heure et le temps, pluie                     |
 | `ArrivalGate.ts`                 | l'arrivée d'un niveau                                        |
 | `Ride.ts`                        | guidon et traits de vitesse de la trottinette                |
 | `ObstacleActors.ts`              | obstacles et bonus : position, démarche, choc, placeholders  |
-| `falls.ts`, `Debris.ts`          | chute de chaque obstacle, morceaux projetés                  |
+| `fallList.ts`                    | la chute de chaque obstacle, et ses morceaux                 |
+| `falls.ts`, `Debris.ts`          | les mouvements des chutes, les morceaux projetés             |
 | `PlayerFall.ts`                  | faux pas du joueur, chute finale, téléphone qui lui échappe  |
 | `models.ts`                      | chargement des `.glb`, matériaux communs                     |
+| `sharpness.ts`                   | netteté de l'image selon ce que le téléphone arrive à suivre |
 
 **Performances.** Les modèles n'ont ni texture ni matériau à eux, donc chaque tronçon de rue se
 dessine en un seul appel. Les petits détails des façades (nœud `fine`) disparaissent au-delà de trois
-tronçons. `?debug=1` affiche les images par seconde.
+tronçons. `?debug=1` affiche les images par seconde. Viser 120 000 triangles à l'écran au plus
+(Paris en a 150 000, c'est la limite).
+
+**Une ville à la fois.** `loadCity` (`src/render/cityModels.ts`) charge ce qu'il faut pour jouer dans une
+ville, passage et final compris. `travel` (`src/scenes/travel.ts`) passe d'une scène à l'autre : il dit
+où l'on va si le chargement se voit, puis rend la mémoire de la ville quittée.
+
+**Netteté.** Quand le jeu passe sous 48 images par seconde pendant deux secondes, `Sharpness` dessine un
+peu moins de points. Il remonte quand le téléphone respire, et n'insiste pas si ça n'a servi à rien.
 
 **Modèles.** Ils sont générés par les scripts de `assets/source/blender` et exportés dans
 `public/assets/models`. Mode d'emploi : [assets/source/blender](../assets/source/blender/README.md).
@@ -212,13 +249,14 @@ Chaque ville a son air, et c'est l'arrangement qui raconte la partie. `moodOf(st
 | combo x2, x3, x5          | percussions, puis clarinette, puis étincelles                                  |
 | le stress monte           | un tic-tac s'installe, la mélodie tangue                                       |
 | dernière vie              | un cœur bat                                                                    |
-| passage secret            | un autre air, le même pour tous les niveaux bonus                              |
+| passage secret            | un autre air, commun aux niveaux bonus, sauf si le monde a le sien             |
 | pause, ou tutoriel arrêté | tout est étouffé                                                               |
 | chute finale              | l'orchestre s'arrête comme un disque qu'on freine, il ne reste que la sonnerie |
 
 | Fichier     | Rôle                                                                                |
 | ----------- | ----------------------------------------------------------------------------------- |
-| `tunes.ts`  | les partitions, en texte : accords, mélodie, basse, percussions, tempo              |
+| `scores/`   | les partitions, une par ville, en texte : accords, mélodie, basse, percussions      |
+| `tunes.ts`  | leur format, leur liste, et comment on les déroule                                  |
 | `mood.ts`   | l'ambiance selon l'état de la partie                                                |
 | `Band.ts`   | les instruments, la « porte » qui étouffe la rue, l'écho des façades                |
 | `player.ts` | le lecteur : place les notes 0,2 s à l'avance, enchaîne les airs, freine à la chute |
@@ -243,12 +281,12 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
   lancer `build.py`, puis passer l'entrée du manifeste en `model(...)`. `npm test` vérifie que sa
   forme respecte sa règle : un obstacle à sauter reste au ras du sol, un obstacle à esquiver ne
   déborde pas de ses couloirs, on passe accroupi sous les autres.
-- **Une chute** : une entrée dans `FALLS` (`street3d/falls.ts`). Sans elle, l'obstacle s'envole en
+- **Une chute** : une entrée dans `FALLS` (`street3d/fallList.ts`). Sans elle, l'obstacle s'envole en
   tournoyant.
-- **Un décor pour une ville** : une entrée dans `STREET_SETS` (`street3d/streetSets.ts`). Sans elle,
-  la ville a des blocs gris à ses couleurs.
-- **Un air pour une ville** : une entrée dans `TUNES` (`src/music/tunes.ts`). Sans elle, la ville
-  joue celui de Genève. `npm test` vérifie que les mesures sont complètes et que les notes tenues
+- **Un décor pour une ville** : un fichier dans `street3d/streets`, et sa ligne dans `STREET_SETS`
+  (`street3d/streetSets.ts`). Sans lui, la ville a des blocs gris à ses couleurs.
+- **Un air pour une ville** : un fichier dans `src/music/scores`, et sa ligne dans `TUNES`
+  (`src/music/tunes.ts`). Sans lui, la ville joue celui de Genève. `npm test` vérifie que les mesures sont complètes et que les notes tenues
   vont avec leur accord.
 - **Un réglage du joueur** : un champ dans `Settings` (`src/platform/settings.ts`), son nom dans
   `STRINGS.settings`, et une clé dans `src/ui/settings.ts`.
@@ -256,8 +294,10 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
   ligne dans `MenuScene.home`.
 - **Un boost** : son nom dans `boostSchema`, ses chiffres dans `GAME_CONFIG.boosts`, son objet dans
   `obstacles.json` (`effect.boost`), son effet dans `Simulation`, puis un test.
-- **Un monde secret** : deux tronçons et un horizon dans `assets/source/blender/passages.py`, une entrée
+- **Un monde secret** : deux tronçons et un horizon modélisés dans `assets/source/blender`, une entrée
   dans `STREET_SETS`, `WORLDS` et `WORLD_AMBIENCES`.
+- **Une trajectoire** (`moves`) : sa valeur dans `obstacleSchema`, son chemin dans `sightingOf`
+  (`src/core/motion.ts`), puis un test.
 - **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications et les
   `caption` du tutoriel.
 
@@ -267,6 +307,4 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
 - L'aide sur le geste attendu est affichée sur chaque notification (`hint`), à retirer ou
   rendre optionnelle après les playtests.
 - Les unités de distance sont des « unités de jeu » (u), réglées au ressenti.
-- Tous les modèles sont chargés d'un coup au démarrage (4 Mo), avec une barre de progression. À découper
-  par ville s'il en vient une quatrième.
 - Pas d'ombres portées : un rond sombre sous chaque obstacle suffit à le poser au sol.

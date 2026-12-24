@@ -128,8 +128,10 @@ npm run test:watch   # en continu
 - `tests/pause.test.ts` : partie figée, compte à rebours, même partie avec ou sans pauses.
 - `tests/tutorial.test.ts` : ordre des étapes, attente du joueur, jamais de choc quoi qu'il fasse.
 - `tests/gestures.test.ts` : reconnaissance des swipes, taps, appuis longs.
+- `tests/motion.test.ts` : foule qui traverse, ballons, véhicules de derrière, écran à essuyer.
 - `tests/levels.test.ts` : arrivées, étoiles, déblocage, et chaque niveau joué par deux joueurs
   automatiques (`tests/bot.ts`). Un bon joueur doit arriver 8 fois sur 10, un joueur moyen 4 fois.
+- `tests/difficulty.test.ts` : la difficulté monte par petites marches, de ville en ville.
 - `tests/progress.test.ts` : classement, totaux, relecture d'une sauvegarde abîmée ou ancienne.
 - `tests/conversations.test.ts` : suites et déclencheurs des messages.
 - `tests/boosts.test.ts`, `tests/passages.test.ts` : boosts, passages secrets, niveaux bonus, finals.
@@ -138,6 +140,7 @@ npm run test:watch   # en continu
 - `tests/content.test.ts` : validité de tout le contenu JSON.
 - `tests/street3d.test.ts` : cadrage de la caméra 3D, chargement des modèles, gabarit des obstacles,
   chute du joueur.
+- `tests/sharpness.test.ts` : quand la netteté baisse, et quand elle remonte.
 
 **Reproduire un bug signalé** : lancer avec la graine du rapport (`?seed=...`), puis écrire un
 test dans `simulation.test.ts` qui rejoue la situation avec `sim.spawnObstacle(...)` et

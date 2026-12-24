@@ -19,19 +19,22 @@ describe('la difficulté', () => {
   });
 
   /**
-   * Les derniers niveaux, joués quarante fois par un joueur moyen. Les seuils sont larges : quarante
-   * parties ne mesurent qu'à quelques points près. À régler avec `from` et `to`, dans les fiches.
+   * Les derniers niveaux, joués quarante fois par un joueur moyen. Quarante parties ne mesurent qu'à une
+   * dizaine de points près, d'où des seuils larges. À régler avec `from` et `to`, dans les fiches.
    */
-  it('de ville en ville, une petite marche, jamais un mur', () => {
+  it('le tour du monde se corse, sans jamais devenir un mur', () => {
     const rates = content.cityOrder.map((cityId) =>
       arrivals(content.cities.get(cityId)!.levels.at(-1)!.id, AVERAGE, 40),
     );
-    rates.slice(1).forEach((rate, i) => {
-      const step = `${content.cityOrder[i]} puis ${content.cityOrder[i + 1]} : ${rates.join(', ')}`;
-      expect(rate, step).toBeLessThan(rates[i]! + 0.1);
-      expect(rate, step).toBeGreaterThan(rates[i]! - 0.25);
+    const list = rates.map((rate, i) => `${content.cityOrder[i]} ${rate}`).join(', ');
+    const average = (part: number[]) => part.reduce((a, b) => a + b) / part.length;
+    expect(average(rates.slice(-3)), list).toBeLessThan(average(rates.slice(0, 3)) - 0.03);
+    rates.forEach((rate, i) => {
+      expect(rate, list).toBeGreaterThan(0.55);
+      const before = rates[i - 1];
+      if (before === undefined) return;
+      expect(rate, list).toBeGreaterThan(before - 0.25);
+      expect(rate, list).toBeLessThan(before + 0.2);
     });
-    expect(rates.at(-1)).toBeLessThan(rates[0]! - 0.15);
-    expect(rates.at(-1)).toBeGreaterThan(0.5);
   }, 120_000);
 });

@@ -22,7 +22,7 @@
   "patterns": [
     {
       "id": "tuktuk",
-      "weight": 2.4,
+      "weight": 1.9,
       "spawns": [
         {
           "obstacle": "tuktuk",
@@ -32,7 +32,7 @@
     },
     {
       "id": "bread",
-      "weight": 1.5,
+      "weight": 1.2,
       "spawns": [
         {
           "obstacle": "bread-rider",
@@ -129,7 +129,6 @@
     {
       "id": "convoy",
       "minDifficulty": 0.3,
-      "weight": 1.3,
       "spawns": [
         {
           "obstacle": "tuktuk",
@@ -280,7 +279,7 @@
       "brief": "Le bateau part quand il est plein. Il est plein.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.56,
+      "to": 0.54,
       "light": "dusk",
       "clock": "17:25",
       "arrival": "felucca",
@@ -292,7 +291,7 @@
       "brief": "Tu ne connais ni l'un ni l'autre.",
       "length": 1950,
       "from": 0.15,
-      "to": 0.66,
+      "to": 0.65,
       "light": "night",
       "clock": "20:30",
       "arrival": "wedding",

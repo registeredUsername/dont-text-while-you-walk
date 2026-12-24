@@ -52,7 +52,10 @@ export class Stage {
     canvas.className = 'street';
     canvas.style.display = 'none';
     scale.canvas.before(canvas);
-    scale.on('resize', this.fit, this);
+    scale.on('resize', () => {
+      this.fit();
+      this.draw(); // en pause, personne d'autre ne le ferait
+    });
     this.fit();
   }
 
@@ -84,8 +87,12 @@ export class Stage {
     this.lastFrame = now;
     // Avant de dessiner, jamais après : changer la taille du canvas l'efface.
     if (changed) this.fit();
-    this.renderer.render(this.scene, this.camera);
+    this.draw();
     return this.sharpness.scale < scale ? this.sharpness.fps : undefined;
+  }
+
+  private draw(): void {
+    this.renderer.render(this.scene, this.camera);
   }
 
   /** Suit la taille et la position du canvas de Phaser (rotation, clavier, barre d'adresse). */

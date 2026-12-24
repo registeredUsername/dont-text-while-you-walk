@@ -4,22 +4,28 @@ Tous les modèles du jeu sont générés par ces scripts, puis exportés dans `p
 `.glb` sont versionnés : **pas besoin de Blender pour jouer ou coder**, seulement pour changer un
 modèle.
 
-| Fichier        | Contenu                                                        |
-| -------------- | -------------------------------------------------------------- |
-| `build.py`     | lance la génération                                            |
-| `obstacles.py` | obstacles et bonus de toutes les villes                        |
-| `parisians.py` | obstacles de Paris, et la manif de son grand final             |
-| `finals.py`    | grands finals de Genève et de New York                         |
-| `boosts.py`    | boosts à ramasser, guidon de la trottinette                    |
-| `passages.py`  | passages secrets : entrées, décors, objets                     |
-| `arrivals.py`  | arrivées des niveaux                                           |
-| `hands.py`     | mains du joueur, téléphone perdu                               |
-| `street.py`    | ce que les villes partagent : trottoir, vitrines, lettres...   |
-| `geneva.py`    | Genève : façades, lampadaire, tram, horizon                    |
-| `newyork.py`   | New York : façades, taxis, food truck, métro, horizon          |
-| `paris.py`     | Paris : immeubles, colonne Morris, kiosque, horizon            |
-| `palette.py`   | couleurs communes                                              |
-| `toykit.py`    | formes de base (boîte, cylindre, boule...) et export en `.glb` |
+| Fichier                                           | Contenu                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------- |
+| `build.py`                                        | lance la génération                                             |
+| `obstacles.py`                                    | obstacles communs, obstacles de Genève et de New York, bonus    |
+| `parisians.py`                                    | obstacles de Paris, et la manif de son grand final              |
+| `tokyoites.py`                                    | obstacles de Tokyo, et son matsuri                              |
+| `mumbaikars.py`                                   | obstacles de Mumbai, et Holi                                    |
+| `cariocas.py`                                     | obstacles de Rio, et le carnaval                                |
+| `cairenes.py`                                     | obstacles du Caire, et la noce                                  |
+| `finals.py`                                       | grands finals de Genève et de New York                          |
+| `boosts.py`                                       | boosts à ramasser, guidon de la trottinette                     |
+| `passages.py`                                     | passages secrets de Genève, New York et Paris                   |
+| `pixels.py`, `studio.py`, `stadium.py`, `tomb.py` | ceux de Tokyo, Mumbai, Rio et du Caire                          |
+| `arrivals.py`                                     | arrivées des trois premières villes, et ce que toutes partagent |
+| `hands.py`                                        | mains du joueur, téléphone perdu                                |
+| `street.py`                                       | ce que les villes partagent : trottoir, vitrines, lettres...    |
+| `geneva.py`                                       | Genève : façades, lampadaire, tram, horizon                     |
+| `newyork.py`                                      | New York : façades, taxis, food truck, métro, horizon           |
+| `paris.py`                                        | Paris : immeubles, colonne Morris, kiosque, horizon             |
+| `tokyo.py`, `mumbai.py`, `rio.py`, `cairo.py`     | les autres villes : rue, véhicules, horizon, arrivées           |
+| `palette.py`                                      | couleurs communes                                               |
+| `toykit.py`                                       | formes de base (boîte, cylindre, boule...) et export en `.glb`  |
 
 ## Installer (une fois)
 
@@ -74,19 +80,23 @@ window.__game.scene.getScene('Game').sim.spawnObstacle('granny', 1, 30); // id, 
 - **Une couleur par face**, ni texture ni matériau. Les obstacles sont vifs, le décor est pastel.
 - **Noms de pièces** reconnus par le jeu : `leg_l`, `leg_r`, `arm_l`, `arm_r` (animées à la marche),
   `glass` (translucide), `puff-*` (bouffées qui montent), `flame` (vacille et éclaire la nuit), `fine`
-  (détails dessinés seulement de près), `beacon` (dans un horizon : ne s'allume que le soir),
+  (détails dessinés seulement de près), `beacon` (dans un horizon : ne s'allume que le soir), `hop` (un
+  ballon qui rebondit sur place), `crowd` (dans un monde secret : des gens qui dansent),
   `sidewalk`, `road`, `line` (prennent les couleurs de la ville). La couleur `WARM` s'allume le soir :
   vitrines, fenêtres, lanternes. Un obstacle peut avoir d'autres
   pièces à part (`walker`, `dog`, `umbrella`...), pour qu'elles s'envolent seules lors d'un choc : voir
-  `FALLS` dans `src/render/street3d/falls.ts`.
+  `FALLS` dans `src/render/street3d/fallList.ts`.
 - **Variantes** : une fonction peut renvoyer plusieurs modèles, le jeu en choisit un par obstacle
   (les trois piétons, les deux touristes).
+- **Véhicules qui doublent** (`moves` : `behind`) : retournés. Leur pare-chocs avant est en `y = 0`, ils
+  s'étendent vers le joueur (`y < 0`), et on en voit l'arrière.
 - **Mains** : seule exception au repère, elles sont en pixels du jeu (1 unité = 100 px).
 - **Poids** : viser moins de 2 000 triangles et 50 Ko par obstacle.
 
 ## Ajouter un modèle d'obstacle
 
-1. Écrire une fonction dans `obstacles.py` et l'ajouter à `MODELS`, en bas du fichier.
+1. Écrire une fonction dans `obstacles.py`, ou dans le module de sa ville, et l'ajouter à `MODELS`, en bas
+   du fichier.
 2. Lancer `build.py` avec son nom.
 3. Dans `src/render/assetManifest.ts`, remplacer l'entrée `placeholder` par
    `model('mon-obstacle', { width, height, elevation })`.
