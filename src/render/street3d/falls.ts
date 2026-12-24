@@ -61,6 +61,22 @@ const FALLS: Readonly<Record<string, Fall>> = {
     parts: { boat: 'tossed' },
     debris: { colors: [0x6ec1ee, 0x3e97cf, 0xfbf8f1], count: 36, size: 0.06 },
   },
+  'obstacle.tourist-selfie': {
+    all: 'thrown',
+    parts: { stick: 'tossed' },
+    debris: { colors: [0xffc93c, 0xfbf8f1], count: 8, size: 0.05 },
+  },
+  'obstacle.steam-vent': {
+    all: 'tossed',
+    parts: { puff: 'gone' },
+    debris: { colors: [0xfffbf2, 0xede6da], count: 44, size: 0.11 },
+  },
+  'obstacle.food-cart': {
+    all: 'spun',
+    parts: { umbrella: 'tossed' },
+    debris: { colors: [0xe8a95b, 0xb9452f, 0xffc93c], count: 26, size: 0.075 },
+  },
+  'obstacle.low-barrier': { all: 'flipped' },
 };
 
 export const fallOf = (assetKey: string): Fall => FALLS[assetKey] ?? { all: 'tossed' };
@@ -132,7 +148,7 @@ const MOTIONS = {
   }),
   /** Une poussette, un chariot : la toupie, toutes roues au sol. */
   spun: ({ t, side, push }: Flight): Pose => ({
-    x: side * 1.3 * (1 - exp(-1.8 * t)),
+    x: side * 2.2 * (1 - exp(-1.8 * t)),
     y: arc(t, 0.4, 0.18),
     ahead: glide(t, push * 1.15),
     yaw: side * 3 * PI * easeOut(over(t, 1.3)),
@@ -142,6 +158,12 @@ const MOTIONS = {
     y: (0.06 - height) * slam(over(t, 0.7)),
     ahead: glide(t, push * 0.9),
     pitch: -(PI / 2) * easeOut(over(t, 0.5)),
+  }),
+  /** Une barrière prise dans les tibias : un tour complet, et elle retombe sur ses pieds. */
+  flipped: ({ t, push }: Flight): Pose => ({
+    y: arc(t, 0.6, 0.7),
+    ahead: glide(t, push * 0.8),
+    pitch: -2 * PI * easeOut(over(t, 0.6)),
   }),
   /** Quelqu'un qui sursaute. */
   hopped: ({ t }: Flight): Pose => ({
@@ -225,6 +247,11 @@ export class Falling {
       }: Pose = MOTIONS[motion](flight);
       group.position.set(center.x + x, center.y + y, center.z - ahead);
       group.rotation.set(pitch, yaw, roll);
+      if (motion === 'spun') {
+        // Encore debout quand on le rattrape : il rapetisse avant de traverser la caméra.
+        const depth = ahead - center.z - this.root.position.z;
+        group.scale.setScalar(clamp((depth - 0.5) / 0.8, 0.001, 1));
+      }
       // Bras et jambes moulinent en l'air.
       const flail = motion === 'thrown' ? 1.2 * (1 - over(this.t, 1.2)) : 0;
       limbs.forEach((limb, i) => (limb.rotation.x = flail * sin(this.t * 24 + i * 1.7)));

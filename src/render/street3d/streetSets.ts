@@ -1,6 +1,6 @@
 /**
  * Composition du décor, ville par ville. La rue est faite de tronçons de 21 m qui reviennent en
- * boucle. Une ville sans décor à elle reçoit des blocs gris à ses couleurs (New York).
+ * boucle. Une ville sans décor à elle reçoit des blocs gris à ses couleurs.
  *
  * Positions en mètres : `x` depuis le milieu du trottoir, `z` depuis le début du tronçon.
  */
@@ -9,7 +9,8 @@ export const CHUNK_LENGTH = 21;
 /** Où se posent les façades : à gauche au bord du trottoir, à droite de l'autre côté de la rue. */
 export const FACADE_X = { left: -2.7, right: 11.6 } as const;
 
-export const GROUND_MODEL = 'assets/models/street/ground.glb';
+/** Le sol de Genève, prêté aux villes sans décor. */
+export const PLAIN_GROUND = 'assets/models/geneva/ground.glb';
 
 export interface Prop {
   model: string;
@@ -26,7 +27,11 @@ export interface StreetChunk {
   crosswalk?: boolean;
 }
 
-export interface Tram {
+/** Un véhicule qui repasse en boucle : tram, taxi, bus. */
+export interface Vehicle {
+  model: string;
+  variant?: number;
+  length: number;
   x: number;
   /** 1 = vient vers le joueur, -1 = part devant lui. */
   heading: 1 | -1;
@@ -37,10 +42,12 @@ export interface Tram {
 }
 
 export interface StreetSet {
+  /** Deux variantes : sans et avec passage piéton. */
+  ground: string;
   /** Modèle et largeur (m) de chaque façade. */
   facades: Record<string, { model: string; width: number }>;
   chunks: StreetChunk[];
-  tram: { model: string; length: number; lines: Tram[] };
+  traffic: Vehicle[];
   backdrop: string;
 }
 
@@ -56,8 +63,26 @@ const kerb = (firstVariant: 0 | 1): Prop[] => [
   { model: geneva('tree'), x: 10.1, z: 16.5, variant: firstVariant },
 ];
 
+const tram = { model: geneva('tram'), length: 14.6 };
+
+const newYork = (name: string): string => `assets/models/newyork/${name}.glb`;
+
+/** Lampadaires en crosse et arbres roux, en bordure d'avenue. */
+const avenue = (variant: 0 | 1): Prop[] => [
+  { model: newYork('street-lamp'), x: 2.2, z: 3.4 },
+  { model: newYork('tree'), x: 2.08, z: 13.6, variant },
+  { model: newYork('street-lamp'), x: 2.2, z: 19.4 },
+  { model: newYork('tree'), x: 10.3, z: 4.5, variant: 1 - variant },
+  { model: newYork('tree'), x: 10.3, z: 15, variant },
+];
+
+const taxi = { model: newYork('taxi'), length: 4.5 };
+const car = { model: newYork('car'), length: 4.5 };
+const bus = { model: newYork('bus'), length: 9.3 };
+
 export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
   geneva: {
+    ground: geneva('ground'),
     facades: {
       pink: { model: geneva('facade-pink'), width: 8.4 },
       cream: { model: geneva('facade-cream'), width: 8.4 },
@@ -84,25 +109,83 @@ export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
         props: kerb(0),
       },
     ],
-    tram: {
-      model: geneva('tram'),
-      length: 14.6,
-      lines: [
-        { x: 4.35, heading: 1, speed: 8, start: 80, every: 190 },
-        { x: 7.75, heading: -1, speed: 10, start: 26, every: 260 },
-      ],
-    },
+    traffic: [
+      { ...tram, x: 4.35, heading: 1, speed: 8, start: 80, every: 190 },
+      { ...tram, x: 7.75, heading: -1, speed: 10, start: 26, every: 260 },
+    ],
     backdrop: geneva('backdrop'),
+  },
+
+  'new-york': {
+    ground: newYork('ground'),
+    facades: {
+      tenement: { model: newYork('facade-tenement'), width: 8.4 },
+      glass: { model: newYork('facade-glass'), width: 8.4 },
+      deco: { model: newYork('facade-deco'), width: 8.4 },
+      brownstone: { model: newYork('facade-brownstone'), width: 6.3 },
+      loft: { model: newYork('facade-loft'), width: 6.3 },
+      jazz: { model: newYork('facade-jazz'), width: 6.3 },
+      corner: { model: newYork('facade-corner'), width: 6.3 },
+    },
+    chunks: [
+      {
+        left: ['brownstone', 'tenement', 'jazz'],
+        right: ['loft', 'glass', 'corner'],
+        props: [
+          ...avenue(0),
+          { model: newYork('hydrant'), x: 2.12, z: 6.2 },
+          { model: newYork('trash-bags'), x: 2.2, z: 10.4 },
+          { model: newYork('food-truck'), x: 3.95, z: 4.6 },
+          { model: newYork('taxi'), x: 3.8, z: 14.6 },
+        ],
+      },
+      {
+        left: ['loft', 'deco', 'corner'],
+        right: ['brownstone', 'tenement', 'jazz'],
+        props: [
+          ...avenue(1),
+          { model: newYork('traffic-light'), x: 2.2, z: 7.4 },
+          { model: newYork('news-boxes'), x: 2.2, z: 5 },
+          { model: newYork('trash-bags'), x: 2.2, z: 17.2 },
+          { model: newYork('car'), x: 3.8, z: 0.8, variant: 1 },
+          { model: newYork('car'), x: 3.8, z: 14.2, variant: 2 },
+        ],
+        crosswalk: true,
+      },
+      {
+        left: ['corner', 'glass', 'brownstone'],
+        right: ['brownstone', 'deco', 'loft'],
+        props: [
+          ...avenue(0),
+          { model: newYork('subway'), x: 2.08, z: 5.6 },
+          { model: newYork('hydrant'), x: 2.12, z: 18.2 },
+          { model: newYork('taxi'), x: 3.8, z: 2 },
+          { model: newYork('car'), x: 3.8, z: 8.6, variant: 0 },
+        ],
+      },
+    ],
+    traffic: [
+      { ...taxi, x: 5.95, heading: 1, speed: 9, start: 24, every: 130 },
+      { ...car, x: 5.95, heading: 1, speed: 9, start: 46, every: 130, variant: 1 },
+      { ...taxi, x: 5.95, heading: 1, speed: 9, start: 74, every: 130 },
+      { ...bus, x: 5.95, heading: 1, speed: 9, start: 100, every: 130 },
+      { ...taxi, x: 8.15, heading: -1, speed: 11, start: 12, every: 120 },
+      { ...taxi, x: 8.15, heading: -1, speed: 11, start: 30, every: 120 },
+      { ...car, x: 8.15, heading: -1, speed: 11, start: 62, every: 120, variant: 2 },
+      { ...taxi, x: 8.15, heading: -1, speed: 11, start: 92, every: 120 },
+    ],
+    backdrop: newYork('backdrop'),
   },
 };
 
 /** Tous les modèles de décor, à charger au démarrage. */
 export function sceneryModels(): string[] {
   const own = Object.values(STREET_SETS).flatMap((set) => [
+    set.ground,
     ...Object.values(set.facades).map((f) => f.model),
     ...set.chunks.flatMap((chunk) => chunk.props.map((prop) => prop.model)),
-    set.tram.model,
+    ...set.traffic.map((vehicle) => vehicle.model),
     set.backdrop,
   ]);
-  return [GROUND_MODEL, ...own];
+  return [PLAIN_GROUND, ...own];
 }

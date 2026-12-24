@@ -38,7 +38,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.add
-      .text(cx, 300, 'prototype · placeholders', {
+      .text(cx, 300, 'prototype', {
         fontFamily: UI_FONT,
         fontSize: '26px',
         color: '#8e8e93',

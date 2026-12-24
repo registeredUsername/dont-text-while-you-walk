@@ -90,13 +90,14 @@ export class PlayerFall {
 
     // Le téléphone file devant en tournoyant, retombe sur sa tranche et vibre encore.
     const flight = clamp((t - 0.05) / 0.75, 0, 1);
+    const ahead = 1 - (1 - flight) ** 2;
     const spin = (1 - flight) ** 1.5;
     const buzz = flight === 1 && (t * 2.2) % 1 < 0.45 ? 0.03 * sin(t * 95) : 0;
     this.phone.visible = t > 0.05;
     this.phone.position.set(
       view.cameraLane + 0.12 * side * flight,
-      lerp(0.9, 0.3, flight) + 3.4 * flight * (1 - flight),
-      -lerp(0.35, OUT_OF_REACH, flight),
+      lerp(0.5, 0.3, flight) + 3 * flight * (1 - flight),
+      -lerp(0.45, OUT_OF_REACH, ahead),
     );
     this.phone.rotation.set(-0.22 - 11 * spin, side * 5 * spin + 0.15, 0.12 * side + buzz);
   }

@@ -158,6 +158,12 @@ class Part:
         bpy.data.meshes.remove(mesh)
         return self
 
+    def moved(self, at, turn=0):
+        """Déplace toute la pièce, tournée de `turn` degrés autour de la verticale."""
+        matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn), 4, "Z")
+        bmesh.ops.transform(self.bm, matrix=matrix, verts=self.bm.verts)
+        return self
+
     def front(self, x, z, w, h, color, y=0.0):
         """Rectangle plat tourné vers la rue, centré en `x`, posé en `z` : un détail à 2 triangles."""
         x0, x1 = x - w / 2, x + w / 2

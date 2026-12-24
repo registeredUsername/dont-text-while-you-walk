@@ -45,11 +45,11 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.scaffolding': model('scaffolding', { width: 3, height: 2, elevation: 1.46 }),
   // Au ras du sol : il faut sauter.
   'obstacle.dog-leash': model('dog-leash', { width: 3, height: 0.1, elevation: 0.3 }),
-  'obstacle.low-barrier': { type: 'placeholder', color: 0xff6b00, width: 3, height: 0.4 },
+  'obstacle.low-barrier': model('low-barrier', { width: 3, height: 0.55 }),
   'obstacle.puddle': model('puddle', { width: 1.8, height: 0.08 }),
-  'obstacle.tourist-selfie': { type: 'placeholder', color: 0xf2c14e, width: 0.6, height: 1.7 },
-  'obstacle.steam-vent': { type: 'placeholder', color: 0xdddddd, width: 0.7, height: 1.6 },
-  'obstacle.food-cart': { type: 'placeholder', color: 0xc0392b, width: 1.7, height: 1.4 },
+  'obstacle.tourist-selfie': model('tourist-selfie', { width: 0.8, height: 2.1 }),
+  'obstacle.steam-vent': model('steam-vent', { width: 0.8, height: 2 }),
+  'obstacle.food-cart': model('food-cart', { width: 1.7, height: 2.5 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
 };

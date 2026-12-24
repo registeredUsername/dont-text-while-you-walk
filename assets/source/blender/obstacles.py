@@ -1,4 +1,4 @@
-"""Les obstacles et bonus de geneva.json. Un modèle par clé `assetKey` (voir assetManifest.ts).
+"""Les obstacles et bonus des deux villes. Un modèle par clé `assetKey` (voir assetManifest.ts).
 
 Conventions : l'avant du modèle est vers y = 0, le modèle s'étend vers l'arrière (y > 0). Le jeu
 place cet avant exactement là où la simulation calcule la collision. Les nœuds `leg_*` et `arm_*`
@@ -9,6 +9,7 @@ sont animés par le jeu, le nœud `glass` est translucide. Une pièce nommée à
 import math
 
 from palette import *
+from street import write
 from toykit import Part, ground_faces, shade
 
 
@@ -372,6 +373,174 @@ def puddle():
     return [[body, boat]]
 
 
+def tourist():
+    """Le touriste au selfie : chemise à fleurs, couronne en mousse, perche tendue vers le joueur."""
+
+    def stick(hand, end, turn):
+        part = Part("stick")
+        part.tube([hand, end], 0.016, INK, sides=5)
+        part.ball(0.05, hand, INK)
+        x, y, z = end
+        part.box(0.34, 0.035, 0.19, (x, y, z), INK, bevel=0.012, rot=(-14, 0, turn))
+        part.box(0.29, 0.012, 0.15, (x, y + 0.024, z + 0.02), SKY, rot=(-14, 0, turn))
+        part.cyl(0.03, 0.02, (x - 0.1, y - 0.015, z + 0.13), WARM, sides=6, rot=(90, 0, 0))
+        return part
+
+    def shades(body, y):
+        for side in (-1, 1):
+            body.box(0.13, 0.03, 0.1, (side * 0.085, y - 0.235, 1.435), INK, bevel=0.015)
+        body.box(0.1, 0.025, 0.02, (0, y - 0.235, 1.5), INK)
+        body.box(0.13, 0.02, 0.045, (0, y - 0.222, 1.33), WHITE)
+
+    y = 0.4
+    man = person(
+        0xF26B5E, 0xE9D3A4, None, at=(0, y), shoes=WHITE, arms=("swing", (0.35, 0.08, 1.5))
+    )
+    body = man[0]
+    for a, z, color in ((-100, 0.7, YELLOW), (-60, 0.92, WHITE), (-125, 1.02, WHITE), (-75, 0.62, SKY), (-95, 1.12, YELLOW), (-40, 0.72, YELLOW), (-145, 0.8, SKY)):  # fmt: skip
+        r, angle = 0.255 - 0.1 * max(0, z - 0.78), math.radians(a)
+        body.ball(0.045, (r * math.cos(angle), y + 0.8 * r * math.sin(angle), z), color)
+    shades(body, y)
+    foam = 0x74D3A8
+    body.cyl(0.25, 0.1, (0, y + 0.02, 1.56), foam, r2=0.235, sides=12)
+    for k in range(7):
+        a = math.radians(-90 + (k - 3) * 30)
+        base = (0.2 * math.cos(a), y + 0.02 + 0.2 * math.sin(a), 1.62)
+        tilt = (-38 * math.sin(a), 38 * math.cos(a), 0)
+        body.cyl(0.05, 0.24, base, foam, r2=0.008, sides=5, rot=tilt)
+    body.box(0.2, 0.1, 0.14, (0, y - 0.25, 0.84), INK, bevel=0.02)
+    body.cyl(0.055, 0.07, (0, y - 0.29, 0.91), STEEL, rot=(90, 0, 0), sides=8)
+    for side in (-1, 1):
+        body.tube([(side * 0.08, y - 0.22, 0.96), (side * 0.12, y - 0.1, 1.2)], 0.012, INK, sides=4)
+
+    lady = person(0x5BC0BE, 0x3F5D8C, 0xE8B64C, at=(0, y), skirt=True, shoes=RED, arms=((-0.33, 0.3, 1.62), (0.34, 0.08, 1.46)))  # fmt: skip
+    body = lady[0]
+    shades(body, y)
+    body.cyl(0.36, 0.03, (0, y + 0.03, 1.64), 0xF7DFA0, sides=14)
+    body.cyl(0.21, 0.15, (0, y + 0.05, 1.66), 0xF7DFA0, r2=0.17, sides=10)
+    body.cyl(0.215, 0.05, (0, y + 0.05, 1.67), RED, sides=10)
+    for dx in (-0.035, 0.035):  # le V de la victoire
+        body.tube([(-0.36, 0.28, 1.72), (-0.36 + dx, 0.27, 1.83)], 0.017, SKIN, sides=4)
+    body.box(0.26, 0.1, 0.28, (-0.24, y - 0.12, 0.6), WHITE, bevel=0.02)
+    heart = [(0, -0.07), (0.08, 0.02), (0.075, 0.06), (0.04, 0.08), (0, 0.05)]
+    heart += [(-x, z) for x, z in heart[3:0:-1]]
+    body.prism(heart, 0.02, (-0.24, y - 0.185, 0.73), RED)
+    return [
+        [*man, stick((0.36, 0.05, 1.55), (0.24, -0.3, 1.98), -14)],
+        [*lady, stick((0.35, 0.05, 1.5), (0.2, -0.3, 1.92), -12)],
+    ]
+
+
+def steam_vent():
+    """La cheminée orange et blanche posée sur une conduite qui fuit. Les nœuds `puff` montent."""
+    body, y = Part("body"), 0.34
+    body.cyl(0.42, 0.03, (0, y, 0), INK, sides=12)
+    body.cyl(0.33, 0.12, (0, y, 0.03), IRON, sides=10)
+    for k in range(5):
+        r = 0.25 - 0.012 * k
+        body.cyl(
+            r, 0.24, (0, y, 0.15 + k * 0.24), WHITE if k % 2 else ORANGE, r2=r - 0.012, sides=10
+        )
+    body.cyl(0.215, 0.05, (0, y, 1.35), ORANGE, sides=10)
+    body.cyl(0.16, 0.01, (0, y, 1.4), INK, sides=10)
+    parts = [body.cull(ground_faces)]
+    for k in range(5):
+        puff = Part(f"puff-{k}", pivot=(0, y, 1.4))
+        puff.ball(0.27, (0, y, 1.4), 0xFFFBF2 if k % 2 else 0xEDE6DA, rot=(k * 40, k * 70, 0))
+        parts.append(puff)
+    return [parts]
+
+
+def food_cart():
+    """Le chariot à hot-dogs, son parasol et son vendeur moustachu."""
+    body, y = Part("body"), 0.42
+    body.box(1.4, 0.72, 0.6, (0, y, 0.34), STEEL, bevel=0.03)
+    body.box(1.5, 0.82, 0.06, (0, y, 0.94), WHITE)
+    body.box(1.3, 0.03, 0.42, (0, y - 0.37, 0.44), RED)
+    write(body, "HOT DOG", 0, 0.54, 0.22, YELLOW, y=y - 0.39)
+    for x in (-0.46, 0.46):
+        for wy in (y - 0.28, y + 0.28):
+            body.cyl(0.19, 0.09, (x - 0.045, wy, 0.19), INK, rot=(0, 90, 0), sides=12)
+            body.cyl(0.09, 0.11, (x - 0.055, wy, 0.19), YELLOW, rot=(0, 90, 0), sides=8)
+    body.box(0.5, 0.5, 0.18, (-0.42, y + 0.05, 1.0), STEEL, top=(0.94, 0.9))
+    for k, (color, cap) in enumerate(((RED, WHITE), (YELLOW, WHITE))):
+        body.cyl(0.06, 0.2, (0.5 + k * 0.14, y - 0.24, 1.0), color, sides=8)
+        body.cyl(0.05, 0.1, (0.5 + k * 0.14, y - 0.24, 1.2), cap, r2=0.01, sides=6)
+    # Le hot-dog géant, en équilibre sur le comptoir.
+    bun, x0, z = 0xE8A95B, 0.1, 1.09
+    for dy in (-0.085, 0.085):
+        body.tube([(x0 - 0.24, y - 0.1 + dy, z), (x0 + 0.24, y - 0.1 + dy, z)], 0.085, bun, sides=8)
+        for end in (-0.24, 0.24):
+            body.ball(0.085, (x0 + end, y - 0.1 + dy, z), bun)
+    body.tube(
+        [(x0 - 0.33, y - 0.1, z + 0.06), (x0 + 0.33, y - 0.1, z + 0.06)], 0.07, 0xB9452F, sides=8
+    )
+    for end in (-0.33, 0.33):
+        body.ball(0.07, (x0 + end, y - 0.1, z + 0.06), 0xB9452F)
+    wave = [(x0 - 0.28 + k * 0.08, y - 0.1 + 0.03 * (-1) ** k, z + 0.135) for k in range(8)]
+    body.tube(wave, 0.018, YELLOW, sides=4)
+
+    umbrella = Part("umbrella")
+    pole, rim, sides = (0.05, y + 0.12), 0.84, 8
+    umbrella.cyl(0.025, 1.4, (*pole, 1.0), WHITE, sides=6)
+    ring = [
+        (
+            0.0 + rim * math.cos(math.tau * k / sides),
+            pole[1] + rim * math.sin(math.tau * k / sides),
+            2.1,
+        )
+        for k in range(sides)
+    ]
+    top = (0.0, pole[1], 2.5)
+    for k in range(sides):
+        a, b = ring[k], ring[(k + 1) % sides]
+        color = YELLOW if k % 2 else BLUE
+        umbrella.poly([a, b, top], color)
+        umbrella.poly([b, a, top], shade(color, 0.72))
+        low = [(px, py, 1.98) for px, py, _ in (b, a)]
+        umbrella.poly([a, *low[::-1], b], color)
+        umbrella.poly([b, *low, a], shade(color, 0.72))
+    umbrella.ball(0.05, (0.0, pole[1], 2.53), RED)
+
+    vendor = person(WHITE, 0x4A5872, 0x4A3227, at=(0.42, y + 0.72), skin=SKIN_TAN, arms=((0.2, y + 0.36, 1.06), (0.66, y + 0.36, 1.06)), prefix="vendor_")  # fmt: skip
+    man = vendor[0]
+    man.box(0.3, 0.02, 0.44, (0.42, y + 0.55, 0.62), RED, bevel=0.005)
+    man.box(0.18, 0.05, 0.045, (0.42, y + 0.475, 1.36), 0x4A3227, bevel=0.015)
+    man.prism(
+        [(-0.17, 0), (0.17, 0), (0.13, 0.17), (-0.13, 0.17)], 0.16, (0.42, y + 0.68, 1.68), WHITE
+    )
+    for part in vendor:  # il ne lâche pas son chariot
+        body.join(part)
+    return [[body.cull(ground_faces), umbrella]]
+
+
+def low_barrier():
+    """La barrière de chantier à rayures, à sauter."""
+    body, y = Part("body"), 0.14
+    half, low, high = 1.47, 0.27, 0.48
+    n = 13
+    step = 2 * half / n
+    for k in range(n):  # rayures en biais
+        x0, lean = -half + k * step, 0.09
+        a, b = max(-half, x0 - lean), min(half, x0 + step + lean)
+        points = [
+            (a, low),
+            (min(half, x0 + step - lean), low),
+            (b, high),
+            (min(half, max(-half, x0 + lean)), high),
+        ]
+        body.prism(points, 0.06, (0, y - 0.03, 0), WHITE if k % 2 else ORANGE)
+    body.box(2 * half, 0.075, 0.03, (0, y, high - 0.01), 0xD96A1E)
+    for x in (-1.1, 0, 1.1):
+        for dy in (-0.13, 0.13):
+            body.tube([(x, y + dy, 0.0), (x, y, low + 0.06)], 0.026, IRON, sides=5)
+        body.box(0.08, 0.34, 0.03, (x, y, 0), IRON)
+    for x in (-1.25, 1.25):
+        body.cyl(0.055, 0.035, (x, y, high + 0.01), INK, sides=8)
+        body.ball(0.055, (x, y, high + 0.055), WARM, scale=(1, 1, 0.8))
+    return [[body.cull(ground_faces)]]
+
+
 def coffee():
     body = Part("body")
     z = 0.8
@@ -421,6 +590,10 @@ MODELS = {
     "obstacles/scaffolding": scaffolding,
     "obstacles/dog-leash": dog_leash,
     "obstacles/puddle": puddle,
+    "obstacles/tourist-selfie": tourist,
+    "obstacles/steam-vent": steam_vent,
+    "obstacles/food-cart": food_cart,
+    "obstacles/low-barrier": low_barrier,
     "obstacles/coffee": coffee,
     "obstacles/free-wifi": free_wifi,
 }

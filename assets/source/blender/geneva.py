@@ -1,19 +1,13 @@
-"""Le décor de Genève : sol, façades, arbre, lampadaire, tram, horizon.
-
-Profil de la rue, en mètres depuis le milieu du trottoir (les 3 couloirs vont de -1,5 à 1,5) :
-  -2,7 façades | trottoir | 2,6 bordure | chaussée et rails | 9,35 bordure | trottoir | 11,6 façades
-"""
+"""Le décor de Genève : sol, façades, arbres, lampadaire, tram, horizon."""
 
 import math
 import random
 
 from obstacles import face
 from palette import *
+from street import CHUNK, ROAD_Z, across, crossing, pavement, ridge, shop, strip, tree
 from toykit import Part, ground_faces, shade
 
-CHUNK = 21.0  # longueur d'un tronçon de rue (m), voir src/render/street3d/streetSets.ts
-SLAB = 2.1  # une dalle : 6 unités de jeu
-ROAD_Z = -0.12
 TRACKS = (4.35, 7.75)  # axes des deux voies de tram
 
 
@@ -22,40 +16,8 @@ TRACKS = (4.35, 7.75)  # axes des deux voies de tram
 
 def ground(crosswalk):
     """Sol d'un tronçon. Les nœuds sidewalk, road et line prennent les couleurs de la ville."""
-    rng = random.Random(12 + crosswalk)
-    names = ("sidewalk", "road", "line", "rails", "detail")
-    walk, road, line, rails, detail = (Part(name) for name in names)
-
-    def strip(part, x0, x1, y0, y1, tint, z=0.0):
-        part.poly([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], tint)
-
-    def tone(low=0.93, high=1.0):
-        return shade(0xFFFFFF, rng.uniform(low, high))
-
-    columns = [(-1.46, -0.52), (-0.48, 0.48), (0.52, 1.46)]
-    for i in range(round(CHUNK / SLAB)):
-        y0, y1 = i * SLAB, (i + 1) * SLAB
-        joint = y0 + 0.05
-        for x0, x1 in columns:
-            strip(walk, x0, x1, y0, joint, shade(0xFFFFFF, 0.8))
-            strip(walk, x0, x1, joint, y1, tone())
-        for half in range(2):  # petits pavés le long des façades et des arbres
-            a, b = y0 + half * SLAB / 2, y0 + (half + 1) * SLAB / 2
-            strip(walk, -2.7, -1.54, a, b, tone(0.82, 0.88))
-            strip(walk, 1.54, 2.6, a, b, tone(0.82, 0.88))
-            strip(walk, 9.5, 11.6, a, b, tone(0.9, 1.0))
-    for x in (-1.5, -0.5, 0.5, 1.5):
-        w = 0.04 if abs(x) > 1 else 0.02
-        strip(line, x - w, x + w, 0, CHUNK, 0xFFFFFF)
-
-    granite = 0xEFE8DA
-    for i in range(round(CHUNK / SLAB)):
-        y0, y1 = i * SLAB, (i + 1) * SLAB
-        tint = shade(granite, rng.uniform(0.93, 1))
-        strip(detail, 2.6, 2.8, y0, y1, tint)
-        strip(detail, 9.35, 9.5, y0, y1, tint)
-        detail.poly([(9.35, y1, ROAD_Z), (9.35, y0, ROAD_Z), (9.35, y0, 0), (9.35, y1, 0)], STONE)
-
+    walk, line, detail = pavement(12 + crosswalk, paving=(0.82, 0.88), kerb=0xEFE8DA)
+    road, rails = Part("road"), Part("rails")
     x = 2.8
     for axis in TRACKS:  # chaussée, plus claire sous les voies
         strip(road, x, axis - 1.15, 0, CHUNK, 0xFFFFFF, ROAD_Z)
@@ -67,10 +29,8 @@ def ground(crosswalk):
         strip(road, a, axis + 1.15, 0, CHUNK, 0xDADADA, ROAD_Z)
         x = axis + 1.15
     strip(road, x, 9.35, 0, CHUNK, 0xFFFFFF, ROAD_Z)
-    if crosswalk:  # en Suisse, les passages piétons sont jaunes
-        for k in range(7):
-            x0 = 3.0 + k * 0.9
-            strip(detail, x0, x0 + 0.5, 8, 11.2, YELLOW, ROAD_Z + 0.012)
+    if crosswalk:
+        crossing(detail, YELLOW)  # en Suisse, les passages piétons sont jaunes
     else:
         middle = sum(TRACKS) / 2
         for k in range(5):
@@ -82,12 +42,6 @@ def ground(crosswalk):
 # ---------------------------------------------------------------------------- façades
 
 SHOP, FLOOR = 3.3, 2.6  # hauteur du rez-de-chaussée et d'un étage
-
-
-def across(part, points, thickness, at, color, **kw):
-    """Contour (y, z) dans le plan perpendiculaire à la façade : enseignes, drapeaux, toits."""
-    x, y, z = at
-    return part.prism(points, thickness, (x + thickness / 2, y, z), color, rot=(0, 0, 90), **kw)
 
 
 def window(b, fine, x, z, w, h, trim, frame, glass, shutter=None, drop=0.0, flowers=None):
@@ -130,73 +84,6 @@ def balcony(b, fine, x, z, w, panel):
         for k in range(1, round(w / 0.24)):
             fine.box(0.04, 0.04, 0.84, (x - w / 2 + k * 0.24, -0.83, z), IRON)
     b.box(w + 0.02, 0.09, 0.06, (x, -0.83, z + 0.84), IRON)
-
-
-def awning(b, x, w, z, colors):
-    n = max(4, round(w / 0.42))
-    sw = w / n
-    for k in range(n):
-        color = colors[k % 2]
-        x0 = x - w / 2 + k * sw
-        slope = [(0, 0), (-1.0, -0.42), (-1.0, -0.47), (0, -0.06)]
-        across(b, slope, sw, (x0 + sw / 2, 0, z), color)
-        tongue = [(0, 0), (0, -0.16), (sw / 2, -0.26), (sw, -0.16), (sw, 0)]
-        b.prism(tongue, 0.03, (x0, -1.01, z - 0.42), color)
-
-
-def goods(b, kind, x, w):
-    """La vitrine : deux étagères garnies selon l'enseigne."""
-    y = -0.24
-    b.box(w, 0.2, 0.06, (x, y + 0.01, 1.42), CREAM)
-    n = max(3, int(w / 0.5))
-    for k in range(n * 2):
-        px, z = x + ((k % n) - (n - 1) / 2) * w / n, 0.62 if k < n else 1.48
-        tint = (RED, TEAL, ORANGE, PURPLE, SKY)[(k * 2 + (k >= n)) % 5]
-        if kind == "cheese":
-            b.cyl(
-                0.17,
-                0.14,
-                (px, y + 0.1, z + 0.17),
-                YELLOW if k % 2 else 0xE9A23B,
-                rot=(90, 0, 0),
-                sides=10,
-            )
-        elif kind == "croissant":
-            b.box(0.36, 0.14, 0.16, (px, y, z), 0xD98F3E if k % 2 else 0xEDB45F, top=(0.6, 0.6))
-        elif kind == "grapes":
-            for dx in (-0.1, 0.1):
-                b.cyl(0.06, 0.26, (px + dx, y, z), (0x35614A, 0x6A3552)[k % 2], sides=6)
-                b.cyl(0.024, 0.14, (px + dx, y, z + 0.26), GOLD, sides=4)
-        elif kind == "cross":
-            b.box(0.26, 0.12, 0.34, (px, y, z), WHITE)
-            b.front(px, z + 0.14, 0.18, 0.06, GREEN, y=y - 0.07)
-            b.front(px, z + 0.08, 0.06, 0.18, GREEN, y=y - 0.07)
-        elif kind == "clock":
-            b.cyl(0.16, 0.08, (px, y + 0.06, z + 0.17), GOLD, rot=(90, 0, 0), sides=10)
-            b.cyl(0.12, 0.1, (px, y + 0.06, z + 0.17), WHITE, rot=(90, 0, 0), sides=10)
-            b.front(px, z + 0.16, 0.025, 0.1, INK, y=y - 0.05)
-        else:
-            for j, dx in enumerate((-0.12, -0.03, 0.07)):
-                b.box(0.08, 0.14, 0.28 + 0.05 * j, (px + dx, y, z), shade(tint, 0.8 + 0.2 * j))
-
-
-def shop(b, fine, x, w, color, awnings, door=1, kind="book"):
-    """Vitrine, porte, bandeau à fausses lettres et store."""
-    b.box(w, 0.12, 2.75, (x, -0.06, 0), shade(color, 0.7))
-    dx = x + door * (w / 2 - 0.62)
-    vx, vw = x - door * 0.56, w - 1.42
-    b.box(vw, 0.03, 1.72, (vx, -0.135, 0.62), WARM)
-    b.box(0.86, 0.04, 2.25, (dx, -0.135, 0.08), color)
-    b.box(0.6, 0.03, 1.2, (dx, -0.165, 0.86), GLASS)
-    fine.box(0.06, 0.08, 0.3, (dx - door * 0.34, -0.17, 0.95), GOLD)
-    goods(fine, kind, vx, vw)
-    b.box(w, 0.16, 0.46, (x, -0.08, 2.75), color)
-    letters = round(w / 0.42)
-    for k in range(letters):
-        lx = x + (k - (letters - 1) / 2) * 0.27
-        fine.front(lx, 2.87, 0.17, 0.2 if k % 3 else 0.26, CREAM, y=-0.17)
-    if awnings:
-        awning(b, x, w, 2.78, awnings)
 
 
 def hanging_sign(b, x, kind):
@@ -420,29 +307,6 @@ FACADES = {
 # ---------------------------------------------------------------------------- mobilier
 
 
-def tree(seed, greens, height):
-    """Un platane : tronc tacheté, houppier en grosses boules."""
-    rng = random.Random(seed)
-    t = Part("tree")
-    t.box(1.0, 1.0, 0.03, (0, 0, 0), 0x9C8468)
-    for a in (0, 90, 180, 270):
-        r = math.radians(a)
-        t.box(1.1, 0.09, 0.05, (0.5 * math.sin(r), 0.5 * math.cos(r), 0), 0xE4DCCB, rot=(0, 0, a))
-    bark = 0xBCAE93
-    t.cyl(0.15, height, (0, 0, 0), bark, r2=0.1, sides=7)
-    for z, a in ((0.5, 20), (1.0, 200), (1.5, 110), (1.9, 300)):
-        r = math.radians(a)
-        t.ball(0.1, (0.07 * math.cos(r), 0.07 * math.sin(r), z), 0xE3DAC4, scale=(1, 1, 1.5))
-    t.tube([(0, 0, height - 0.45), (0.4, 0.1, height + 0.25)], 0.06, bark, sides=5)
-    t.tube([(0, 0, height - 0.6), (-0.36, -0.12, height + 0.2)], 0.06, bark, sides=5)
-    blobs = [(0, 0, 0.95, 0.82), (0.5, 0.22, 0.6, 0.62), (-0.48, 0.28, 0.66, 0.62)]
-    blobs += [(-0.28, -0.42, 0.52, 0.56), (0.32, -0.4, 0.78, 0.54), (0.04, 0.08, 1.5, 0.56)]
-    for k, (x, y, z, r) in enumerate(blobs):
-        spin = [rng.uniform(0, 90) for _ in range(3)]
-        t.ball(r, (x, y, height + z - 0.35), greens[k % len(greens)], scale=(1, 1, 0.86), rot=spin)
-    return [t.cull(ground_faces)]
-
-
 def street_lamp():
     """Candélabre à deux globes, fleuri. Vert sombre et fin : rien à voir avec l'obstacle matelassé."""
     p = Part("lamp")
@@ -596,16 +460,12 @@ def backdrop():
     p = Part("backdrop")
     far = 300
 
-    def ridge(points, y, color):
-        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
-        p.poly([(x, y, z) for x, z in (points if area > 0 else points[::-1])], color)
-
     back = [(-330, -8), (330, -8), (330, 26), (250, 34), (170, 47), (105, 50), (60, 44), (18, 49)]
     back += [(-30, 46), (-62, 36), (-100, 30), (-160, 33), (-230, 22), (-330, 18)]
-    ridge(back, far + 30, 0x8FB3CE)
+    ridge(p, back, far + 30, 0x8FB3CE)
     front = [(-330, -8), (330, -8), (330, 14), (220, 21), (150, 15), (70, 24), (0, 17), (-70, 23)]
     front += [(-150, 14), (-240, 20), (-330, 10)]
-    ridge(front, far + 20, 0x86B79A)
+    ridge(p, front, far + 20, 0x86B79A)
     for x0, x1 in ((62, 74), (80, 86), (92, 104), (20, 27)):  # les falaises du Salève
         p.poly(
             [
@@ -630,9 +490,9 @@ def backdrop():
         (9, 0),
         (1, 0),
     ]
-    ridge([(x + dx, z) for dx, z in veil], far + 2, 0xC3DDEF)
+    ridge(p, [(x + dx, z) for dx, z in veil], far + 2, 0xC3DDEF)
     mist = [(0, 60), (2, 94), (5, 92), (9, 78), (12, 56), (13.5, 34), (12, 15), (7, 6), (1, 6)]
-    ridge([(x + dx, z) for dx, z in mist], far + 1, 0xE2F0F9)
+    ridge(p, [(x + dx, z) for dx, z in mist], far + 1, 0xE2F0F9)
     column = [
         (-1.2, -2),
         (1.2, -2),
@@ -644,7 +504,7 @@ def backdrop():
         (-1.8, 84),
         (-1.6, 45),
     ]
-    ridge([(x + dx, z) for dx, z in column], far, WHITE)
+    ridge(p, [(x + dx, z) for dx, z in column], far, WHITE)
     rng = random.Random(4)
     for cx, cz, size in (
         (-62, 96, 11),
@@ -664,7 +524,7 @@ def backdrop():
 
 
 MODELS = {
-    "street/ground": lambda: [ground(False), ground(True)],
+    "geneva/ground": lambda: [ground(False), ground(True)],
     "geneva/tree": lambda: [
         tree(1, (0x58B368, 0x6CC174, 0x4AA25C), 2.95),
         tree(2, (0x7CC46A, 0x8FD07A, 0x69B45C), 2.8),

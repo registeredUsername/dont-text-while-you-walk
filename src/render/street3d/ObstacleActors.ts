@@ -46,6 +46,8 @@ interface Actor {
   meshes: Mesh[];
   /** Jambes et bras (nœuds `leg_*` et `arm_*` du modèle). */
   limbs: Array<{ node: Object3D; phase: number; amplitude: number }>;
+  /** Bouffées de vapeur (nœuds `puff-*`), et la hauteur d'où elles sortent. */
+  puffs: Array<{ node: Object3D; from: number }>;
   /** Côté vers lequel il s'écarte s'il passe tout près de la caméra. */
   side: 1 | -1;
   hitTimer: number;
@@ -81,6 +83,7 @@ export class ObstacleActors {
       const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle);
       placeActor(actor, obstacle, d, proj);
       animate(actor, obstacle, state.time);
+      puff(actor, state.time);
     }
     for (const [uid, actor] of this.actors) {
       if (seen.has(uid)) continue;
@@ -150,12 +153,15 @@ export class ObstacleActors {
       const phase = (side === 'l') === (kind === 'leg') ? 0 : Math.PI;
       return [{ node, phase, amplitude: kind === 'leg' ? 1 : 0.7 }];
     });
+    const puffs = body.children
+      .filter((node) => partName(node) === 'puff')
+      .map((node) => ({ node, from: node.position.y }));
     const shadow = layShadow(meshes);
     // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
     const root = new Group().add(body, shadow);
     const side = uid % 2 === 0 ? 1 : -1;
-    const actor: Actor = { def, root, body, meshes, limbs, side, hitTimer: 0 };
+    const actor: Actor = { def, root, body, meshes, limbs, puffs, side, hitTimer: 0 };
     this.actors.set(uid, actor);
     this.root.add(root);
     return actor;
@@ -192,7 +198,7 @@ function placeActor(actor: Actor, obstacle: ObstacleInstance, d: number, proj: P
   actor.body.rotation.z = tilt;
 }
 
-/** Démarche de jouet : jambes et bras battent, le corps se dandine. Les bonus flottent. */
+/** Démarche de jouet : jambes et bras battent, le corps se dandine. Bonus et vapeur montent. */
 function animate(actor: Actor, obstacle: ObstacleInstance, time: number): void {
   const { def, uid } = obstacle;
   if (def.kind === 'pickup') {
@@ -207,6 +213,15 @@ function animate(actor: Actor, obstacle: ObstacleInstance, time: number): void {
     actor.body.rotation.z += 0.04 * Math.sin(phase);
     actor.body.position.y += 0.025 * Math.abs(Math.cos(phase));
   }
+}
+
+function puff({ puffs }: Actor, time: number): void {
+  puffs.forEach(({ node, from }, i) => {
+    const rise = (time * 0.55 + i / puffs.length) % 1;
+    node.position.y = from + rise * 0.95;
+    node.position.x = 0.12 * Math.sin(rise * 5 + i);
+    node.scale.setScalar(0.35 + 0.8 * Math.sin(Math.PI * Math.min(1, rise * 1.05)) ** 0.7);
+  });
 }
 
 function blink(actor: Actor, deltaMs: number): void {
