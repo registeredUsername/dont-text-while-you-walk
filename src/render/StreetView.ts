@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { CityDef, Light } from '@/content/schemas';
 import type { GameState } from '@/core/types';
+import { noteSlowdown } from '@/platform/slowdowns';
 import {
   clamp,
   EYE,
@@ -68,14 +69,14 @@ export class StreetView {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    city: CityDef,
+    private readonly place: CityDef,
     { light = 'day', arrival, world }: StreetOptions = {},
   ) {
-    const ambience = ambienceOf(light, city.colors.sky);
+    const ambience = ambienceOf(light, place.colors.sky);
     this.stage = getStage(scene.scale);
     // Le monde secret est prêt d'avance : on y entre en pleine course.
     this.secret = secretBackdrop(world);
-    this.city = { scenery: new Scenery(city, ambience), ambience };
+    this.city = { scenery: new Scenery(place, ambience), ambience };
     this.gate = new ArrivalGate(arrival, ambience.glow);
     this.rain = ambience.rain ? new Rain() : undefined;
     this.here = this.city;
@@ -194,7 +195,8 @@ export class StreetView {
       jolt(intensity.y, VIEW.height),
       roll,
     );
-    this.stage.render();
+    const slowFps = this.stage.render();
+    if (slowFps) noteSlowdown({ place: this.place.name, time: state.time, fps: slowFps });
   }
 
   /** « Moins de secousses » : la tête du joueur ne bascule plus. */

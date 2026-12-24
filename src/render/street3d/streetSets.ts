@@ -291,14 +291,15 @@ export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
   catacombs: world('catacombs'),
 };
 
-/** Tous les modèles de décor, à charger au démarrage. */
-export function sceneryModels(): string[] {
-  const own = Object.values(STREET_SETS).flatMap((set) => [
+/** Les modèles du décor d'un endroit, ville ou monde secret. */
+export function sceneryModels(placeId: string): string[] {
+  const set = STREET_SETS[placeId];
+  if (!set) return [];
+  return [
     set.ground,
     ...Object.values(set.facades).map((f) => f.model),
     ...set.chunks.flatMap((chunk) => chunk.props.map((prop) => prop.model)),
     ...set.traffic.map((vehicle) => vehicle.model),
     set.backdrop,
-  ]);
-  return [PLAIN_GROUND, ...own];
+  ];
 }

@@ -90,7 +90,8 @@ describe('modèles 3D', () => {
   const withResponse = (response: ObstacleDef['response']) =>
     modelled.filter(({ def }) => def.response === response);
 
-  const all = new Set([...obstacleModels(), ...sceneryModels(), HANDS_MODEL, LOST_PHONE_MODEL]);
+  const scenery = Object.keys(STREET_SETS).flatMap(sceneryModels);
+  const all = new Set([...obstacleModels(), ...scenery, HANDS_MODEL, LOST_PHONE_MODEL]);
 
   it.each([...all])('%s se charge', async (url) => {
     const variants = await readModel(url);

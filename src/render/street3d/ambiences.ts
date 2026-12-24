@@ -17,6 +17,8 @@ export interface Ambience {
   /** Vitrines, fenêtres et enseignes allumées. */
   glow: boolean;
   rain: boolean;
+  /** Dessiné en gros pixels : nombre de points en largeur. */
+  pixels?: number;
 }
 
 /** Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés. */

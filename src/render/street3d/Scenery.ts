@@ -68,8 +68,23 @@ interface ChunkModels {
 /** Couleur des vitrines et des lanternes : `WARM` dans assets/source/blender/palette.py. */
 const WARM = new Color(0xffe08a);
 
+/** Suffixe des tronçons du soir, vitrines allumées. */
+const LIT_KEY = ' allumé';
+
 /** Tronçons déjà assemblés, par endroit : « Rejouer » repart sans rien reconstruire. */
 const assembled = new Map<string, ChunkModels>();
+
+/** Oublie les endroits assemblés qui ne sont pas dans la liste, et rend leur mémoire. */
+export function forgetScenery(keep: readonly string[]): void {
+  for (const [key, { near, far }] of assembled) {
+    if (keep.includes(key.replace(LIT_KEY, ''))) continue;
+    assembled.delete(key);
+    for (const { solid, lit } of [...near, ...far]) {
+      solid.dispose();
+      lit?.dispose();
+    }
+  }
+}
 
 /** Le décor : façades, sol, mobilier et circulation. Il défile, la caméra reste sur place. */
 export class Scenery {
@@ -85,7 +100,7 @@ export class Scenery {
 
   constructor(place: Place, { glow, tint }: Pick<Ambience, 'glow' | 'tint'>) {
     const set = STREET_SETS[place.id];
-    const key = `${place.id}${glow ? ' allumé' : ''}`;
+    const key = `${place.id}${glow ? LIT_KEY : ''}`;
     this.models = assembled.get(key) ?? assemble(place, set, glow);
     assembled.set(key, this.models);
     for (let i = 0; i < VISIBLE_CHUNKS; i++) {
@@ -198,9 +213,15 @@ const groundTints = ({ colors }: Place): Tints => ({
   line: new Color(colors.laneLine),
 });
 
+/** Sans réseau, une ville jamais visitée n'a pas ses modèles : des blocs gris feront l'affaire. */
+function isLoaded({ ground, facades }: StreetSet): boolean {
+  const fronts = Object.values(facades);
+  return !!getModel(ground) && (fronts.length === 0 || fronts.some(({ model }) => getModel(model)));
+}
+
 function assemble(place: Place, set: StreetSet | undefined, glow: boolean): ChunkModels {
   const finish = (solid: BufferGeometry): ChunkModel => (glow ? splitLights(solid) : { solid });
-  if (!set) {
+  if (!set || !isLoaded(set)) {
     const plain = [finish(buildPlainChunk(place))];
     return { near: plain, far: plain };
   }

@@ -112,7 +112,8 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
 
 /**
  * Photos des notifications (champ `image` de notifications.json) : un modèle de la rue, vu par un
- * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z.
+ * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z. Les
+ * photos sont tirées d'avance dans public/assets/photos, avec tools/pictures.html.
  */
 export interface PhotoEntry {
   model: string;
@@ -219,12 +220,6 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
   },
 };
 
-/** Les modèles d'obstacles et de bonus, à charger au démarrage. */
+/** Tous les modèles d'obstacles et de bonus. */
 export const obstacleModels = (): string[] =>
   Object.values(ASSET_MANIFEST).flatMap((entry) => (entry.type === 'model' ? [entry.url] : []));
-
-/** Les modèles des arrivées. */
-export const arrivalModels = (): string[] => Object.values(ARRIVALS);
-
-/** Les modèles à photographier. */
-export const photoModels = (): string[] => Object.values(PHOTO_MANIFEST).map(({ model }) => model);

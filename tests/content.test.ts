@@ -6,8 +6,15 @@ import {
   parseContent,
   RAW_CONTENT,
 } from '@/content/loadContent';
-import { ASSET_MANIFEST, obstacleModels, PHOTO_MANIFEST } from '@/render/assetManifest';
-import { sceneryModels } from '@/render/street3d/streetSets';
+import { existsSync } from 'node:fs';
+import { ASSET_MANIFEST, PHOTO_MANIFEST } from '@/render/assetManifest';
+import { cityModels, CORE_MODELS } from '@/render/cityModels';
+import { photoFile } from '@/render/photos';
+import { WORLDS } from '@/render/street3d/streetSets';
+
+/** Un fichier livré avec le jeu existe-t-il ? */
+const shipped = (file: string): boolean =>
+  existsSync(new URL(`../public/${file}`, import.meta.url));
 
 describe('contenu livré', () => {
   it('est valide', () => {
@@ -21,12 +28,37 @@ describe('contenu livré', () => {
     }
   });
 
-  it('a une photo pour chaque notification illustrée, et son modèle', () => {
+  it('a une photo pour chaque notification illustrée', () => {
     for (const { id, image } of loadContent().notifications.values()) {
       if (image) expect(PHOTO_MANIFEST[image], `${id} : photo manquante`).toBeDefined();
     }
-    for (const { model } of Object.values(PHOTO_MANIFEST)) {
-      expect([...obstacleModels(), ...sceneryModels()]).toContain(model);
+    for (const key of Object.keys(PHOTO_MANIFEST)) {
+      expect(shipped(photoFile(key)), `${photoFile(key)} : voir tools/pictures.html`).toBe(true);
+    }
+  });
+
+  it('a une vue de chaque ville et de chaque monde secret pour les menus', () => {
+    for (const id of [...loadContent().cityOrder, ...Object.keys(WORLDS)]) {
+      const file = `assets/places/${id}.webp`;
+      expect(shipped(file), `${file} : voir tools/pictures.html`).toBe(true);
+    }
+  });
+
+  it('sait quels modèles charger pour chaque ville, et ils existent tous', () => {
+    const content = loadContent();
+    for (const city of content.cities.values()) {
+      const models = cityModels(content, city.id);
+      const { passage } = city;
+      const met = [
+        ...city.patterns,
+        ...city.levels.flatMap(({ finale }) => finale?.patterns ?? []),
+      ].flatMap(({ spawns }) => spawns.map(({ obstacle }) => obstacle));
+      const items = passage ? [passage.door, passage.item, passage.highItem] : [];
+      for (const id of [...met, ...items]) {
+        const entry = ASSET_MANIFEST[content.obstacles.get(id)?.assetKey ?? ''];
+        if (entry?.type === 'model') expect(models, `${city.id} : ${id}`).toContain(entry.url);
+      }
+      for (const file of [...CORE_MODELS, ...models]) expect(shipped(file), file).toBe(true);
     }
   });
 

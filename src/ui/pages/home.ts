@@ -1,6 +1,7 @@
 import { STRINGS } from '@/i18n/fr';
 import { drawing, h } from '../dom';
 import { ICONS, type IconName } from '../icons';
+import { placePicture } from '../picture';
 import { button } from '../widgets';
 
 /** Une appli de l'écran d'accueil. */
@@ -16,7 +17,8 @@ export interface AppIcon {
 export interface NextTrip {
   title: string;
   subtitle: string;
-  picture?: HTMLCanvasElement;
+  /** La ville, pour l'image. */
+  cityId: string;
   /** Ce qui s'affiche sous le titre : un record, des étoiles. */
   detail?: Node | string;
   start: () => void;
@@ -31,7 +33,7 @@ export function homePage(trip: NextTrip, apps: AppIcon[], banner?: HTMLElement):
     h(
       'section',
       { class: 'card trip' },
-      trip.picture && picture(trip.picture),
+      placePicture(trip.cityId),
       h('p', { class: 'kicker' }, trip.subtitle),
       h('h1', {}, trip.title),
       trip.detail ? h('p', { class: 'detail' }, trip.detail) : null,
@@ -39,18 +41,6 @@ export function homePage(trip: NextTrip, apps: AppIcon[], banner?: HTMLElement):
     ),
     h('nav', { class: 'apps' }, ...apps.map(appButton)),
   );
-}
-
-/** Une copie de l'image d'une ville : un même canvas ne peut être affiché qu'à un endroit. */
-export function picture(source: HTMLCanvasElement): HTMLCanvasElement {
-  const canvas = h('canvas', {
-    class: 'picture',
-    width: source.width,
-    height: source.height,
-    'aria-hidden': 'true',
-  });
-  canvas.getContext('2d')?.drawImage(source, 0, 0);
-  return canvas;
 }
 
 function appButton({ icon, label, color, badge, open }: AppIcon): HTMLElement {

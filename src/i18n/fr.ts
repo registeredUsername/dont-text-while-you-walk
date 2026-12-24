@@ -51,6 +51,7 @@ export const STRINGS = {
     tutorial: 'Gestes',
   },
   nextTrip: 'Prochain trajet',
+  travelTo: 'Direction',
   boosts: {
     airplane: { name: 'Mode avion', effect: 'Plus aucun message' },
     espresso: { name: 'Double expresso', effect: 'Tout ralentit, sauf toi' },
@@ -144,6 +145,10 @@ export const STRINGS = {
     erase: 'Effacer ma progression',
     eraseWarning: 'Étoiles, villes et records seront perdus, pour de bon.',
     unlockAll: 'Tout débloquer',
+    slowdowns: 'Ralentissements',
+    noSlowdown: 'Aucun pour l’instant.',
+    slowdown: (place: string, seconds: number, fps: number): string =>
+      `${place}, à ${Math.round(seconds)} s : ${Math.round(fps)} images/s`,
     eraseConfirm: 'Tout effacer',
     keep: 'Garder',
   },
