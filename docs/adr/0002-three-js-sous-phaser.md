@@ -35,7 +35,7 @@ Sur Godot : [export web, documentation officielle](https://docs.godotengine.org/
 ## Conséquences
 
 - Playtest par lien, CI, déploiement et Capacitor ne changent pas.
-- Poids : environ 160 Ko de JavaScript en plus (compressé) et 0,8 Mo de modèles.
+- Poids : environ 160 Ko de JavaScript en plus (compressé) et 1,5 Mo de modèles pour deux villes.
 - Un modèle se relit en PR comme du code, et se régénère à l'identique. Un `.glb` dessiné à la main
   dans Blender marche aussi, s'il n'a que des couleurs de sommets.
 - Budget actuel d'une scène chargée : une trentaine d'appels de dessin, 130 000 triangles. La

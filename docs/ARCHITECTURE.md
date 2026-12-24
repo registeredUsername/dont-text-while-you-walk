@@ -33,7 +33,7 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
 | `src/core`            | règles : `Simulation`, `Director`, `difficultyAt`, `Rng`                | **interdit**          | oui                |
 | `src/input`           | gestes à partir des pointeurs, raccourcis clavier                       | non                   | oui                |
 | `src/render`          | téléphone, HUD, manifeste d'assets, et `StreetView` qui dessine la rue  | oui                   | en partie          |
-| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chargement des modèles       | non (types seulement) | cadrage et modèles |
+| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chutes, modèles              | non (types seulement) | cadrage et modèles |
 | `src/scenes`          | écrans Phaser : Boot, Menu, Game, GameOver                              | oui                   | non                |
 | `src/platform`        | vibrations (Capacitor ou navigateur), sons placeholders, stockage local | non                   | non                |
 | `src/debug`           | paramètres d'URL, overlay                                               | partiel               | non                |
@@ -56,7 +56,7 @@ Un geste appelle `sim.handleGesture(g)` puis `sim.step(0)` pour récupérer imm�
 
 Deux canvas superposés, calés l'un sur l'autre : three.js dessine la rue, Phaser dessine le reste
 par-dessus sur fond transparent. `StreetView.update(state, deltaMs)` lit l'état, règle la caméra et
-rend une image. `StreetView.flash(uid)` fait clignoter un obstacle percuté.
+rend une image. `StreetView.flash(uid)` déclenche la chute d'un obstacle percuté.
 
 **Cadrage.** `src/render/layout.ts` reste la seule référence. Un objet à la distance `d` y a
 l'échelle `p = 1 / (1 + d / 8)`, et lever le téléphone remonte l'horizon (on baisse la tête) : la rue
@@ -71,14 +71,25 @@ mais n'avance pas : c'est la rue qui défile.
 pour que le choc arrive quand ils remplissent l'écran. Une fois dépassés, ils s'écartent de la
 caméra au lieu d'être traversés.
 
-| Fichier de `src/render/street3d` | Rôle                                                                |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `Stage.ts`                       | canvas three.js partagé entre les parties, lumières, brume          |
-| `camera.ts`                      | perspective de `layout.ts` traduite en caméra 3D                    |
-| `streetSets.ts`                  | composition du décor de chaque ville : façades, arbres, trams       |
-| `Scenery.ts`                     | tronçons de 21 m assemblés puis répétés en boucle, trams            |
-| `ObstacleActors.ts`              | obstacles et bonus : position, démarche, clignotement, placeholders |
-| `models.ts`                      | chargement des `.glb`, matériaux communs                            |
+**Chutes.** Un choc ne change rien aux règles, c'est du spectacle. L'obstacle percuté sort de la
+circulation et joue sa chute (`FALLS` dans `falls.ts` : salto, toupie, vitre brisée...), certaines de
+ses pièces partent de leur côté, des morceaux giclent. Le joueur trébuche selon ce qu'il a percuté.
+En fin de partie, la caméra se couche et le téléphone file sur le trottoir : `GameScene` attend 1,7 s
+avant l'écran de fin. Les chutes avancent au temps réel, elles continuent quand la simulation s'arrête.
+
+**Mains.** Elles sont modélisées en 3D, puis photographiées une fois au démarrage avec la lumière de
+la rue (`src/render/PhoneHands.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
+
+| Fichier de `src/render/street3d` | Rôle                                                         |
+| -------------------------------- | ------------------------------------------------------------ |
+| `Stage.ts`                       | canvas three.js partagé entre les parties, lumières, brume   |
+| `camera.ts`                      | perspective de `layout.ts` traduite en caméra 3D             |
+| `streetSets.ts`                  | composition de chaque ville : façades, mobilier, circulation |
+| `Scenery.ts`                     | tronçons de 21 m assemblés puis répétés en boucle, véhicules |
+| `ObstacleActors.ts`              | obstacles et bonus : position, démarche, choc, placeholders  |
+| `falls.ts`, `Debris.ts`          | chute de chaque obstacle, morceaux projetés                  |
+| `PlayerFall.ts`                  | faux pas du joueur, chute finale, téléphone qui lui échappe  |
+| `models.ts`                      | chargement des `.glb`, matériaux communs                     |
 
 **Performances.** Les modèles n'ont ni texture ni matériau à eux, donc chaque tronçon de rue se
 dessine en un seul appel. Les petits détails des façades (nœud `fine`) disparaissent au-delà de trois
@@ -99,6 +110,8 @@ tronçons. `?debug=1` affiche les images par seconde.
   lancer `build.py`, puis passer l'entrée du manifeste en `model(...)`. `npm test` vérifie que sa
   forme respecte sa règle : un obstacle à sauter reste au ras du sol, un obstacle à esquiver ne
   déborde pas de ses couloirs, on passe accroupi sous les autres.
+- **Une chute** : une entrée dans `FALLS` (`street3d/falls.ts`). Sans elle, l'obstacle s'envole en
+  tournoyant.
 - **Un décor pour une ville** : une entrée dans `STREET_SETS` (`street3d/streetSets.ts`). Sans elle,
   la ville a des blocs gris à ses couleurs.
 - **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications.
@@ -109,6 +122,6 @@ tronçons. `?debug=1` affiche les images par seconde.
 - L'aide sur le geste attendu est affichée sur chaque notification (`hint`), à retirer ou
   rendre optionnelle après les playtests.
 - Les unités de distance sont des « unités de jeu » (u), réglées au ressenti.
-- Seule Genève a son décor 3D. New York garde des blocs gris, et quatre obstacles qui n'existent que
-  là-bas (touriste, bouche de vapeur, food cart, barrière basse) restent des boîtes de couleur.
+- Les modèles des deux villes sont chargés d'un coup au démarrage (1,5 Mo). À découper par ville
+  quand il y en aura davantage.
 - Pas d'ombres portées : un rond sombre sous chaque obstacle suffit à le poser au sol.

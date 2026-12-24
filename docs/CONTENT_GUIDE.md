@@ -76,7 +76,8 @@ Dans `obstacles.json` :
 
 Ajouter l'entrée correspondante dans `src/render/assetManifest.ts` (une ligne : couleur, largeur,
 hauteur), puis utiliser l'obstacle dans un pattern. Il apparaît comme une boîte de couleur avec son
-nom. Pour lui donner un vrai modèle : [assets/source/blender](../assets/source/blender/README.md).
+nom, et s'envole en tournoyant si on le percute. Pour lui donner un vrai modèle :
+[assets/source/blender](../assets/source/blender/README.md).
 
 ## Un pattern (séquence d'obstacles)
 

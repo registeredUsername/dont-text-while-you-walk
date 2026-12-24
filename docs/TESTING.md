@@ -93,7 +93,8 @@ npm run test:watch   # en continu
   5 minutes de jeu simulées, jamais de mur).
 - `tests/gestures.test.ts` : reconnaissance des swipes, taps, appuis longs.
 - `tests/content.test.ts` : validité de tout le contenu JSON.
-- `tests/street3d.test.ts` : cadrage de la caméra 3D, chargement des modèles, gabarit des obstacles.
+- `tests/street3d.test.ts` : cadrage de la caméra 3D, chargement des modèles, gabarit des obstacles,
+  chute du joueur.
 
 **Reproduire un bug signalé** : lancer avec la graine du rapport (`?seed=...`), puis écrire un
 test dans `simulation.test.ts` qui rejoue la situation avec `sim.spawnObstacle(...)` et

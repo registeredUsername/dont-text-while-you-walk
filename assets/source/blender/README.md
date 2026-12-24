@@ -8,7 +8,10 @@ modèle.
 | -------------- | -------------------------------------------------------------- |
 | `build.py`     | lance la génération                                            |
 | `obstacles.py` | obstacles et bonus                                             |
-| `geneva.py`    | décor : sol, façades, arbre, lampadaire, tram, horizon         |
+| `hands.py`     | mains du joueur, téléphone perdu                               |
+| `street.py`    | ce que les villes partagent : trottoir, vitrines, lettres...   |
+| `geneva.py`    | Genève : façades, lampadaire, tram, horizon                    |
+| `newyork.py`   | New York : façades, taxis, food truck, métro, horizon          |
 | `palette.py`   | couleurs communes                                              |
 | `toykit.py`    | formes de base (boîte, cylindre, boule...) et export en `.glb` |
 
@@ -64,10 +67,13 @@ window.__game.scene.getScene('Game').sim.spawnObstacle('granny', 1, 30); // id, 
   calcule le choc, le modèle s'étend derrière (`y > 0`).
 - **Une couleur par face**, ni texture ni matériau. Les obstacles sont vifs, le décor est pastel.
 - **Noms de pièces** reconnus par le jeu : `leg_l`, `leg_r`, `arm_l`, `arm_r` (animées à la marche),
-  `glass` (translucide), `fine` (détails dessinés seulement de près), `sidewalk`, `road`, `line`
-  (prennent les couleurs de la ville).
+  `glass` (translucide), `puff-*` (bouffées qui montent), `fine` (détails dessinés seulement de près),
+  `sidewalk`, `road`, `line` (prennent les couleurs de la ville). Un obstacle peut avoir d'autres
+  pièces à part (`walker`, `dog`, `umbrella`...), pour qu'elles s'envolent seules lors d'un choc : voir
+  `FALLS` dans `src/render/street3d/falls.ts`.
 - **Variantes** : une fonction peut renvoyer plusieurs modèles, le jeu en choisit un par obstacle
-  (les trois piétons).
+  (les trois piétons, les deux touristes).
+- **Mains** : seule exception au repère, elles sont en pixels du jeu (1 unité = 100 px).
 - **Poids** : viser moins de 2 000 triangles et 50 Ko par obstacle.
 
 ## Ajouter un modèle d'obstacle

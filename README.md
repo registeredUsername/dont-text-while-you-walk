@@ -4,7 +4,7 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **prototype**, jalon M0. La rue de Genève est en 3D low-poly, le reste en placeholders. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **prototype**, jalon M0. Genève et New York sont en 3D low-poly, les menus et les sons restent provisoires. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
