@@ -92,6 +92,7 @@ export class GameOverScene extends Phaser.Scene {
         cityId: data.cityId,
         startDifficulty: data.startDifficulty,
         god: data.god,
+        tutorial: false,
       }),
     );
     makeButton(this, cx, 1050, STRINGS.menu, () => this.scene.start(SCENES.menu), {

@@ -99,6 +99,11 @@ export class StreetView {
     this.stage.render();
   }
 
+  /** « Moins de secousses » : la tête du joueur ne bascule plus. */
+  setCalm(calm: boolean): void {
+    this.fall.calm = calm;
+  }
+
   /** Un choc : l'obstacle clignote et valse, le joueur trébuche. */
   flash(uid: number): void {
     const hit = this.obstacles.knock(uid);

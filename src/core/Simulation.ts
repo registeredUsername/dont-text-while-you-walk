@@ -171,7 +171,7 @@ export class Simulation implements TutorialStage {
     const s = this.state;
     if (!s.paused) return;
     s.paused = false;
-    s.resumeIn = this.config.pause.resumeSeconds;
+    s.resumeIn = this.config.pause.beats * this.config.pause.beatSeconds;
   }
 
   /** Abandonne le tutoriel : la vraie partie commence tout de suite. */

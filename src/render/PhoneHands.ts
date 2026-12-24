@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
-import { Box3, OrthographicCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three';
+import { Box3, OrthographicCamera, Vector3, type Object3D } from 'three';
 import type { Gesture } from '@/core/types';
 import { clamp, lerp, PHONE, VIEW } from './layout';
+import type { PhotoStudio } from './PhotoStudio';
 import { getModel, meshesOf, partName, TOY } from './street3d/models';
-import { createLights } from './street3d/Stage';
 
 export const HANDS_MODEL = 'assets/models/player/hands.glb';
 
@@ -23,63 +23,54 @@ const STROKES: Partial<Record<Gesture, { from: number; to: number; ms: number }>
   tap: { from: 430, to: 430, ms: 80 },
   longPress: { from: 430, to: 430, ms: 200 },
 };
+/** Main retournée (mode gaucher), une réponse vers la droite se dessine avec l'autre trajet. */
+const MIRRORED: Partial<Record<Gesture, Gesture>> = {
+  swipeLeft: 'swipeRight',
+  swipeRight: 'swipeLeft',
+};
 
 /** Fin de partie : l'index se tend vers le téléphone tombé, sans l'atteindre (px, s). */
 const REACH = { x: 330, y: 830, turn: -0.25, after: 0.8, seconds: 0.45 };
 
 const textureKey = (part: string): string => `hands.${part}`;
 
-/**
- * Photographie les mains 3D sur fond transparent, avec la lumière de la rue, et en fait des images
- * Phaser. Appelé une fois au démarrage. En cas d'échec, le jeu se passe simplement de mains.
- */
-export function photographHands(textures: Phaser.Textures.TextureManager): void {
+/** Fait des mains 3D des images Phaser, une fois au démarrage. */
+export function photographHands(
+  textures: Phaser.Textures.TextureManager,
+  studio: PhotoStudio,
+): void {
   const model = getModel(HANDS_MODEL);
-  if (!model) return;
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  } catch (error) {
-    console.error('Les mains ne peuvent pas être dessinées sur cet appareil', error);
-    return;
-  }
-  for (const mesh of meshesOf(model)) {
+  for (const mesh of model ? meshesOf(model) : []) {
     const key = textureKey(partName(mesh));
     if (textures.exists(key)) continue;
     mesh.material = TOY;
-    const { canvas, origin } = photograph(renderer, mesh);
+    const { canvas, origin } = photograph(studio, mesh);
     const texture = textures.addCanvas(key, canvas);
     if (texture) texture.customData = origin;
   }
-  // Un téléphone n'accepte que quelques contextes WebGL : on rend celui-ci tout de suite.
-  renderer.dispose();
-  renderer.forceContextLoss();
 }
 
-function photograph(renderer: WebGLRenderer, object: Object3D) {
+function photograph(studio: PhotoStudio, object: Object3D) {
   const box = new Box3().setFromObject(object);
   const size = box.getSize(new Vector3()).multiplyScalar(PIXELS_PER_UNIT);
   const camera = new OrthographicCamera(box.min.x, box.max.x, box.max.y, box.min.y, 0.1, 100);
   camera.position.z = 50;
-  const scene = new Scene().add(...createLights(), object.clone());
-  renderer.setSize(Math.ceil(size.x), Math.ceil(size.y), false);
-  renderer.render(scene, camera);
-  const canvas = document.createElement('canvas');
-  canvas.width = renderer.domElement.width;
-  canvas.height = renderer.domElement.height;
-  canvas.getContext('2d')?.drawImage(renderer.domElement, 0, 0);
   const origin = {
     x: -box.min.x / (box.max.x - box.min.x),
     y: box.max.y / (box.max.y - box.min.y),
   };
-  return { canvas, origin };
+  return { canvas: studio.shoot(object, camera, size.x, size.y), origin };
 }
 
-/** La main gauche tient le téléphone, la droite répond aux notifications. */
+/**
+ * La main gauche tient le téléphone, la droite répond aux notifications. En mode gaucher, tout est
+ * vu dans un miroir : les positions ci-dessous restent celles d'un droitier.
+ */
 export class PhoneHands {
   /** À dessiner sous le téléphone, puis par-dessus. */
-  readonly behind: Phaser.GameObjects.Image[];
-  readonly front: Phaser.GameObjects.Image[];
+  readonly behind: Phaser.GameObjects.Container;
+  readonly front: Phaser.GameObjects.Container;
+  private mirrored = false;
   private readonly holding: Phaser.GameObjects.Image[];
   private readonly pointer?: Phaser.GameObjects.Image;
   /** Position de l'index, animée par les réponses. */
@@ -92,13 +83,22 @@ export class PhoneHands {
       const { x: ox, y: oy } = scene.textures.get(key).customData as { x: number; y: number };
       return [scene.add.image(x, 0, key).setOrigin(ox, oy)];
     };
-    this.behind = part('arm', 0);
-    // Un peu en retrait, pour ne pas cacher le geste attendu, écrit à droite de la notification.
+    const arm = part('arm', 0);
+    // Un peu en retrait, pour ne pas mordre sur les notifications.
     const grip = [...part('thumb', 0), ...part('fingers', PHONE.width + 16)];
     const pointer = part('pointer', 0);
-    this.holding = [...this.behind, ...grip];
-    this.front = [...grip, ...pointer];
+    this.behind = scene.add.container(0, 0, arm);
+    this.front = scene.add.container(0, 0, [...grip, ...pointer]);
+    this.holding = [...arm, ...grip];
     this.pointer = pointer[0];
+  }
+
+  /** Échange les mains : la droite tient, la gauche répond. */
+  setLeftHanded(leftHanded: boolean): void {
+    this.mirrored = leftHanded;
+    for (const layer of [this.behind, this.front]) {
+      layer.setScale(leftHanded ? -1 : 1, 1).setX(leftHanded ? PHONE.width : 0);
+    }
   }
 
   update(progress: number): void {
@@ -123,16 +123,20 @@ export class PhoneHands {
       .setScale(1);
   }
 
-  /** L'index fait le geste du joueur, puis revient à sa place. */
-  play(gesture: Gesture): void {
-    const stroke = STROKES[gesture];
+  /**
+   * L'index fait le geste du joueur, puis revient à sa place. Un tap peut viser un point précis du
+   * téléphone : une photo, une touche.
+   */
+  play(gesture: Gesture, target?: { x: number; y: number }): void {
+    const stroke = STROKES[(this.mirrored && MIRRORED[gesture]) || gesture];
     if (!stroke) return;
+    const aim = target && (this.mirrored ? PHONE.width - target.x : target.x);
     this.scene.tweens.killTweensOf(this.tip);
-    Object.assign(this.tip, { x: stroke.from, y: CARD_Y, scale: 0.94 });
+    Object.assign(this.tip, { x: aim ?? stroke.from, y: target?.y ?? CARD_Y, scale: 0.94 });
     this.scene.tweens.chain({
       targets: this.tip,
       tweens: [
-        { x: stroke.to, duration: stroke.ms, ease: 'Sine.easeOut' },
+        { x: aim ?? stroke.to, duration: stroke.ms, ease: 'Sine.easeOut' },
         { ...REST, scale: 1, duration: 170, ease: 'Cubic.easeOut' },
       ],
     });

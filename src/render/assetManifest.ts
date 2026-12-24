@@ -54,6 +54,60 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
 };
 
+/**
+ * Photos des notifications (champ `image` de notifications.json) : un modèle de la rue, vu par un
+ * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z.
+ */
+export interface PhotoEntry {
+  model: string;
+  /** D'où la photo est prise, et ce qu'elle vise. */
+  from: [number, number, number];
+  at: [number, number, number];
+  /** Angle de vue vertical (degrés). */
+  fov: number;
+  /** Appareil penché (radians). */
+  roll?: number;
+  /** Fond : couleur du haut, du bas, et hauteur de leur limite (0 = en haut de la photo). */
+  wall: string;
+  floor: string;
+  horizon: number;
+}
+
+export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
+  'photo.coffee': {
+    model: 'assets/models/obstacles/coffee.glb',
+    from: [0.42, 1.5, 1.05],
+    at: [0.02, 1.2, 0],
+    fov: 40,
+    wall: '#ffd9a8',
+    floor: '#e58f65',
+    horizon: 0.66,
+  },
+  'photo.dog': {
+    model: 'assets/models/obstacles/dog-leash.glb',
+    from: [-2.75, 0.5, 1.1],
+    at: [-2.05, 0.24, -0.15],
+    fov: 34,
+    wall: '#bfe6f5',
+    floor: '#8ed08a',
+    horizon: 0.58,
+  },
+  // Mamie débute : trop près, de travers, et le front à moitié coupé.
+  'photo.granny': {
+    model: 'assets/models/obstacles/granny.glb',
+    from: [0.1, 1.05, 0.62],
+    at: [0.27, 1.24, 0],
+    fov: 40,
+    roll: 0.34,
+    wall: '#f7c6d9',
+    floor: '#c98fb5',
+    horizon: 0.86,
+  },
+};
+
 /** Les modèles d'obstacles et de bonus, à charger au démarrage. */
 export const obstacleModels = (): string[] =>
   Object.values(ASSET_MANIFEST).flatMap((entry) => (entry.type === 'model' ? [entry.url] : []));
+
+/** Les modèles à photographier. */
+export const photoModels = (): string[] => Object.values(PHOTO_MANIFEST).map(({ model }) => model);

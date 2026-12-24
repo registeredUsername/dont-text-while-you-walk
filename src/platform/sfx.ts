@@ -19,7 +19,10 @@ export type SfxName =
   | 'phone'
   | 'lane'
   | 'jump'
-  | 'duck';
+  | 'duck'
+  | 'key'
+  | 'tick'
+  | 'cheer';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -80,6 +83,13 @@ const SOUNDS: Record<SfxName, Note[]> = {
   duck: [
     [360, 0.05, 'triangle'],
     [240, 0.08, 'triangle'],
+  ],
+  key: [[1318, 0.04, 'triangle']],
+  tick: [[784, 0.09, 'triangle']],
+  cheer: [
+    [784, 0.07, 'triangle'],
+    [988, 0.07, 'triangle'],
+    [1318, 0.14, 'triangle'],
   ],
 };
 

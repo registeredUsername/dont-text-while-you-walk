@@ -66,9 +66,10 @@ export const GAME_CONFIG = {
   /** Une vie regagnée toutes les N notifs parfaites d'affilée. */
   healEveryPerfectNotifications: 10,
 
+  /** Compte à rebours avant de repartir (« 3, 2, 1 »), le temps de se remettre en position. */
   pause: {
-    /** Compte à rebours avant de repartir (s), le temps de se remettre en position. */
-    resumeSeconds: 2.4,
+    beats: 3,
+    beatSeconds: 0.8,
   },
 
   /**

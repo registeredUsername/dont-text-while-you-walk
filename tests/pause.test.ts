@@ -3,7 +3,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import { Simulation } from '@/core/Simulation';
 import { content, DT, QUIET, run } from './helpers';
 
-const { resumeSeconds } = GAME_CONFIG.pause;
+const resumeSeconds = GAME_CONFIG.pause.beats * GAME_CONFIG.pause.beatSeconds;
 
 describe('pause', () => {
   it("fige la partie et ignore les gestes jusqu'à la reprise", () => {

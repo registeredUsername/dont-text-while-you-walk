@@ -9,6 +9,8 @@ export const LOST_PHONE_MODEL = 'assets/models/player/phone.glb';
 const STUMBLE_SECONDS = 0.65;
 /** À terre : hauteur des yeux (m) et inclinaison (rad). */
 const LYING = { eye: 0.32, roll: 1.25, horizon: VIEW.height * 0.44 } as const;
+/** « Moins de secousses » : ce qui reste d'un faux pas. La chute, elle, se fait sans rouler. */
+const CALM_STUMBLE = 0.2;
 /** Le temps que le téléphone du premier plan (PhoneView) sorte de l'écran (s). */
 const PHONE_LEAVES_AFTER = 0.15;
 /** Le téléphone s'arrête à cette distance (m) : hors de portée. */
@@ -28,6 +30,8 @@ interface View extends Projection {
 export class PlayerFall {
   /** Le téléphone qui lui échappe. */
   readonly phone = new Group();
+  /** « Moins de secousses » : la caméra ne penche pas et ne rebondit pas. */
+  calm = false;
   private stumble: { response: ObstacleDef['response']; side: number; t: number } | undefined;
   private down = 0;
   private side = 1;
@@ -64,7 +68,8 @@ export class PlayerFall {
     if (stumble.t >= STUMBLE_SECONDS) this.stumble = undefined;
     const { response, side, t } = stumble;
     // Le coup part vite, l'équilibre revient doucement.
-    const k = sin(PI * clamp(t / STUMBLE_SECONDS, 0, 1) ** 0.55);
+    const strength = this.calm ? CALM_STUMBLE : 1;
+    const k = strength * sin(PI * clamp(t / STUMBLE_SECONDS, 0, 1) ** 0.55);
     if (response === 'jump') {
       // Pris dans les pieds : le nez vers le sol.
       view.eye -= 0.6 * k;
@@ -85,9 +90,11 @@ export class PlayerFall {
     this.down += dt;
     const { down: t, fallen, side } = this;
     // Deux petits rebonds à l'arrivée.
-    const bounce = fallen === 1 ? abs(sin((t - 0.62) * 13)) * exp(-7 * (t - 0.62)) : 0;
+    const bouncing = fallen === 1 && !this.calm;
+    const bounce = bouncing ? abs(sin((t - 0.62) * 13)) * exp(-7 * (t - 0.62)) : 0;
+    const roll = this.calm ? 0 : side * LYING.roll;
     view.eye = lerp(view.eye, LYING.eye, fallen) + 0.2 * bounce;
-    view.roll = lerp(view.roll, side * LYING.roll, fallen) - side * 0.22 * bounce;
+    view.roll = lerp(view.roll, roll, fallen) - side * 0.22 * bounce;
     view.horizon = lerp(view.horizon, LYING.horizon, fallen);
 
     // Le téléphone file devant en tournoyant, retombe sur sa tranche et vibre encore.

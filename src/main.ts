@@ -4,6 +4,8 @@ import { BootScene } from '@/scenes/BootScene';
 import { GameOverScene } from '@/scenes/GameOverScene';
 import { GameScene } from '@/scenes/GameScene';
 import { MenuScene } from '@/scenes/MenuScene';
+import { PauseScene } from '@/scenes/PauseScene';
+import { SettingsScene } from '@/scenes/SettingsScene';
 import './style.css';
 
 const game = new Phaser.Game({
@@ -18,7 +20,8 @@ const game = new Phaser.Game({
     height: VIEW.height,
   },
   input: { activePointers: 2 },
-  scene: [BootScene, MenuScene, GameScene, GameOverScene],
+  // Dans cet ordre à l'écran : la pause se pose sur la partie.
+  scene: [BootScene, MenuScene, SettingsScene, GameScene, PauseScene, GameOverScene],
 });
 
 // Accès depuis la console du navigateur pour débugger : window.__game

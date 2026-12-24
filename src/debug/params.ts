@@ -1,6 +1,6 @@
 /**
  * Paramètres de debug lus dans l'URL, par exemple :
- *   http://localhost:5173/?debug=1&seed=42&god=1&speed=0.5&city=new-york&start=1
+ *   http://localhost:5173/?debug=1&seed=42&god=1&speed=0.5&city=new-york&start=1&tuto=1
  */
 export interface DebugParams {
   /** Affiche l'overlay de debug. */
@@ -17,6 +17,8 @@ export interface DebugParams {
   city: string | null;
   /** Coupe le son. */
   mute: boolean;
+  /** Joue le tutoriel, ou le saute (null = une seule fois par joueur). */
+  tutorial: boolean | null;
 }
 
 export function readDebugParams(search: string): DebugParams {
@@ -37,5 +39,6 @@ export function readDebugParams(search: string): DebugParams {
         : null,
     city: p.get('city'),
     mute: flag('mute'),
+    tutorial: p.has('tuto') ? flag('tuto') : null,
   };
 }
