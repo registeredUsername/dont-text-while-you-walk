@@ -78,13 +78,13 @@ export class Stage {
 
   /** Dessine une image. Renvoie le rythme (images/s) si l'on vient de baisser la netteté. */
   render(): number | undefined {
-    this.renderer.render(this.scene, this.camera);
     const now = performance.now();
     const { scale } = this.sharpness;
     const changed = this.sharpness.measure(now - this.lastFrame);
     this.lastFrame = now;
-    if (!changed) return undefined;
-    this.fit();
+    // Avant de dessiner, jamais après : changer la taille du canvas l'efface.
+    if (changed) this.fit();
+    this.renderer.render(this.scene, this.camera);
     return this.sharpness.scale < scale ? this.sharpness.fps : undefined;
   }
 
