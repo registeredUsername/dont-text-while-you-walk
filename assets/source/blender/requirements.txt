@@ -1,0 +1,2 @@
+# Blender sous forme de module Python. Demande Python 3.13, exactement.
+bpy==5.3.1

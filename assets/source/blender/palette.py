@@ -1,0 +1,31 @@
+"""Couleurs communes. Règle de lisibilité : les obstacles sont vifs, le décor est pastel."""
+
+INK = 0x2B2F3A  # yeux, pneus, détails sombres
+WHITE = 0xFBF8F1
+CREAM = 0xF7E6C4
+STONE = 0xD9CDB8
+STEEL = 0x9FB0C0
+IRON = 0x3C4656
+
+RED = 0xE2483D
+ORANGE = 0xF58634
+YELLOW = 0xFFC93C
+GOLD = 0xE4B23A
+GREEN = 0x3FA66B
+DARK_GREEN = 0x2A6B50
+TEAL = 0x2FA6A0
+SKY = 0x6EC1EE
+BLUE = 0x3B78C4
+NAVY = 0x2F4270
+PURPLE = 0x9A5FB5
+PINK = 0xF39BB0
+BROWN = 0x8A5A3C
+WOOD = 0xC98F55
+
+GLASS = 0x8CC7E6
+GLASS_DARK = 0x4F86AC
+WARM = 0xFFE08A  # vitrines et lanternes allumées
+
+SKIN = 0xF6CBA6
+SKIN_TAN = 0xD59B6C
+SKIN_DARK = 0x9A6240

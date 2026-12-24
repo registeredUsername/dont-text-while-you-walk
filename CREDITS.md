@@ -2,9 +2,9 @@
 
 Chaque image, son, police ou musique ajouté au jeu doit figurer ici, dans la même PR.
 
-| Fichier ou dossier                                                   | Auteur | Source (lien) | Licence | Ajouté par |
-| -------------------------------------------------------------------- | ------ | ------------- | ------- | ---------- |
-| _(aucun asset externe pour l'instant : tout est généré par le code)_ |        |               |         |            |
+| Fichier ou dossier              | Auteur                              | Source (lien) | Licence         | Ajouté par |
+| ------------------------------- | ----------------------------------- | ------------- | --------------- | ---------- |
+| `public/assets/models/**/*.glb` | générés par `assets/source/blender` | ce repo       | celle du projet | Christophe |
 
 ## Bibliothèques
 
@@ -13,3 +13,6 @@ Chaque image, son, police ou musique ajouté au jeu doit figurer ici, dans la m�
 | Phaser       | MIT     |
 | Capacitor    | MIT     |
 | Zod          | MIT     |
+| three.js     | MIT     |
+
+Blender (`bpy`, GPL) sert à générer les modèles et n'est pas distribué avec le jeu.

@@ -21,6 +21,9 @@ ios/DerivedData/
 *.p12
 *.mobileprovision
 
+# Python (scripts Blender)
+__pycache__/
+
 # Environnement et secrets
 .env
 .env.*

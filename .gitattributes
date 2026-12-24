@@ -16,6 +16,7 @@
 *.otf binary
 *.woff binary
 *.woff2 binary
+*.glb binary
 
 # Git LFS pour les gros assets : décommenter quand les vrais visuels arrivent
 # (puis : git lfs install && git lfs track)
