@@ -95,6 +95,20 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.color-tubs': model('color-tubs', { width: 2.9, height: 0.52 }),
   'obstacle.holi-garland': model('holi-garland', { width: 3, height: 0.95, elevation: 1.44 }),
   'obstacle.dhol-player': model('dhol-player', { width: 0.9, height: 1.75 }),
+  // Rio et son carnaval (assets/source/blender/cariocas.py).
+  'obstacle.football': model('football', { width: 0.45, height: 0.45 }),
+  'obstacle.beach-vendor': model('beach-vendor', { width: 0.98, height: 1.83 }),
+  'obstacle.longboard': model('longboard', { width: 3, height: 0.45, elevation: 1.45 }),
+  'obstacle.coco-cart': model('coco-cart', { width: 1.75, height: 2.4 }),
+  'obstacle.skater': model('skater', { width: 0.96, height: 1.88 }),
+  'obstacle.sandcastle': model('sandcastle', { width: 1.9, height: 0.57 }),
+  'obstacle.caramel-dog': model('caramel-dog', { width: 0.95, height: 0.33 }),
+  'obstacle.jogger': model('jogger', { width: 0.73, height: 1.75 }),
+  'obstacle.samba-dancer': model('samba-dancer', { width: 0.98, height: 2.2 }),
+  'obstacle.surdo-player': model('surdo-player', { width: 0.87, height: 2.05 }),
+  'obstacle.parade-float': model('parade-float', { width: 1.94, height: 2.3 }),
+  'obstacle.carnival-banner': model('carnival-banner', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.confetti-heap': model('confetti-heap', { width: 2.85, height: 0.53 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -106,6 +120,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
   'passage.qr-code': model('qr-code', { width: 0.94, height: 0.05 }, 'passages'),
   'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
+  'passage.header-ball': model('header-ball', { width: 0.92, height: 2 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
@@ -127,6 +142,11 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     'passages',
   ),
   'pickup.marigold': model('marigold', { width: 0.62, height: 0.65, elevation: 0.7 }, 'passages'),
+  'pickup.golden-ball': model(
+    'golden-ball',
+    { width: 0.54, height: 0.54, elevation: 0.75 },
+    'passages',
+  ),
 };
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
@@ -148,6 +168,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.tiffin': arrival('tiffin'),
   'arrival.terminus': arrival('terminus'),
   'arrival.rooftop': arrival('rooftop'),
+  'arrival.beach': arrival('beach'),
+  'arrival.goal': arrival('goal'),
+  'arrival.parade': arrival('parade'),
 };
 
 /**
@@ -290,6 +313,26 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#f7b98a',
     floor: '#b86f52',
     horizon: 0.8,
+  },
+  'photo.sugarloaf': {
+    model: 'assets/models/rio/backdrop.glb',
+    from: [4, 26, 0],
+    at: [2, 62, -300],
+    fov: 27,
+    roll: 0.05,
+    wall: '#8fd0ee',
+    floor: '#2fa3c4',
+    horizon: 0.95,
+  },
+  'photo.caramel': {
+    model: 'assets/models/obstacles/caramel-dog.glb',
+    from: [-0.75, 0.72, 1.35],
+    at: [-0.08, 0.16, -0.3],
+    fov: 38,
+    roll: 0.05,
+    wall: '#e9e2d3',
+    floor: '#d8cdb8',
+    horizon: 0.2,
   },
   'photo.fuji': {
     model: 'assets/models/tokyo/backdrop.glb',

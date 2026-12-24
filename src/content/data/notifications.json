@@ -1932,5 +1932,220 @@
     "ttl": 8,
     "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "ri-samba-2",
+    "category": "social",
+    "sender": "École de samba",
+    "texts": ["Tu es au premier rang. Souris pendant quatre heures."],
+    "expected": "tap",
+    "hint": "tap : gloups",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 2
+  },
+  {
+    "id": "ri-beach",
+    "category": "social",
+    "sender": "Groupe Plage",
+    "texts": [
+      "On est au parasol jaune. Le quatrième millier.",
+      "Ta serviette garde ta place. Tu viens ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-cream",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Tu as mis de la crème ? Et sur les oreilles ?",
+      "Tu as attendu deux heures avant de te baigner ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "ri-football",
+    "category": "social",
+    "sender": "Groupe Foot",
+    "texts": ["5 contre 5. On est déjà 14. Tu viens ?", "Il manque un gardien. Tu es grand, non ?"],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-score",
+    "category": "system",
+    "sender": "Score en direct",
+    "texts": ["But ! Tu l'as raté en lisant ce message.", "0-0. Le gardien a fini son livre."],
+    "expected": "tap",
+    "hint": "tap : aïe",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-juice",
+    "category": "social",
+    "sender": "Le bar à jus",
+    "texts": [
+      "147 parfums. Tu prends lequel ? Vite.",
+      "Maracujá, cupuaçu ou caju ? La file attend."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ tous",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-vendor",
+    "category": "social",
+    "sender": "Vendeur de maté",
+    "texts": ["Je passe devant toi dans 3, 2...", "Je t'ai vu hésiter. Je reviens."],
+    "expected": "swipeRight",
+    "hint": "→ un verre",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-caramel",
+    "category": "social",
+    "sender": "Sam",
+    "texts": [
+      "Il est là depuis mardi. Il va bien.",
+      "J'ai essayé de le réveiller. C'est lui qui a soupiré."
+    ],
+    "image": "photo.caramel",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "ri-sugarloaf",
+    "category": "social",
+    "sender": "Jo",
+    "texts": ["Le Pain de Sucre. Aucun goût.", "J'ai goûté. C'est du granit."],
+    "image": "photo.sugarloaf",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "ri-weather",
+    "category": "system",
+    "sender": "Météo",
+    "texts": [
+      "29 degrés. Prenez une petite laine, c'est l'hiver.",
+      "38 degrés. Ton téléphone demande de l'ombre."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-sand",
+    "category": "system",
+    "sender": "Stockage",
+    "texts": ["Espace occupé par du sable : 2,1 Go", "Du sable a été détecté dans le haut-parleur"],
+    "expected": "tap",
+    "hint": "tap : secouer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ri-samba",
+    "category": "social",
+    "sender": "École de samba",
+    "texts": [
+      "Répétition ce soir à 22 h. Prends tes plumes.",
+      "Ton costume est prêt. Il ne passe pas la porte."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "evening",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "ri-samba-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "ri-boss",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": ["C'est quoi, ce bruit de vagues ?", "Ton fond d'écran bouge. Il y a une mouette."],
+    "expected": "swipeLeft",
+    "hint": "← couper",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "ri-lessons",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": [
+      "Apprenez la samba en 4 minutes. Hanches en option.",
+      "Du sable pour chez vous ! 12 kilos, livrés en vrac."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "ri-cable",
+    "category": "system",
+    "sender": "Téléphérique",
+    "texts": ["Montée : 3 minutes. Attente : 1 h 50.", "Cabine de 65 personnes. Vous êtes la 66e."],
+    "expected": "swipeLeft",
+    "hint": "← à pied",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ri-wave",
+    "category": "system",
+    "sender": "Appli Surf",
+    "texts": [
+      "Belle vague dans 6 minutes. Tu sais nager ?",
+      "Ta dernière session : 4 secondes. Record battu !"
+    ],
+    "expected": "tap",
+    "hint": "tap : à peu près",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
   }
 ]

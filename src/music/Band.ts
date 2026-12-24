@@ -72,13 +72,36 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
   },
   // Une flûte de bambou : presque rien d'autre que le souffle.
   flute: {
-    level: 0.042,
+    level: 0.027,
     attack: 0.045,
     held: true,
     partials: [
       [1, 1, 0.12],
       [2, 0.2, 0.09],
       [3, 0.06, 0.06],
+    ],
+  },
+  // Une clarinette de fanfare, plus en avant que celle du renfort.
+  choro: {
+    level: 0.036,
+    attack: 0.018,
+    wave: 'triangle',
+    held: true,
+    partials: [
+      [1, 1, 0.07],
+      [3, 0.26, 0.05],
+      [5, 0.07, 0.04],
+    ],
+  },
+  // Une toute petite guitare, grattée sec.
+  cavaquinho: {
+    level: 0.026,
+    attack: 0.002,
+    wave: 'triangle',
+    partials: [
+      [1, 1, 0.16],
+      [2, 0.6, 0.1],
+      [4, 0.25, 0.05],
     ],
   },
   // Une puce de console, qui ne sait faire que « bip ».
@@ -120,9 +143,10 @@ const REED = [0, 1, 0.55, 0.45, 0.22, 0.2, 0.1, 0.08];
  */
 const SKINS: Record<Skin, { from: number; to: number; soft: number } & Hit> = {
   kick: { from: 120, to: 46, soft: 1, level: 0.15, seconds: 0.13 },
-  tabla: { from: 190, to: 128, soft: 2.3, level: 0.12, seconds: 0.2 },
+  tabla: { from: 190, to: 128, soft: 2.3, level: 0.09, seconds: 0.2 },
+  surdo: { from: 96, to: 62, soft: 1.25, level: 0.17, seconds: 0.26 },
 };
-type Skin = Extract<Drum, 'kick' | 'tabla'>;
+type Skin = Extract<Drum, 'kick' | 'tabla' | 'surdo'>;
 const isSkin = (drum: Drum): drum is Skin => drum in SKINS;
 
 /** Percussions soufflées : filtre du bruit blanc (Hz), volume et durée (s). */

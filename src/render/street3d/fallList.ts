@@ -2,6 +2,7 @@ import type { Fall } from './falls';
 
 const GROCERIES = [0xe8b25a, 0x5fae57, 0xe2483d, 0xf58634];
 const HOLI = [0xe83e8c, 0x1fa39a, 0xf2c024, 0x7b4fb0, 0xf2662e, 0x3fa66b];
+const CARNIVAL = [0xe83e8c, 0xf2c024, 0x1fa39a, 0x7b4fb0, 0xf2662e, 0x3bb3e0];
 const LITTER = [0xfbf8f1, 0xd9a066, 0xffc93c, 0xbfd8e8];
 
 /** La chute de chaque obstacle, par clé d'asset. */
@@ -260,5 +261,70 @@ export const FALLS: Readonly<Record<string, Fall>> = {
     power: 1.3,
     parts: { drum: 'tossed' },
     debris: { colors: HOLI, count: 20, size: 0.07 },
+  },
+  'obstacle.football': {
+    all: 'tossed',
+    debris: { colors: [0xfbf8f1, 0x2b2f3a], count: 6, size: 0.04 },
+  },
+  'obstacle.beach-vendor': {
+    all: 'thrown',
+    parts: { kit: 'tossed' },
+    debris: { colors: [0xb5713a, 0xf7e6c4, 0x3fa66b, 0xe2483d], count: 36, size: 0.07 },
+  },
+  'obstacle.longboard': {
+    all: 'hopped',
+    parts: { board: 'dropped', towel: 'gone' },
+    debris: { colors: [0xf2c024, 0x3bb3e0, 0xfbf8f1], count: 14, size: 0.06 },
+  },
+  'obstacle.coco-cart': {
+    all: 'spun',
+    parts: { nuts: 'gone', seller: 'hopped', parasol: 'tossed' },
+    debris: { colors: [0x7fb347, 0x93c25a, 0xfbf8f1], count: 34, size: 0.11 },
+  },
+  'obstacle.skater': {
+    all: 'thrown',
+    power: 1.6,
+    parts: { board: 'spun' },
+    debris: { colors: [0xf2c024], count: 6, size: 0.05 },
+  },
+  'obstacle.sandcastle': {
+    all: 'still',
+    parts: { body: 'gone', flags: 'tossed' },
+    debris: { colors: [0xf6e1ae, 0xe2cf9d, 0xddc28c], count: 80, size: 0.085 },
+  },
+  'obstacle.caramel-dog': {
+    all: 'bolted',
+    parts: { puff: 'gone' },
+    debris: { colors: [0xd9984f, 0xfbf8f1], count: 10, size: 0.05 },
+  },
+  'obstacle.jogger': {
+    all: 'thrown',
+    debris: { colors: [0x6ec1ee, 0xfbf8f1], count: 8, size: 0.04 },
+  },
+  'obstacle.samba-dancer': {
+    all: 'thrown',
+    parts: { plumes: 'tossed' },
+    debris: { colors: CARNIVAL, count: 40, size: 0.07 },
+  },
+  'obstacle.surdo-player': {
+    all: 'thrown',
+    power: 1.3,
+    parts: { drum: 'spun' },
+    debris: { colors: CARNIVAL, count: 18, size: 0.07 },
+  },
+  'obstacle.parade-float': {
+    all: 'spun',
+    parts: { bird: 'tossed' },
+    debris: { colors: CARNIVAL, count: 60, size: 0.08 },
+  },
+  'obstacle.carnival-banner': {
+    all: 'hopped',
+    parts: { banner: 'dropped' },
+    debris: { colors: [0x3fa66b, 0xe4b23a, 0xfbf8f1], count: 18, size: 0.06 },
+  },
+  'obstacle.confetti-heap': {
+    all: 'still',
+    parts: { bits: 'gone' },
+    debris: { colors: CARNIVAL, count: 90, size: 0.06 },
   },
 };

@@ -82,8 +82,10 @@ interface Actor {
   meshes: Mesh[];
   /** Jambes et bras (nœuds `leg_*` et `arm_*` du modèle). */
   limbs: Array<{ node: Object3D; phase: number; amplitude: number }>;
-  /** Bouffées de vapeur (nœuds `puff-*`), et la hauteur d'où elles sortent. */
-  puffs: Array<{ node: Object3D; from: number }>;
+  /** Bouffées de vapeur (nœuds `puff-*`), et d'où elles sortent. */
+  puffs: Array<{ node: Object3D; from: Vector3 }>;
+  /** Ce qui rebondit sur place (nœud `hop`) : le ballon à reprendre de la tête. */
+  hops: Array<{ node: Object3D; from: number }>;
   /** Flammes (nœuds `flame`) : elles vacillent, et éclairent même la nuit. */
   flames: Object3D[];
   /** Les chevrons qui l'annoncent, s'il arrive de derrière. */
@@ -126,6 +128,7 @@ export class ObstacleActors {
       warn(actor, obstacle, state.time);
       puff(actor, state.time);
       flicker(actor, state.time);
+      hop(actor, state.time);
     }
     for (const [uid, actor] of this.actors) {
       if (seen.has(uid)) continue;
@@ -223,10 +226,10 @@ export class ObstacleActors {
       const phase = (side === 'l') === (kind === 'leg') ? 0 : Math.PI;
       return [{ node, phase, amplitude: kind === 'leg' ? 1 : 0.7 }];
     });
-    const puffs = body.children
-      .filter((node) => partName(node) === 'puff')
-      .map((node) => ({ node, from: node.position.y }));
-    const flames = body.children.filter((node) => partName(node) === 'flame');
+    const named = (name: string) => body.children.filter((node) => partName(node) === name);
+    const puffs = named('puff').map((node) => ({ node, from: node.position.clone() }));
+    const hops = named('hop').map((node) => ({ node, from: node.position.y }));
+    const flames = named('flame');
     const shadow = layShadow(meshes);
     // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
@@ -241,6 +244,7 @@ export class ObstacleActors {
       meshes,
       limbs,
       puffs,
+      hops,
       flames,
       alert,
       side,
@@ -349,10 +353,18 @@ function layChevrons(): Group {
 function puff({ puffs }: Actor, time: number): void {
   puffs.forEach(({ node, from }, i) => {
     const rise = (time * 0.55 + i / puffs.length) % 1;
-    node.position.y = from + rise * 0.95;
-    node.position.x = 0.12 * Math.sin(rise * 5 + i);
+    node.position.y = from.y + rise * 0.95;
+    node.position.x = from.x + 0.12 * Math.sin(rise * 5 + i);
     node.scale.setScalar(0.35 + 0.8 * Math.sin(Math.PI * Math.min(1, rise * 1.05)) ** 0.7);
   });
+}
+
+/** Un ballon qui monte, redescend, et n'arrive jamais jusqu'au sol. */
+function hop({ hops }: Actor, time: number): void {
+  for (const { node, from } of hops) {
+    node.position.y = from + 0.45 * Math.abs(Math.sin(time * 3.2));
+    node.rotation.x = -time * 3;
+  }
 }
 
 function flicker({ flames }: Actor, time: number): void {

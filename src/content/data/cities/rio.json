@@ -1,0 +1,430 @@
+{
+  "id": "rio",
+  "name": "Rio",
+  "description": "La plage à droite, les ballons partout, et le carnaval au bout.",
+  "colors": {
+    "sky": "#8fd0ee",
+    "skyline": "#c4d8dc",
+    "sidewalk": "#e4ddcd",
+    "road": "#66707a",
+    "laneLine": "#ffffff"
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 22,
+    "patternGapMin": 10,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "ball",
+      "weight": 3,
+      "spawns": [
+        {
+          "obstacle": "football",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "vendor",
+      "weight": 1.6,
+      "spawns": [
+        {
+          "obstacle": "beach-vendor",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "caramel-dog",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coco",
+      "weight": 1.1,
+      "spawns": [
+        {
+          "obstacle": "coco-cart",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "minDifficulty": 0.1,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "sandcastle",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "jogger",
+      "minDifficulty": 0.1,
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "jogger",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "longboard",
+      "minDifficulty": 0.15,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "longboard",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "skater",
+      "minDifficulty": 0.25,
+      "weight": 1.4,
+      "spawns": [
+        {
+          "obstacle": "skater",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "two-balls",
+      "minDifficulty": 0.3,
+      "weight": 1.4,
+      "spawns": [
+        {
+          "obstacle": "football",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "football",
+          "lane": 2,
+          "dz": 8
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "minDifficulty": 0.4,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "football",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "football",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "football",
+          "lane": "random",
+          "dz": 18
+        }
+      ]
+    },
+    {
+      "id": "board-and-ball",
+      "minDifficulty": 0.4,
+      "spawns": [
+        {
+          "obstacle": "longboard",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "football",
+          "lane": "random",
+          "dz": 15
+        }
+      ]
+    },
+    {
+      "id": "morning-run",
+      "minDifficulty": 0.45,
+      "spawns": [
+        {
+          "obstacle": "jogger",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "jogger",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "skater",
+          "lane": 2,
+          "dz": 26
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "delivery",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "battery-low",
+    "ex-message",
+    "voice-message",
+    "step-goal",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "ri-beach",
+    "ri-cream",
+    "ri-football",
+    "ri-score",
+    "ri-juice",
+    "ri-vendor",
+    "ri-caramel",
+    "ri-sugarloaf",
+    "ri-weather",
+    "ri-sand",
+    "ri-samba",
+    "ri-boss",
+    "ri-lessons",
+    "ri-cable",
+    "ri-wave"
+  ],
+  "levels": [
+    {
+      "id": "rio-1",
+      "title": "La plage",
+      "brief": "Tu as gardé tes chaussettes.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.45,
+      "light": "day",
+      "clock": "10:20",
+      "arrival": "beach",
+      "replies": 0.85
+    },
+    {
+      "id": "rio-2",
+      "title": "Le match",
+      "brief": "Ça commence dans dix minutes. Au bout de la ville.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.5,
+      "light": "dusk",
+      "clock": "17:50",
+      "arrival": "goal",
+      "replies": 0.8
+    },
+    {
+      "id": "rio-3",
+      "title": "Le défilé",
+      "brief": "Tu défiles. Personne ne t'a prévenu.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.56,
+      "light": "night",
+      "clock": "21:12",
+      "arrival": "parade",
+      "replies": 0.75,
+      "finale": {
+        "name": "Le carnaval",
+        "text": "Des plumes, des tambours, et un toucan.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "dancer",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "samba-dancer",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "samba-dancer",
+                "lane": "random",
+                "dz": 15
+              }
+            ]
+          },
+          {
+            "id": "duo",
+            "weight": 1.4,
+            "spawns": [
+              {
+                "obstacle": "samba-dancer",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "samba-dancer",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "surdos",
+            "weight": 1.2,
+            "spawns": [
+              {
+                "obstacle": "surdo-player",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "surdo-player",
+                "lane": 1,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "float",
+            "weight": 1.8,
+            "spawns": [
+              {
+                "obstacle": "parade-float",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "banner",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "carnival-banner",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "confetti",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "confetti-heap",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "stray-ball",
+            "spawns": [
+              {
+                "obstacle": "surdo-player",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "football",
+                "lane": "random",
+                "dz": 16
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "header-ball",
+    "enter": "header",
+    "name": "Le stade",
+    "text": "80 000 personnes filment. Qui a marqué ?",
+    "hint": "Un ballon t'attend, en l'air. Reprends-le de la tête.",
+    "world": "stadium",
+    "item": "golden-ball",
+    "highItem": "golden-ball-high",
+    "seconds": 20
+  },
+  "novelty": {
+    "title": "Des ballons",
+    "text": "Au sol, saute. En l'air, baisse-toi."
+  }
+}

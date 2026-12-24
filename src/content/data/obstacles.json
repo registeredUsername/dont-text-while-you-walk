@@ -737,5 +737,164 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "football",
+    "label": "Ballon",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.football",
+    "moves": "bounces",
+    "warning": "Ballon !"
+  },
+  {
+    "id": "beach-vendor",
+    "label": "Vendeur de maté",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.beach-vendor",
+    "warning": "« Maté glacé ! »"
+  },
+  {
+    "id": "longboard",
+    "label": "Planche de surf",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.longboard",
+    "warning": "La planche !"
+  },
+  {
+    "id": "coco-cart",
+    "label": "Charrette de cocos",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.coco-cart",
+    "warning": "Coco glacé !"
+  },
+  {
+    "id": "skater",
+    "label": "Skateur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 8,
+    "assetKey": "obstacle.skater",
+    "warning": "Skate !"
+  },
+  {
+    "id": "sandcastle",
+    "label": "Château de sable",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.sandcastle",
+    "warning": "Un château !"
+  },
+  {
+    "id": "caramel-dog",
+    "label": "Chien caramel",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.caramel-dog",
+    "warning": "Chut, il dort !"
+  },
+  {
+    "id": "jogger",
+    "label": "Joggeur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 7,
+    "assetKey": "obstacle.jogger",
+    "warning": "Joggeur !"
+  },
+  {
+    "id": "samba-dancer",
+    "label": "Danseuse de samba",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.samba-dancer",
+    "warning": "Attention, plumes !"
+  },
+  {
+    "id": "surdo-player",
+    "label": "Joueur de surdo",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.surdo-player",
+    "warning": "Boum ! Boum !"
+  },
+  {
+    "id": "parade-float",
+    "label": "Char du toucan",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.parade-float",
+    "warning": "Un char !"
+  },
+  {
+    "id": "carnival-banner",
+    "label": "Bannière de l'école",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.carnival-banner",
+    "warning": "La bannière !"
+  },
+  {
+    "id": "confetti-heap",
+    "label": "Tas de confettis",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.confetti-heap",
+    "warning": "Des confettis !"
+  },
+  {
+    "id": "header-ball",
+    "label": "Ballon en l'air",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.header-ball",
+    "damage": 0
+  },
+  {
+    "id": "golden-ball",
+    "label": "Ballon doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.golden-ball",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "golden-ball-high",
+    "label": "Ballon doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.golden-ball",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]
