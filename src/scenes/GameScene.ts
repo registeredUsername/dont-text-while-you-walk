@@ -8,10 +8,10 @@ import { DebugOverlay } from '@/debug/DebugOverlay';
 import type { DebugParams } from '@/debug/params';
 import { GestureRecognizer, KEYBOARD_GESTURES } from '@/input/GestureRecognizer';
 import { STRINGS } from '@/i18n/fr';
-import { moodOf } from '@/music/mood';
+import { behindDoor, moodOf } from '@/music/mood';
 import { playMusic } from '@/music/player';
 import { vibrate } from '@/platform/haptics';
-import { getSettings, isTutorialDone, markTutorialDone } from '@/platform/settings';
+import { getSettings, isTutorialDone, markIntroSeen, markTutorialDone } from '@/platform/settings';
 import { playSfx, type SfxName } from '@/platform/sfx';
 import { Hud } from '@/render/Hud';
 import { PHONE, VIEW } from '@/render/layout';
@@ -19,6 +19,8 @@ import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
 import { TutorialView } from '@/render/TutorialView';
 import { announce } from '@/ui/banner';
+import { Intro } from '@/ui/intro';
+import { mount } from '@/ui/layer';
 import { placeOf } from '@/ui/pages/level';
 import { REGISTRY, SCENES, type GameSceneData, type PauseData, type ResultData } from './keys';
 
@@ -51,6 +53,8 @@ export class GameScene extends Phaser.Scene {
   private ending = false;
   /** Temps affiché du compte à rebours, 0 quand la partie tourne. */
   private beat = 0;
+  /** L'intro joue par-dessus la rue : la partie attend. */
+  private intro: 'indoors' | 'leaving' | undefined;
 
   constructor() {
     super(SCENES.game);
@@ -85,10 +89,18 @@ export class GameScene extends Phaser.Scene {
     this.applySettings();
     this.setupInput();
     this.pauseInBackground();
-    if (!this.sim.state.tutorial) this.introduce();
+    this.intro = undefined;
+    if (data.intro) this.playIntro();
+    else if (!this.sim.state.tutorial) this.introduce();
   }
 
   override update(_time: number, delta: number): void {
+    if (this.intro) {
+      this.street.update(this.sim.state, delta);
+      this.phone.update(this.sim.state, delta);
+      this.updateMusic();
+      return;
+    }
     const longPress = this.recognizer.update(performance.now());
     if (longPress) this.onGesture(longPress);
 
@@ -109,6 +121,22 @@ export class GameScene extends Phaser.Scene {
     this.updateMusic();
 
     if ((state.over || state.arrived) && !this.ending) this.endGame();
+  }
+
+  private playIntro(): void {
+    this.intro = 'indoors';
+    const intro = new Intro(
+      this.textures,
+      () => (this.intro = 'leaving'),
+      () => {
+        this.intro = undefined;
+        this.recognizer.cancel();
+        markIntroSeen();
+        if (!this.sim.state.tutorial) this.introduce();
+      },
+    );
+    mount(this, intro.element);
+    void intro.play();
   }
 
   /** Où l'on va, et pourquoi. */
@@ -177,7 +205,7 @@ export class GameScene extends Phaser.Scene {
   /** Bouton, clavier, ou appli qui passe en arrière-plan. */
   private pauseGame(): void {
     const { over, arrived, trip } = this.sim.state;
-    if (over || arrived || this.scene.isPaused()) return;
+    if (over || arrived || this.intro || this.scene.isPaused()) return;
     this.sim.pause();
     this.updateMusic();
     this.recognizer.cancel();
@@ -232,7 +260,9 @@ export class GameScene extends Phaser.Scene {
 
   /** L'air de la ville suit la partie : vitesse, téléphone, combo, stress, dernière vie. */
   private updateMusic(): void {
-    playMusic(this.sim.state.cityId, moodOf(this.sim.state, this.sim.multiplier));
+    const mood = moodOf(this.sim.state, this.sim.multiplier);
+    // Pendant l'intro, on entend déjà la rue à travers la porte.
+    playMusic(this.sim.state.cityId, this.intro === 'indoors' ? behindDoor(mood) : mood);
   }
 
   private skipTutorial(): void {

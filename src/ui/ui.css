@@ -100,7 +100,7 @@
 }
 
 .phone.left-handed .hand {
-  transform: scaleX(-1);
+  scale: -1 1;
 }
 
 .phone .status {
@@ -1058,6 +1058,231 @@
   to {
     transform: translateY(-300px);
     opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- intro */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.intro .room {
+  position: absolute;
+  inset: 0;
+  /* Avant l'ouverture, seul l'écran du téléphone éclaire la pièce. */
+  filter: brightness(0.35);
+  transition: filter 0.5s;
+}
+
+.intro.leaving .room {
+  filter: brightness(0.62);
+}
+
+.intro.open .room {
+  filter: none;
+}
+
+.intro .daylight {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.intro.open .daylight {
+  opacity: 0.5;
+}
+
+.intro .leaf {
+  position: absolute;
+  background: #9c6a45;
+  box-shadow:
+    inset 0 0 0 26px #8a5a3c,
+    inset 0 0 0 32px #7a4e33;
+  transform: perspective(1400px) rotateY(0deg);
+  transform-origin: 0 50%;
+}
+
+.intro .knob {
+  position: absolute;
+  right: 40px;
+  top: 52%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 5px 0 #b98a1d;
+}
+
+.intro .skip {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  height: 60px;
+  padding: 0 24px;
+  border-radius: 30px;
+  background: rgb(0 0 0 / 0.4);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.intro .skip::before {
+  content: '';
+  position: absolute;
+  inset: -26px;
+}
+
+.intro .phone .screen {
+  background: #0c1020;
+  transition: background 0.2s;
+}
+
+.intro.awake .phone .screen {
+  background: linear-gradient(#27335c, #141a33);
+}
+
+.intro .status {
+  color: #fff;
+}
+
+.intro .status,
+.lock-screen {
+  opacity: 0;
+}
+
+.intro.awake .status,
+.intro.awake .lock-screen {
+  opacity: 1;
+}
+
+/* Dehors, le téléphone est déjà celui de la partie. */
+.intro.awake.open .screen {
+  background: var(--screen);
+}
+
+.intro.awake.open .status {
+  color: #111;
+}
+
+.intro.awake.open .lock-screen {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.lock-screen {
+  text-align: center;
+  color: #fff;
+}
+
+.lock-screen .time {
+  display: block;
+  margin-top: 34px;
+  font-size: 150px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.intro.late .lock-screen .time {
+  color: #ff7a6e;
+}
+
+.lock-screen .count {
+  min-height: 40px;
+  margin-top: 8px;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.lock-screen .alarm {
+  margin-top: 26px;
+  font-size: 36px;
+}
+
+.lock-screen .snooze {
+  display: inline-block;
+  margin-top: 60px;
+  padding: 26px 44px;
+  border-radius: 40px;
+  background: #f58634;
+  box-shadow: 0 8px 0 #b75f1c;
+  font-weight: 600;
+}
+
+.lock-screen .pressed .snooze {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #b75f1c;
+}
+
+.lock-screen .inbox {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.lock-screen .message {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 100px;
+  padding: 14px 20px;
+  border-radius: 24px;
+  background: #fff;
+  color: #222;
+  font:
+    400 25px/1.25 system-ui,
+    sans-serif;
+  text-align: left;
+  animation: pop 0.22s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.lock-screen .message i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sender);
+  color: #fff;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.lock-screen .message strong {
+  display: block;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.8) translateY(-40px);
+    opacity: 0;
+  }
+}
+
+.intro .finger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(560px, 900px);
+  transition: transform 0.13s ease-out;
+}
+
+.intro .finger canvas {
+  position: absolute;
+}
+
+.intro .ringing {
+  animation: ring 0.09s linear infinite alternate;
+}
+
+@keyframes ring {
+  from {
+    transform: translateX(-4px) rotate(-0.5deg);
+  }
+  to {
+    transform: translateX(4px) rotate(0.5deg);
   }
 }
 

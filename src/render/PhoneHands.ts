@@ -10,7 +10,7 @@ export const HANDS_MODEL = 'assets/models/player/hands.glb';
 /** 1 unité du modèle = 100 px du jeu. */
 const PIXELS_PER_UNIT = 100;
 /** Hauteur de prise sur le téléphone (px depuis son bord haut), baissé puis levé. */
-const GRIP = { down: 168, up: 520 };
+export const GRIP = { down: 168, up: 520 } as const;
 /** Où attend le bout de l'index quand il n'a rien à faire (px dans le téléphone). */
 const REST = { x: 520, y: 860 };
 /** Bas de la notification du dessus : la main ne cache pas le texte. */
@@ -37,9 +37,12 @@ const textureKey = (part: string): string => `hands.${part}`;
 /** Écart entre le bord droit du téléphone et les doigts : un peu en retrait des notifications. */
 const FINGERS_X = PHONE.width + 16;
 
-export type HandPart = 'arm' | 'thumb' | 'fingers';
+export type HandPart = 'arm' | 'thumb' | 'fingers' | 'pointer';
 
-/** L'image d'une pièce de la main qui tient, et sa place dans le téléphone levé (px). */
+/**
+ * L'image d'une pièce des mains, et sa place dans le téléphone levé (px). Celle de l'index est donnée
+ * depuis le bout du doigt, puisqu'il bouge.
+ */
 export function handPlaces(
   textures: Phaser.Textures.TextureManager,
   part: HandPart,
@@ -49,8 +52,8 @@ export function handPlaces(
   const texture = textures.get(key);
   const source = texture.getSourceImage() as HTMLCanvasElement;
   const origin = texture.customData as { x: number; y: number };
-  const at = part === 'fingers' ? FINGERS_X : 0;
-  return { source, x: at - origin.x * source.width, y: GRIP.up - origin.y * source.height };
+  const at = { x: part === 'fingers' ? FINGERS_X : 0, y: part === 'pointer' ? 0 : GRIP.up };
+  return { source, x: at.x - origin.x * source.width, y: at.y - origin.y * source.height };
 }
 
 /** Fait des mains 3D des images Phaser, une fois au démarrage. */

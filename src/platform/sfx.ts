@@ -27,7 +27,9 @@ export type SfxName =
   | 'tick'
   | 'cheer'
   | 'arrived'
-  | 'star';
+  | 'star'
+  | 'alarm'
+  | 'door';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -107,6 +109,16 @@ const SOUNDS: Record<SfxName, Note[]> = {
   star: [
     [1046, 0.06, 'triangle'],
     [1568, 0.16, 'triangle'],
+  ],
+  alarm: [
+    [1976, 0.06, 'square'],
+    [1976, 0.06, 'square'],
+    [1976, 0.06, 'square'],
+  ],
+  door: [
+    [95, 0.09, 'triangle'],
+    [210, 0.32, 'sawtooth', 330],
+    [330, 0.14, 'triangle', 240],
   ],
 };
 

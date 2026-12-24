@@ -45,3 +45,7 @@ function prefersReducedMotion(): boolean {
 /** Le tutoriel ne s'impose qu'une fois. Il reste accessible depuis le menu. */
 export const isTutorialDone = (): boolean => loadNumber('tutorialDone') === 1;
 export const markTutorialDone = (): void => saveNumber('tutorialDone', 1);
+
+/** L'intro non plus. On peut la revoir depuis les réglages. */
+export const isIntroSeen = (): boolean => loadNumber('introSeen') === 1;
+export const markIntroSeen = (): void => saveNumber('introSeen', 1);

@@ -128,8 +128,7 @@ export class PhoneView {
     this.hands.update(easeOut(state.phone.progress));
     if (state.over) this.letGo(deltaMs / 1000);
 
-    const minutes = 41 + Math.floor(state.time / 60);
-    this.clock.setText(`9:${String(minutes % 60).padStart(2, '0')}`);
+    this.clock.setText(clockAt(state.trip?.level.clock ?? '9:41', state.time));
     const n = state.notifications.length;
     this.counter.setText(n === 0 ? 'Aucune notification' : `${n} notification${n > 1 ? 's' : ''}`);
     this.stressOverlay.setFillStyle(0xff0000, (state.stress / GAME_CONFIG.stress.max) * 0.3);
@@ -206,6 +205,13 @@ export class PhoneView {
   private tapPoint(card: NotificationCard): { x: number; y: number } {
     return { x: CARD.x + card.tapAt.x, y: card.y + card.tapAt.y };
   }
+}
+
+/** L'heure affichée : celle du départ, plus le temps de jeu. */
+function clockAt(start: string, seconds: number): string {
+  const [hours = 0, minutes = 0] = start.split(':').map(Number);
+  const total = hours * 60 + minutes + Math.floor(seconds / 60);
+  return `${Math.floor(total / 60) % 24}:${String(total % 60).padStart(2, '0')}`;
 }
 
 function easeOut(t: number): number {

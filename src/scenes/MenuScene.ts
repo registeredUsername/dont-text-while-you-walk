@@ -7,7 +7,7 @@ import { MENU_MOOD } from '@/music/mood';
 import { playMusic } from '@/music/player';
 import { installPath, onInstallChange } from '@/platform/install';
 import { getProgress } from '@/platform/save';
-import { getSettings } from '@/platform/settings';
+import { getSettings, isIntroSeen } from '@/platform/settings';
 import { loadNumber, loadText, saveNumber, saveText } from '@/platform/storage';
 import {
   loadGodMode,
@@ -143,9 +143,12 @@ export class MenuScene extends Phaser.Scene {
 
   /** Revoir les gestes, puis enchaîner sur le premier niveau. */
   private learn(): void {
+    void this.start({ ...this.firstLevel(), tutorial: true });
+  }
+
+  private firstLevel(): Pick<GameSceneData, 'cityId' | 'levelId'> {
     const cityId = this.content.cityOrder[0] ?? '';
-    const levelId = this.content.cities.get(cityId)?.levels[0]?.id;
-    void this.start({ cityId, levelId, tutorial: true });
+    return { cityId, levelId: this.content.cities.get(cityId)?.levels[0]?.id };
   }
 
   private records(): void {
@@ -153,10 +156,11 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private settings(): void {
-    const page = settingsPage(
-      () => this.phone.setLeftHanded(getSettings().leftHanded),
-      () => this.home(),
-    );
+    const page = settingsPage({
+      onLeftHanded: () => this.phone.setLeftHanded(getSettings().leftHanded),
+      onIntro: () => void this.start({ ...this.firstLevel(), intro: true }),
+      onReset: () => this.home(),
+    });
     this.open(STRINGS.apps.settings, page);
   }
 
@@ -190,6 +194,8 @@ export class MenuScene extends Phaser.Scene {
     this.scene.start(SCENES.game, {
       startDifficulty: START_LEVELS[loadStartLevelIndex()]?.value ?? 0,
       god: loadGodMode(),
+      // Le tout premier trajet commence chez soi.
+      intro: !isIntroSeen() && data.levelId === this.firstLevel().levelId,
       ...data,
     } satisfies GameSceneData);
   }

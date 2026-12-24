@@ -23,6 +23,8 @@ export interface GameSceneData {
   startDifficulty?: number;
   /** Invincible (réglage de test). */
   god?: boolean;
+  /** Commence par l'intro : le réveil, la porte, la rue. */
+  intro?: boolean;
   /** Commence par le tutoriel. Par défaut : seulement si le joueur ne l'a jamais fini. */
   tutorial?: boolean;
 }

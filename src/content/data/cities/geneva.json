@@ -231,6 +231,7 @@
       "from": 0,
       "to": 0.5,
       "light": "day",
+      "clock": "9:05",
       "arrival": "office",
       "replies": 0.85
     },
@@ -242,6 +243,7 @@
       "from": 0.2,
       "to": 0.65,
       "light": "rain",
+      "clock": "18:47",
       "arrival": "mom",
       "replies": 0.8
     },
@@ -253,6 +255,7 @@
       "from": 0.3,
       "to": 0.8,
       "light": "night",
+      "clock": "20:12",
       "arrival": "airport",
       "replies": 0.75
     }

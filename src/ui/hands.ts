@@ -22,3 +22,20 @@ export function holdingHand(
   });
   return h('div', { class: `hand ${layer}`, 'aria-hidden': 'true' }, ...images);
 }
+
+/** L'index du joueur, dont le bout est à l'origine de l'élément : le déplacer suffit à viser. */
+export function pointingHand(textures: Phaser.Textures.TextureManager): HTMLElement {
+  const finger = h('div', { class: 'finger', 'aria-hidden': 'true' });
+  const place = handPlaces(textures, 'pointer');
+  if (place) {
+    const { source, x, y } = place;
+    const canvas = h('canvas', {
+      width: source.width,
+      height: source.height,
+      style: `left:${x}px;top:${y}px`,
+    });
+    canvas.getContext('2d')?.drawImage(source, 0, 0);
+    finger.append(canvas);
+  }
+  return finger;
+}

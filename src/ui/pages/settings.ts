@@ -19,8 +19,15 @@ const { settingsPage: words } = STRINGS;
 /** Appuyer autant de fois sur la version ouvre les réglages de test, comme sur un vrai téléphone. */
 const TAPS_TO_TEST = 7;
 
-/** L'appli Réglages. `onReset` : la progression vient d'être effacée. */
-export function settingsPage(onLeftHanded: () => void, onReset: () => void): HTMLElement {
+interface SettingsOptions {
+  onLeftHanded: () => void;
+  onIntro: () => void;
+  /** La progression vient d'être effacée. */
+  onReset: () => void;
+}
+
+/** L'appli Réglages. */
+export function settingsPage({ onLeftHanded, onIntro, onReset }: SettingsOptions): HTMLElement {
   const page = h('div', { class: 'settings' });
   let taps = 0;
   const version = h(
@@ -41,6 +48,7 @@ export function settingsPage(onLeftHanded: () => void, onReset: () => void): HTM
     page.replaceChildren(
       settingsList((key) => key === 'leftHanded' && onLeftHanded()),
       ...(isTester() ? [h('h2', { class: 'section' }, words.testing), testSettings()] : []),
+      h('div', { class: 'eraser' }, button(words.intro, onIntro, { small: true })),
       eraser(onReset),
       version,
     );

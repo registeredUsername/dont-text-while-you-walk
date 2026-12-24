@@ -201,6 +201,7 @@
       "from": 0,
       "to": 0.45,
       "light": "dusk",
+      "clock": "19:26",
       "arrival": "hotel",
       "replies": 0.85
     },
@@ -212,6 +213,7 @@
       "from": 0.12,
       "to": 0.55,
       "light": "rain",
+      "clock": "8:52",
       "arrival": "tower",
       "replies": 0.8
     },
@@ -223,6 +225,7 @@
       "from": 0.2,
       "to": 0.7,
       "light": "night",
+      "clock": "21:34",
       "arrival": "jfk",
       "replies": 0.75
     }

@@ -153,6 +153,11 @@ export const levelSchema = z
     from: z.number().min(0).max(1),
     to: z.number().min(0).max(1),
     light: lightSchema.default('day'),
+    /** L'heure du départ, sur le téléphone du joueur. */
+    clock: z
+      .string()
+      .regex(/^\d{1,2}:\d{2}$/, 'une heure comme 9:05')
+      .default('9:41'),
     /** Où l'on arrive : une clé `arrival.*` de src/render/assetManifest.ts. */
     arrival: id,
     /** Part des messages à traiter pour l'étoile du téléphone (0 à 1). */

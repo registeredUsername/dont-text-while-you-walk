@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { STRINGS } from '@/i18n/fr';
 import { getSettings } from '@/platform/settings';
 import { PHONE, VIEW } from '@/render/layout';
+import { GRIP } from '@/render/PhoneHands';
 import { drawing, h } from './dom';
 import { holdingHand } from './hands';
 import { CRACK, ICONS } from './icons';
@@ -14,6 +15,8 @@ const HIDDEN = PHONE.upTop + PHONE.height - INSET - VIEW.height;
 export interface PhoneOptions {
   /** L'écran est fêlé : le téléphone a fini sur le trottoir. */
   cracked?: boolean;
+  /** Heure affichée. Par défaut, celle du vrai téléphone. */
+  clock?: string;
 }
 
 /**
@@ -23,9 +26,14 @@ export interface PhoneOptions {
 export class Phone {
   readonly element: HTMLElement;
   private readonly page = h('main', { class: 'page', style: `--hidden:${HIDDEN}px` });
-  private readonly clock = h('time', {}, currentTime());
+  private readonly clock = h('time');
+  private readonly fixedClock: string | undefined;
 
-  constructor(textures: Phaser.Textures.TextureManager, { cracked = false }: PhoneOptions = {}) {
+  constructor(
+    textures: Phaser.Textures.TextureManager,
+    { cracked = false, clock }: PhoneOptions = {},
+  ) {
+    this.fixedClock = clock;
     const width = PHONE.width - INSET * 2;
     const height = PHONE.height - INSET * 2;
     const screen = h(
@@ -66,18 +74,24 @@ export class Phone {
   show(...content: Node[]): void {
     this.page.replaceChildren(...content);
     this.page.scrollTop = 0;
-    this.clock.textContent = currentTime();
+    this.setClock(this.fixedClock ?? currentTime());
   }
 
-  /** Le téléphone se baisse, comme au début d'une partie. */
-  async lower(): Promise<void> {
-    if (getSettings().calm) return;
-    const distance = PHONE.downTop - PHONE.upTop;
-    const { finished } = this.element.animate(
-      { transform: ['none', `translateY(${distance}px)`] },
-      { duration: 260, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' },
-    );
-    await finished.catch(() => undefined);
+  setClock(time: string): void {
+    this.clock.textContent = time;
+  }
+
+  /** Le téléphone se baisse, et la main le reprend plus haut : la même pose qu'au début d'une partie. */
+  async lower(duration = 260): Promise<void> {
+    if (getSettings().calm) duration = 1;
+    const timing: KeyframeAnimationOptions = { duration, easing: 'ease-in-out', fill: 'forwards' };
+    const slide = (element: Element, distance: number): Promise<Animation> =>
+      element.animate({ transform: ['none', `translateY(${distance}px)`] }, timing).finished;
+    const hands = [...this.element.querySelectorAll('.hand')];
+    await Promise.all([
+      slide(this.element, PHONE.downTop - PHONE.upTop),
+      ...hands.map((hand) => slide(hand, GRIP.down - GRIP.up)),
+    ]).catch(() => undefined);
   }
 }
 

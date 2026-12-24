@@ -36,6 +36,9 @@ export const MENU_MOOD: Mood = {
   collapse: false,
 };
 
+/** La rue, quand on est encore chez soi. */
+export const behindDoor = (mood: Mood): Mood => ({ ...mood, street: 0.45, muffle: 1 });
+
 /** Le stress ne s'entend qu'à partir de ce niveau de la jauge. */
 const CALM_STRESS = 0.3;
 
