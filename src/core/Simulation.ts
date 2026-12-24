@@ -145,15 +145,16 @@ export class Simulation implements TutorialStage {
     if (!this.listensTo('tap') || s.phone.position !== 'up' || !top?.code) return;
     const { code } = top;
     const correct = code.digits[code.typed] === key;
-    if (correct) {
-      code.typed += 1;
-    } else {
-      code.typed = 0;
-      this.penalize(top.def.stressOnWrong);
+    code.typed = correct ? code.typed + 1 : 0;
+    if (code.typed === code.digits.length) {
+      this.settle(top, 'tap', true);
+      return;
     }
-    if (code.typed === code.digits.length) this.settle(top, 'tap', true);
-    else this.events.push({ type: 'answerProgress', notification: top, correct });
-    this.checkStress();
+    this.events.push({ type: 'answerProgress', notification: top, correct });
+    if (!correct) {
+      this.penalize(top.def.stressOnWrong);
+      this.checkStress();
+    }
   }
 
   // ---------------------------------------------------------------- pause et tutoriel

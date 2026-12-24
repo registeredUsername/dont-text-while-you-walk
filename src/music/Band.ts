@@ -115,13 +115,14 @@ const OCTAVE = 12;
  * fichier audio à charger. Reçoit un contexte audio quelconque, y compris hors ligne.
  */
 export class Band {
-  /** La rue passe par une « porte » (filtre) ; le téléphone a son petit haut-parleur. */
+  /** La rue passe par une « porte » (un filtre), le téléphone par son petit haut-parleur. */
   private readonly street: GainNode;
   private readonly door: BiquadFilterNode;
   private readonly phone: GainNode;
   /** Tic-tac et cœur : dans la tête du joueur, donc jamais étouffés. */
   private readonly head: GainNode;
-  /** Désaccord commun à tout l'orchestre (centièmes) : tangage, disque freiné. */
+  /** Désaccord commun à tout l'orchestre (centièmes) : disque freiné, plus tangage. */
+  private readonly pitch: GainNode;
   private readonly bend: ConstantSourceNode;
   private readonly wobble: GainNode;
   private readonly noise: AudioBuffer;
@@ -147,13 +148,15 @@ export class Band {
     this.head = this.gain(1);
     this.head.connect(out);
 
+    this.pitch = this.gain(1);
     this.bend = ctx.createConstantSource();
     this.bend.offset.value = 0;
+    this.bend.connect(this.pitch);
     this.bend.start();
     this.wobble = this.gain(0);
     const lfo = ctx.createOscillator();
     lfo.frequency.value = WOBBLE.hz;
-    lfo.connect(this.wobble);
+    lfo.connect(this.wobble).connect(this.pitch);
     lfo.start();
 
     this.reed = ctx.createPeriodicWave(new Float32Array(REED.length), new Float32Array(REED));
@@ -213,9 +216,10 @@ export class Band {
       const level = 0.05 * mood.nerves;
       this.knock(index % 4 < 2 ? 1900 : 1450, 1100, level, 0.03, at, 'triangle');
     }
-    if (mood.heartbeat > 0 && index % 4 < 2 && index < 6) {
-      // « Boum-boum » : le second coup est plus sourd.
-      const level = mood.heartbeat * (index % 4 === 0 ? 0.16 : 0.1);
+    // « Boum-boum », deux fois par mesure. Le second coup est plus sourd.
+    const thump = index % (def.steps / 2);
+    if (mood.heartbeat > 0 && thump < 2) {
+      const level = mood.heartbeat * (thump === 0 ? 0.16 : 0.1);
       this.knock(170, 55, level, 0.16, at, 'triangle');
     }
   }
@@ -265,10 +269,11 @@ export class Band {
       else osc.type = wave;
       osc.frequency.value = frequencyOf(midi) * ratio;
       if (out === this.street) {
-        // Un calcul par bloc suffit pour tanguer, et coûte deux fois moins au téléphone.
+        // Un calcul par bloc suffit pour tanguer, et coûte moins cher au téléphone.
         osc.detune.automationRate = 'k-rate';
-        this.bend.connect(osc.detune);
-        this.wobble.connect(osc.detune);
+        this.pitch.connect(osc.detune);
+        // Sans cela, chaque note jouée resterait en mémoire jusqu'à la fin de la partie.
+        osc.onended = () => this.pitch.disconnect(osc.detune);
       }
       const gain = this.gain(0);
       const release = at + attack + (held ? seconds : 0);

@@ -25,6 +25,7 @@ const GREEN = 0x34c759;
 const RED = 0xe74c3c;
 
 interface DigitBox {
+  x: number;
   box: Phaser.GameObjects.Rectangle;
   label: Phaser.GameObjects.Text;
 }
@@ -46,7 +47,9 @@ export class NotificationCard {
   private readonly digits: DigitBox[] = [];
   private readonly timerWidth: number;
   private readonly color: number;
+  /** Ce qui est déjà dessiné, pour ne pas le refaire à chaque image. */
   private framed: boolean | undefined;
+  private filled = -1;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -84,7 +87,7 @@ export class NotificationCard {
         const at = bottom + DIGIT.top + DIGIT.size / 2;
         const box = scene.add.rectangle(x, at, DIGIT.size, DIGIT.size).setRounded(16);
         const label = write(digit, 50, '#111', true).setOrigin(0.5).setPosition(x, at);
-        this.digits.push({ box, label });
+        this.digits.push({ x, box, label });
       });
       bottom += DIGIT.top + DIGIT.size;
     }
@@ -130,24 +133,28 @@ export class NotificationCard {
     this.timer.width = this.timerWidth * ratio;
     this.timer.setOrigin(this.timer.originX, 0.5).setFillStyle(ratio < 0.3 ? RED : GREEN);
     if (this.framed !== top) this.drawFrame(top);
-    if (code) this.updateDigits(code.typed);
+    if (code && code.typed !== this.filled) this.fillDigits(code.typed);
   }
 
   /** Un pas vers la réponse : un cœur en suspens, ou les chiffres qui tremblent s'ils sont faux. */
   progress(correct: boolean): void {
     this.heart(0.6, 0.8, 220);
     if (correct) return;
-    for (const { box, label } of this.digits) {
-      const { x } = box;
+    this.fillDigits(0);
+    for (const { box, label, x } of this.digits) {
       box.setFillStyle(0xffd5d1);
       this.scene.tweens.add({
         targets: [box, label],
-        x: x + 9,
+        x: { from: x - 9, to: x + 9 },
         duration: 45,
         yoyo: true,
         repeat: 2,
         ease: 'Sine.easeInOut',
-        onComplete: () => [box, label].forEach((part) => part.setX(x)),
+        onComplete: () => {
+          for (const part of [box, label]) part.setX(x);
+          // À redessiner avec les chiffres tapés entre-temps.
+          this.filled = -1;
+        },
       });
     }
   }
@@ -163,7 +170,7 @@ export class NotificationCard {
     }
     const liked = verdict === true && photo !== undefined;
     if (liked) this.heart(1.25, 1, 420);
-    if (verdict === true) this.updateDigits(this.digits.length);
+    if (verdict === true) this.fillDigits(this.digits.length);
     scene.tweens.add({
       targets: container,
       x: how === 'left' ? -PHONE.width : how === 'right' ? PHONE.width : container.x,
@@ -195,7 +202,8 @@ export class NotificationCard {
   }
 
   /** Chiffres tapés en plein, le prochain encadré. */
-  private updateDigits(typed: number): void {
+  private fillDigits(typed: number): void {
+    this.filled = typed;
     this.digits.forEach(({ box, label }, i) => {
       const done = i < typed;
       box.setFillStyle(done ? GREEN : 0xeef0f4);

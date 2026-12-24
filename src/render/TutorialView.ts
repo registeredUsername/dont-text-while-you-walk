@@ -7,12 +7,15 @@ import { onTap, UI_FONT } from './ui';
 
 const BLUE = 0x0a84ff;
 const DEPTH = 3150;
-/**
- * Hauteur des mots et du doigt (px). Téléphone levé, tout se passe sur son écran, pour laisser voir
- * la bande de rue et ses alertes.
- */
-const STREET = { caption: 180, finger: 830 } as const;
-const PHONE_SCREEN = { caption: 630, finger: 890 } as const;
+/** Hauteur des mots et du doigt (px), et couleur de sa traînée. */
+interface Place {
+  caption: number;
+  finger: number;
+  trail: number;
+}
+const STREET: Place = { caption: 180, finger: 830, trail: 0xffffff };
+/** Téléphone levé, tout se passe sur son écran : on doit voir la bande de rue et ses alertes. */
+const PHONE_SCREEN: Place = { caption: 630, finger: 890, trail: BLUE };
 /** Longueur du trajet du doigt (px). */
 const TRAVEL = 250;
 /** Une démonstration : le doigt se pose, fait le geste, s'en va, attend (ms). */
@@ -81,8 +84,8 @@ export class TutorialView {
     this.drawProgress(tutorial.index, tutorial.count);
     if (!prompt) return;
 
-    const stage = phone.progress > 0.5 ? PHONE_SCREEN : STREET;
-    this.caption.setY(stage.caption);
+    const place = phone.progress > 0.5 ? PHONE_SCREEN : STREET;
+    this.caption.setY(place.caption);
     this.say(tutorial.step.caption);
     // Les mots arrivent avec un petit rebond.
     this.caption.setScale(1 + 0.15 * Math.max(0, 1 - this.clock / 160));
@@ -94,7 +97,7 @@ export class TutorialView {
     const blocked = phone.position === 'down' ? edges[lane] : undefined;
     const gestures = tutorial.step.gestures.filter((gesture) => gesture !== blocked);
     const gesture = gestures[Math.floor(this.clock / DEMO_MS) % gestures.length];
-    if (gesture) this.drawFinger(gesture, this.clock % DEMO_MS, stage.finger);
+    if (gesture) this.drawFinger(gesture, this.clock % DEMO_MS, place);
   }
 
   private say(caption: string): void {
@@ -115,7 +118,7 @@ export class TutorialView {
     }
   }
 
-  private drawFinger(gesture: Gesture, t: number, height: number): void {
+  private drawFinger(gesture: Gesture, t: number, { finger, trail }: Place): void {
     const pressed = clamp(t / DEMO.press, 0, 1);
     const moved = clamp((t - DEMO.press) / DEMO.move, 0, 1);
     const left = clamp((t - DEMO.press - DEMO.move) / DEMO.leave, 0, 1);
@@ -128,22 +131,22 @@ export class TutorialView {
     const along = direction ? from + eased * TRAVEL : 0;
     const { x: dx, y: dy } = direction ?? { x: 0, y: 0 };
     const x = VIEW.width / 2 + along * dx;
-    const y = height + along * dy;
+    const y = finger + along * dy;
 
     if (direction) {
       // Une traînée, depuis l'endroit où le doigt s'est posé.
       for (let k = 0; k <= 16; k++) {
         const p = from + ((along - from) * k) / 16;
-        g.fillStyle(0xffffff, 0.1 * alpha);
-        g.fillCircle(VIEW.width / 2 + p * dx, height + p * dy, 12 + k * 1.6);
+        g.fillStyle(trail, 0.1 * alpha);
+        g.fillCircle(VIEW.width / 2 + p * dx, finger + p * dy, 12 + k * 1.6);
       }
     } else if (gesture === 'longPress') {
       // Un anneau qui se remplit tant que le doigt reste posé.
-      g.lineStyle(12, 0xffffff, alpha).beginPath();
+      g.lineStyle(12, trail, alpha).beginPath();
       g.arc(x, y, 74, -Math.PI / 2, -Math.PI / 2 + moved * 2 * Math.PI).strokePath();
     } else {
       // Un tap : une onde part du doigt.
-      g.lineStyle(10 * (1 - moved) + 2, 0xffffff, 0.9 * (1 - moved));
+      g.lineStyle(10 * (1 - moved) + 2, trail, 0.9 * (1 - moved));
       g.strokeCircle(x, y, 48 + 90 * eased);
     }
     const radius = 62 - 18 * pressed;

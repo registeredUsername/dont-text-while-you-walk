@@ -146,6 +146,15 @@ describe('chute du joueur', () => {
     expect(player.update(view, false, 0.1)).toEqual(upright);
   });
 
+  it('« Moins de secousses » : il tombe sans que la tête bascule', () => {
+    const player = new PlayerFall();
+    player.calm = true;
+    player.update(view, true, 3);
+    const lying = player.update(view, true, 0.1);
+    expect(lying.eye).toBeLessThan(0.5);
+    expect(lying.roll).toBe(0);
+  });
+
   it('la dernière vie le couche par terre, le téléphone hors de portée', () => {
     const player = new PlayerFall();
     player.update(view, true, 3);
