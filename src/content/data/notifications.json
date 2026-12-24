@@ -1501,5 +1501,218 @@
     "ttl": 30,
     "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "to-karaoke-2",
+    "category": "social",
+    "sender": "Groupe Karaoké",
+    "texts": ["Tu passes en premier. C'est un duo. Tout seul."],
+    "expected": "tap",
+    "hint": "tap : gloups",
+    "ttl": 8,
+    "points": 30,
+    "difficulty": 1
+  },
+  {
+    "id": "to-late",
+    "category": "system",
+    "sender": "Compagnie des trains",
+    "texts": [
+      "1 minute de retard. Un certificat vous attend.",
+      "Retard : 50 secondes. Le directeur s'excuse."
+    ],
+    "expected": "tap",
+    "hint": "tap : merci",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "to-bin",
+    "category": "system",
+    "sender": "Poubelles à proximité",
+    "texts": [
+      "La plus proche est à 4,2 km. Garde ton gobelet.",
+      "0 résultat. Bon courage avec ta banane."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "to-karaoke",
+    "category": "social",
+    "sender": "Groupe Karaoké",
+    "texts": [
+      "Cabine 7, jusqu'à 5 h du matin. Tu viens ?",
+      "Il nous manque quelqu'un pour les aigus"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "to-karaoke-2",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "to-toilet",
+    "category": "system",
+    "sender": "Toilettes connectées",
+    "texts": ["Votre séance est terminée. Un avis ?", "Mise à jour du siège. Restez assis."],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "to-capsule",
+    "category": "system",
+    "sender": "Hôtel-capsule",
+    "texts": [
+      "Ta chambre est prête. Attention à la tête.",
+      "Ton voisin du dessus t'entend réfléchir"
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "to-ramen",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Deux heures de queue. Quatre minutes de ramen.", "Il est plus grand que mon studio"],
+    "image": "photo.ramen",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "to-fuji",
+    "category": "social",
+    "sender": "Jo",
+    "texts": ["Il n'a pas voulu sourire", "46 photos. Il n'a pas bougé."],
+    "image": "photo.fuji",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "to-vending",
+    "category": "social",
+    "sender": "Distributeur n° 4012",
+    "texts": [
+      "Café chaud, café froid, soupe de maïs. Tu passes ?",
+      "Tu m'as regardé hier. J'y pense encore."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "to-umbrella",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": [
+      "Parapluie transparent. Vous en avez déjà onze.",
+      "Un parapluie acheté, un parapluie oublié"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "to-boss",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "Réunion à 3 h. Du matin, chez toi. Désolé.",
+      "Tu es déjà demain ? Alors, ce rapport ?"
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "to-cats",
+    "category": "social",
+    "sender": "Café des chats",
+    "texts": [
+      "Un chat t'attend. Il fera semblant que non.",
+      "Moka dort sur ta réservation. On n'ose pas."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "to-emoji",
+    "category": "system",
+    "sender": "Clavier",
+    "texts": [
+      "Les emojis sont nés ici. Merci qui ?",
+      "3 000 emojis. Toujours pas celui que tu cherches."
+    ],
+    "expected": "tap",
+    "hint": "tap : merci",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "to-mom",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Tu es déjà demain ? Il y fait beau ?",
+      "Tu manges avec des baguettes ? Même la soupe ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "to-picnic",
+    "category": "social",
+    "sender": "Groupe Pique-nique",
+    "texts": [
+      "On est sous le cerisier. Le rose. Tu viens ?",
+      "On garde ta place depuis 5 h du matin"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
   }
 ]

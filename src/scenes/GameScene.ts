@@ -12,6 +12,7 @@ import { GestureRecognizer, KEYBOARD_GESTURES } from '@/input/GestureRecognizer'
 import { STRINGS } from '@/i18n/fr';
 import { behindDoor, moodOf } from '@/music/mood';
 import { playMusic } from '@/music/player';
+import { bonusTune } from '@/music/tunes';
 import { vibrate } from '@/platform/haptics';
 import { getProgress } from '@/platform/save';
 import { getSettings, isTutorialDone, markIntroSeen, markTutorialDone } from '@/platform/settings';
@@ -45,8 +46,6 @@ const BOOST_COLORS: Record<BoostId, number> = {
 };
 /** Dans un niveau bonus, chaque objet sonne un peu plus haut : une gamme pentatonique (demi-tons). */
 const COIN_SCALE = [0, 2, 4, 7, 9, 12];
-/** L'air des niveaux bonus, dans src/music/tunes.ts. */
-const BONUS_TUNE = 'bonus';
 
 /**
  * La scène de jeu fait le lien entre les trois mondes :
@@ -317,7 +316,7 @@ export class GameScene extends Phaser.Scene {
     const mood = moodOf(state, multiplier);
     // Pendant l'intro, on entend déjà la rue à travers la porte.
     playMusic(
-      state.bonus ? BONUS_TUNE : state.cityId,
+      state.bonus ? bonusTune(state.bonus.world) : state.cityId,
       this.intro === 'indoors' ? behindDoor(mood) : mood,
     );
   }

@@ -58,6 +58,21 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
       [3, 0.2, 0.12],
     ],
   },
+  // Une corde pincée, qui claque un peu.
+  koto: {
+    level: 0.062,
+    attack: 0.002,
+    wave: 'triangle',
+    partials: [
+      [1, 1, 0.7],
+      [2.01, 0.5, 0.35],
+      [3.02, 0.3, 0.16],
+      [5.03, 0.14, 0.07],
+    ],
+  },
+  // Une puce de console, qui ne sait faire que « bip ».
+  chip: { level: 0.011, attack: 0.002, wave: 'square', held: true, partials: [[1, 1, 0.03]] },
+  chipBass: { level: 0.08, attack: 0.002, wave: 'triangle', held: true, partials: [[1, 1, 0.03]] },
   // Deux anches légèrement désaccordées : le son « musette ».
   accordion: {
     level: 0.017,

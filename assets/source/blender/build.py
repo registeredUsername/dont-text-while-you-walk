@@ -16,9 +16,15 @@ import obstacles
 import paris
 import parisians
 import passages
+import pixels
+import tokyo
+import tokyoites
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-MODULES = (obstacles, parisians, boosts, finals, passages, arrivals, hands, geneva, newyork, paris)
+CITIES = (geneva, newyork, paris, tokyo)
+CROWDS = (obstacles, parisians, tokyoites, finals)
+SECRETS = (passages, pixels)
+MODULES = (*CROWDS, boosts, *SECRETS, arrivals, hands, *CITIES)
 MODELS = {name: make for module in MODULES for name, make in module.MODELS.items()}
 
 

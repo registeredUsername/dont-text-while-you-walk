@@ -69,6 +69,19 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.runner': model('runner', { width: 0.6, height: 1.75 }),
   'obstacle.marathon-banner': model('marathon-banner', { width: 3, height: 0.72, elevation: 1.4 }),
   'obstacle.water-cups': model('water-cups', { width: 2.8, height: 0.56 }),
+  // Tokyo et son matsuri (assets/source/blender/tokyoites.py).
+  'obstacle.commuter': model('commuter', { width: 0.75, height: 1.8 }),
+  'obstacle.vending-machine': model('vending-machine', { width: 0.94, height: 2.1 }),
+  'obstacle.frog-barrier': model('frog-barrier', { width: 2.9, height: 0.57 }),
+  'obstacle.noren': model('noren', { width: 3, height: 0.8, elevation: 1.42 }),
+  'obstacle.ramen-queue': model('ramen-queue', { width: 1.5, height: 1.75 }),
+  'obstacle.delivery-robot': model('delivery-robot', { width: 0.73, height: 0.55 }),
+  'obstacle.mamachari': model('mamachari', { width: 0.62, height: 1.85 }),
+  'obstacle.mikoshi': model('mikoshi', { width: 1.8, height: 2.8 }),
+  'obstacle.taiko': model('taiko', { width: 0.85, height: 1.75 }),
+  'obstacle.lantern-string': model('lantern-string', { width: 3, height: 0.8, elevation: 1.44 }),
+  'obstacle.goldfish-pool': model('goldfish-pool', { width: 1.76, height: 0.44 }),
+  'obstacle.festival-goer': model('festival-goer', { width: 0.83, height: 1.85 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -78,6 +91,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.bubbling-puddle': model('bubbling-puddle', { width: 0.95, height: 0.08 }, 'passages'),
   'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
   'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
+  'passage.qr-code': model('qr-code', { width: 0.94, height: 0.05 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
@@ -91,6 +105,11 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'pickup.subway-token': model(
     'subway-token',
     { width: 0.54, height: 0.54, elevation: 0.78 },
+    'passages',
+  ),
+  'pickup.arcade-coin': model(
+    'arcade-coin',
+    { width: 0.6, height: 0.6, elevation: 0.75 },
     'passages',
   ),
 };
@@ -108,6 +127,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.bakery': arrival('bakery'),
   'arrival.cafe': arrival('cafe'),
   'arrival.metro': arrival('metro'),
+  'arrival.capsule': arrival('capsule'),
+  'arrival.station': arrival('station'),
+  'arrival.karaoke': arrival('karaoke'),
 };
 
 /**
@@ -217,6 +239,26 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#ffd9a8',
     floor: '#c98f6b',
     horizon: 0.76,
+  },
+  'photo.ramen': {
+    model: 'assets/models/tokyo/facade-ramen.glb',
+    from: [1.0, 5.75, 3.3],
+    at: [0.05, 4.0, 0.95],
+    fov: 40,
+    roll: -0.1,
+    wall: '#7a4634',
+    floor: '#5e3426',
+    horizon: 0.9,
+  },
+  'photo.fuji': {
+    model: 'assets/models/tokyo/backdrop.glb',
+    from: [6, 30, 0],
+    at: [17, 78, -300],
+    fov: 22,
+    roll: 0.06,
+    wall: '#a9d8f5',
+    floor: '#8fa3b8',
+    horizon: 0.95,
   },
 };
 

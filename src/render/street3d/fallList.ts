@@ -1,0 +1,202 @@
+import type { Fall } from './falls';
+
+const GROCERIES = [0xe8b25a, 0x5fae57, 0xe2483d, 0xf58634];
+const LITTER = [0xfbf8f1, 0xd9a066, 0xffc93c, 0xbfd8e8];
+
+/** La chute de chaque obstacle, par clé d'asset. */
+export const FALLS: Readonly<Record<string, Fall>> = {
+  'obstacle.pedestrian': { all: 'thrown', debris: { colors: [0xffe08a], count: 6, size: 0.05 } },
+  'obstacle.granny': {
+    all: 'thrown',
+    power: 1.8,
+    parts: { walker: 'tossed' },
+    debris: { colors: GROCERIES, count: 12, size: 0.075 },
+  },
+  'obstacle.lamppost': {
+    all: 'toppled',
+    debris: { colors: [0xffc93c, 0x2b2f3a], count: 10, size: 0.07 },
+  },
+  'obstacle.trash-bin': {
+    all: 'tossed',
+    parts: { trash: 'gone' },
+    debris: { colors: LITTER, count: 20, size: 0.08 },
+  },
+  'obstacle.double-stroller': { all: 'spun' },
+  'obstacle.glass-pane': {
+    all: 'dropped',
+    parts: { glass: 'gone', shine: 'gone', worker_l: 'hopped', worker_r: 'hopped' },
+    debris: { colors: [0x9fe0f7, 0xd6f3fc, 0x7cc9ea], count: 48, size: 0.075 },
+  },
+  'obstacle.scaffolding': {
+    all: 'shaken',
+    parts: { bucket: 'tossed' },
+    debris: { colors: [0xf39bb0, 0xc98f55], count: 22, size: 0.07 },
+  },
+  'obstacle.dog-leash': {
+    all: 'hopped',
+    parts: { leash: 'gone', dog: 'bolted' },
+    debris: { colors: [0xe2483d], count: 14, size: 0.05 },
+  },
+  'obstacle.puddle': {
+    all: 'still',
+    parts: { boat: 'tossed' },
+    debris: { colors: [0x6ec1ee, 0x3e97cf, 0xfbf8f1], count: 36, size: 0.06 },
+  },
+  'obstacle.tourist-selfie': {
+    all: 'thrown',
+    parts: { stick: 'tossed' },
+    debris: { colors: [0xffc93c, 0xfbf8f1], count: 8, size: 0.05 },
+  },
+  'obstacle.steam-vent': {
+    all: 'tossed',
+    parts: { puff: 'gone' },
+    debris: { colors: [0xfffbf2, 0xede6da], count: 44, size: 0.11 },
+  },
+  'obstacle.food-cart': {
+    all: 'spun',
+    parts: { umbrella: 'tossed' },
+    debris: { colors: [0xe8a95b, 0xb9452f, 0xffc93c], count: 26, size: 0.075 },
+  },
+  'obstacle.low-barrier': { all: 'flipped' },
+  'obstacle.kick-rider': {
+    all: 'thrown',
+    power: 1.5,
+    parts: { kick: 'spun' },
+    debris: { colors: [0x2b2f3a, 0xffe08a], count: 8, size: 0.05 },
+  },
+  'obstacle.waiter': {
+    all: 'thrown',
+    parts: { tray: 'tossed' },
+    debris: { colors: [0xe2483d, 0xffc93c, 0xfbf8f1, 0x3fa66b], count: 26, size: 0.06 },
+  },
+  'obstacle.baguette-man': {
+    all: 'thrown',
+    parts: { bread: 'tossed' },
+    debris: { colors: [0xe7b062, 0xc98a3e, 0xf7e6c4], count: 34, size: 0.075 },
+  },
+  'obstacle.terrace': {
+    all: 'spun',
+    parts: { umbrella: 'tossed' },
+    debris: { colors: [0x3fa66b, 0xe2483d, 0xfbf8f1, 0x5a3422], count: 30, size: 0.07 },
+  },
+  'obstacle.dog-mess': {
+    all: 'still',
+    parts: { puff: 'gone' },
+    debris: { colors: [0x7a4a2a, 0x5e3a22, 0x985d35], count: 30, size: 0.07 },
+  },
+  'obstacle.pigeons': {
+    all: 'still',
+    parts: { birds: 'gone' },
+    debris: { colors: [0x8c97ab, 0x77839a, 0xfbf8f1, 0xa3adbe], count: 60, size: 0.06 },
+  },
+  'obstacle.protester': {
+    all: 'thrown',
+    parts: { sign: 'tossed' },
+    debris: { colors: [0xffc93c, 0xfbf8f1], count: 8, size: 0.05 },
+  },
+  'obstacle.flare': {
+    all: 'thrown',
+    parts: { flame: 'gone', puff: 'gone' },
+    debris: { colors: [0xf08a7e, 0xe96c63, 0xf5a79c], count: 44, size: 0.11 },
+  },
+  'obstacle.protest-banner': {
+    all: 'hopped',
+    parts: { banner: 'dropped' },
+    debris: { colors: [0xfbf8f1, 0xe2483d], count: 16, size: 0.06 },
+  },
+  'obstacle.pallets': {
+    all: 'flipped',
+    parts: { cones: 'tossed' },
+    debris: { colors: [0xc98f55, 0x9e7044], count: 26, size: 0.09 },
+  },
+  'obstacle.escalade-guard': {
+    all: 'thrown',
+    parts: { flame: 'gone' },
+    debris: { colors: [0xf58634, 0xffe08a], count: 14, size: 0.06 },
+  },
+  'obstacle.escalade-drummer': {
+    all: 'thrown',
+    power: 1.4,
+    debris: { colors: [0xe2483d, 0xe4b23a], count: 10, size: 0.07 },
+  },
+  'obstacle.marmite': {
+    all: 'tossed',
+    parts: { greens: 'gone' },
+    debris: {
+      colors: [0x6b3f28, 0x905535, 0xf58634, 0x3fa66b, 0xe2483d, 0x9a5fb5],
+      count: 46,
+      size: 0.085,
+    },
+  },
+  'obstacle.soup': {
+    all: 'shaken',
+    parts: { puff: 'gone' },
+    debris: { colors: [0xf0a23c, 0xf58634, 0x3fa66b], count: 44, size: 0.07 },
+  },
+  'obstacle.runner': { all: 'thrown', debris: { colors: [0x6ec1ee], count: 8, size: 0.04 } },
+  'obstacle.marathon-banner': {
+    all: 'shaken',
+    parts: { banner: 'dropped' },
+    debris: { colors: [0xffc93c, 0xe2483d], count: 12, size: 0.06 },
+  },
+  'obstacle.water-cups': {
+    all: 'flipped',
+    parts: { cups: 'gone' },
+    debris: { colors: [0xfbf8f1, 0x6ec1ee, 0xffe3e0], count: 48, size: 0.075 },
+  },
+  'obstacle.commuter': {
+    all: 'thrown',
+    debris: { colors: [0x2b2f3a, 0x6ec1ee], count: 8, size: 0.05 },
+  },
+  'obstacle.vending-machine': {
+    all: 'toppled',
+    parts: { cat: 'bolted' },
+    debris: { colors: [0xe2483d, 0xf2b632, 0x3fa66b, 0x3b78c4, 0x7a4a2a], count: 34, size: 0.085 },
+  },
+  'obstacle.frog-barrier': { all: 'flipped' },
+  'obstacle.noren': {
+    all: 'shaken',
+    parts: { cloth: 'dropped' },
+    debris: { colors: [0xf7d774, 0xfbf8f1, 0xc23b2e], count: 26, size: 0.06 },
+  },
+  'obstacle.ramen-queue': {
+    all: 'thrown',
+    parts: { sign: 'tossed' },
+    debris: { colors: [0xf7d774, 0xe9a23b, 0xfbf8f1], count: 24, size: 0.06 },
+  },
+  'obstacle.delivery-robot': {
+    all: 'tossed',
+    debris: { colors: [0xfbf8f1, 0xf58b5b, 0x2c4a3a, 0x3bb3e0], count: 26, size: 0.075 },
+  },
+  'obstacle.mamachari': {
+    all: 'thrown',
+    power: 1.4,
+    parts: { bike: 'spun' },
+    debris: { colors: GROCERIES, count: 16, size: 0.075 },
+  },
+  'obstacle.mikoshi': {
+    all: 'hopped',
+    parts: { shrine: 'tossed' },
+    debris: { colors: [0xf0b92e, 0xc23b2e, 0xfbf8f1], count: 40, size: 0.07 },
+  },
+  'obstacle.taiko': {
+    all: 'thrown',
+    parts: { drum: 'spun' },
+    debris: { colors: [0xc23b2e, 0xf7e6c4], count: 12, size: 0.06 },
+  },
+  'obstacle.lantern-string': {
+    all: 'shaken',
+    parts: { lanterns: 'dropped' },
+    debris: { colors: [0xe8442e, 0xfbf8f1, 0xf2b632], count: 24, size: 0.07 },
+  },
+  'obstacle.goldfish-pool': {
+    all: 'still',
+    parts: { fish: 'tossed' },
+    debris: { colors: [0x7fd3ec, 0x3bb3e0, 0xf0582e], count: 44, size: 0.06 },
+  },
+  'obstacle.festival-goer': {
+    all: 'thrown',
+    parts: { fan: 'tossed' },
+    debris: { colors: [0xf6aec4, 0xf9c3d3], count: 18, size: 0.05 },
+  },
+};

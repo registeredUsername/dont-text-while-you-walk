@@ -15,16 +15,8 @@ import { clamp, METERS_PER_UNIT } from '../layout';
 import { depthOf } from './camera';
 import type { Ambience } from './ambiences';
 import { getModel, LIT, meshesOf, partName, TOY } from './models';
-import {
-  CHUNK_LENGTH,
-  FACADE_X,
-  PLAIN_GROUND,
-  STREET_SETS,
-  type Place,
-  type StreetChunk,
-  type StreetSet,
-  type Vehicle,
-} from './streetSets';
+import { CHUNK_LENGTH, FACADE_X, PLAIN_GROUND, STREET_SETS, type Place } from './streetSets';
+import type { StreetChunk, StreetSet, Vehicle } from './streets/street';
 
 /** Tronçons affichés en même temps : la rue se perd dans la brume avant la fin. */
 const VISIBLE_CHUNKS = 8;

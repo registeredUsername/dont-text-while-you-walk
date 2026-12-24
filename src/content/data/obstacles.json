@@ -441,5 +441,153 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "commuter",
+    "label": "Passant pressé",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.commuter",
+    "moves": "crosses",
+    "warning": "Ça traverse !"
+  },
+  {
+    "id": "vending-machine",
+    "label": "Distributeur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.vending-machine",
+    "warning": "Un distributeur !"
+  },
+  {
+    "id": "frog-barrier",
+    "label": "Barrière à grenouilles",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.frog-barrier",
+    "warning": "Des grenouilles !"
+  },
+  {
+    "id": "noren",
+    "label": "Rideau du ramen",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.noren",
+    "warning": "Baisse la tête !"
+  },
+  {
+    "id": "ramen-queue",
+    "label": "File du ramen",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.ramen-queue",
+    "warning": "La queue du ramen !"
+  },
+  {
+    "id": "delivery-robot",
+    "label": "Robot livreur",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.delivery-robot",
+    "warning": "Bip bip !"
+  },
+  {
+    "id": "mamachari",
+    "label": "Vélo à panier",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 7,
+    "assetKey": "obstacle.mamachari",
+    "warning": "Dring dring !"
+  },
+  {
+    "id": "mikoshi",
+    "label": "Petit temple porté",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.mikoshi",
+    "warning": "« Wasshoi ! »"
+  },
+  {
+    "id": "taiko",
+    "label": "Gros tambour",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.taiko",
+    "warning": "Don ! Don ! Don !"
+  },
+  {
+    "id": "lantern-string",
+    "label": "Guirlande de lanternes",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.lantern-string",
+    "warning": "Les lanternes !"
+  },
+  {
+    "id": "goldfish-pool",
+    "label": "Bassin à poissons rouges",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.goldfish-pool",
+    "warning": "Les poissons rouges !"
+  },
+  {
+    "id": "festival-goer",
+    "label": "Passante en yukata",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.festival-goer",
+    "moves": "crosses",
+    "warning": "Ça traverse !"
+  },
+  {
+    "id": "qr-code",
+    "label": "Code à scanner",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.qr-code",
+    "damage": 0
+  },
+  {
+    "id": "arcade-coin",
+    "label": "Pièce d'arcade",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.arcade-coin",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "arcade-coin-high",
+    "label": "Pièce d'arcade",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.arcade-coin",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]
