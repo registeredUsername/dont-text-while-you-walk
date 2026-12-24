@@ -115,6 +115,22 @@ export const notificationSchema = z.object({
   difficulty: z.number().int().min(1).max(3),
   stressOnExpire: z.number().min(0).default(1),
   stressOnWrong: z.number().min(0).default(1),
+  /** Les suites : un autre message, qui dépend de la réponse du joueur. */
+  followUps: z
+    .array(
+      z.object({
+        /** right = bien traité, wrong = mauvaise réponse, missed = ignoré. */
+        on: z.enum(['right', 'wrong', 'missed']),
+        send: id,
+        /** Délai avant la suite (s). */
+        after: z.number().positive(),
+      }),
+    )
+    .default([]),
+  /** Famille de messages, comptée au fil de la partie : `evening`, `spam`, `like`. */
+  tag: id.optional(),
+  /** Arrive quand le joueur a bien traité `count` messages de cette famille. */
+  trigger: z.object({ tag: id, count: z.number().int().min(2) }).optional(),
 });
 
 export const laneSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal('random')]);

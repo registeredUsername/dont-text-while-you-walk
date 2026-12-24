@@ -1,6 +1,7 @@
 import type { GameContent } from '@/content/loadContent';
 import { SIMULTANEOUS_DZ } from '@/content/schemas';
 import type { CityDef, NotificationDef, ObstacleDef, PatternDef } from '@/content/schemas';
+import type { Conversations } from './Conversations';
 import type { DifficultySnapshot } from './difficulty';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
@@ -26,6 +27,7 @@ export class Director {
     private readonly content: GameContent,
     private readonly city: CityDef,
     private readonly rng: Rng,
+    private readonly conversations: Conversations,
     private readonly lanes: number,
     firstObstacleAt: number,
     firstNotificationAfter: number,
@@ -74,7 +76,12 @@ export class Director {
     const eligible = this.city.notifications
       .map((id) => this.content.notifications.get(id))
       .filter((n): n is NotificationDef => !!n && n.difficulty <= difficulty.level);
-    return eligible.length > 0 ? this.rng.pick(eligible) : null;
+    return eligible.length > 0 ? this.conversations.pick(eligible) : null;
+  }
+
+  /** Une suite vient d'arriver : elle prend la place du prochain message au hasard. */
+  skipNotification(difficulty: DifficultySnapshot): void {
+    this.notificationTimer = Math.max(this.notificationTimer, difficulty.notificationInterval);
   }
 
   private pickPattern(t: number): PatternDef {

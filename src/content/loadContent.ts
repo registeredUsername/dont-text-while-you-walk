@@ -152,6 +152,41 @@ export function checkTutorialPlayable(
   return problems;
 }
 
+/**
+ * Vérifie les suites et les déclencheurs des messages : ils existent, ils ne sortent pas au hasard, et
+ * aucune conversation ne tourne en rond. Renvoie la liste des problèmes (vide si tout va bien).
+ */
+export function checkConversations(
+  notificationDefs: ReadonlyMap<string, NotificationDef>,
+  cities: readonly CityDef[],
+): string[] {
+  const problems: string[] = [];
+  const defs = [...notificationDefs.values()];
+  const tags = new Set(defs.flatMap(({ tag }) => tag ?? []));
+  const inCities = new Set(cities.flatMap((city) => city.notifications));
+  const replies = new Set(defs.flatMap((def) => def.followUps.map(({ send }) => send)));
+  for (const def of defs) {
+    const where = `notification « ${def.id} »`;
+    for (const { send } of def.followUps) {
+      if (!notificationDefs.has(send)) problems.push(`${where} : suite inconnue « ${send} »`);
+    }
+    if (def.trigger && !tags.has(def.trigger.tag)) {
+      problems.push(`${where} : aucun message n'a le tag « ${def.trigger.tag} »`);
+    }
+    if (inCities.has(def.id) && (replies.has(def.id) || def.trigger)) {
+      problems.push(`${where} : c'est une suite, à retirer de la liste des villes`);
+    }
+    const seen = new Set<string>();
+    const visit = (id: string): boolean => {
+      if (seen.has(id)) return id === def.id;
+      seen.add(id);
+      return (notificationDefs.get(id)?.followUps ?? []).some(({ send }) => visit(send));
+    };
+    if (visit(def.id)) problems.push(`${where} : la conversation tourne en rond`);
+  }
+  return problems;
+}
+
 /** Les gestes sans lesquels on ne peut pas atteindre l'objectif. */
 function gesturesFor(
   goal: TutorialStepDef['goal'],
@@ -210,6 +245,7 @@ export function parseContent(raw: RawContent): GameContent {
   );
   const tutorialSteps = tutorialResult.data ?? [];
   problems.push(...checkTutorialPlayable(tutorialSteps, obstacleMap, notificationMap));
+  problems.push(...checkConversations(notificationMap, cityList));
 
   for (const city of cityList) {
     for (const notifId of city.notifications) {

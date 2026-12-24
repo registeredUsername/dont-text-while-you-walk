@@ -2,6 +2,7 @@ import type { GameConfig } from '@/config/gameConfig';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { CityDef, NotificationDef, ObstacleDef } from '@/content/schemas';
+import { Conversations } from './Conversations';
 import { Director } from './Director';
 import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
 import { Rng } from './rng';
@@ -46,6 +47,7 @@ export class Simulation implements TutorialStage {
   readonly state: GameState;
   readonly city: CityDef;
   private rng: Rng;
+  private conversations: Conversations;
   private director: Director;
   private tutorial: Tutorial | undefined;
   private readonly events: GameEvent[] = [];
@@ -63,6 +65,7 @@ export class Simulation implements TutorialStage {
     if (!city) throw new Error(`Ville inconnue : ${cityId}`);
     this.city = city;
     this.rng = new Rng(seed);
+    this.conversations = new Conversations(content.notifications, this.rng);
     this.director = this.createDirector(0);
     this.startDifficulty = Math.min(1, Math.max(0, options.startDifficulty ?? 0));
     const { level } = options;
@@ -250,8 +253,16 @@ export class Simulation implements TutorialStage {
     s.obstacles = s.obstacles.filter((o) => o.z > s.distance - OBSTACLE_CLEANUP_BEHIND);
 
     // Notifications : arrivée, expiration, stress.
-    const incoming = this.tutorial ? null : this.director.tickNotifications(dt, difficulty);
-    if (incoming) this.pushNotification(incoming, difficulty.ttlScale);
+    if (!this.tutorial) {
+      const room = s.notifications.length < this.config.phone.maxStack;
+      const reply = this.conversations.tick(dt, room);
+      if (reply) {
+        this.pushNotification(reply, difficulty.ttlScale);
+        this.director.skipNotification(difficulty);
+      }
+      const incoming = this.director.tickNotifications(dt, difficulty);
+      if (incoming) this.pushNotification(incoming, difficulty.ttlScale);
+    }
     this.updateNotifications(dt);
 
     if (this.tutorial) this.followTutorial(this.tutorial, pace);
@@ -337,6 +348,7 @@ export class Simulation implements TutorialStage {
       this.content,
       this.city,
       this.rng,
+      this.conversations,
       lanes,
       from + firstObstacleAt,
       firstNotificationAfter,
@@ -378,6 +390,7 @@ export class Simulation implements TutorialStage {
     s.runStart = { time: s.time, distance: s.distance };
     if (s.trip) s.trip.end = s.distance + s.trip.level.length;
     this.rng = new Rng(s.seed);
+    this.conversations = new Conversations(this.content.notifications, this.rng);
     this.director = this.createDirector(s.distance);
     this.events.push({ type: 'tutorialEnded', skipped });
   }
@@ -471,6 +484,7 @@ export class Simulation implements TutorialStage {
       s.stats.notificationsWrong += 1;
     }
     this.events.push({ type: 'notificationAnswered', notification: top, gesture, correct, points });
+    if (!this.tutorial) this.conversations.settled(top.def, correct ? 'right' : 'wrong');
     this.checkStress();
   }
 
@@ -565,7 +579,7 @@ export class Simulation implements TutorialStage {
     const notification: NotificationInstance = {
       uid: this.nextUid++,
       def,
-      text: this.rng.pick(def.texts),
+      text: this.conversations.textOf(def),
       ttl,
       remaining: ttl,
       tappedAt: -Infinity,
@@ -593,6 +607,7 @@ export class Simulation implements TutorialStage {
         this.penalize(n.def.stressOnExpire);
         s.stats.notificationsMissed += 1;
         this.events.push({ type: 'notificationExpired', notification: n });
+        this.conversations.settled(n.def, 'missed');
       }
     }
     if (s.notifications.length === 0) {
