@@ -1,7 +1,8 @@
 # 0001. Stack : TypeScript + Phaser 4 + Vite + Capacitor
 
 - Date : 2026-11-15
-- Statut : acceptée pour le prototype, à confirmer par l'équipe
+- Statut : acceptée pour le prototype, à confirmer par l'équipe. Complétée par
+  [0002](0002-three-js-sous-phaser.md) (rue en 3D)
 
 ## Contexte
 

@@ -4,7 +4,7 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **prototype gris** (placeholders), jalon M0. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **prototype**, jalon M0. La rue de Genève est en 3D low-poly, le reste en placeholders. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
@@ -62,7 +62,8 @@ dans une situation chargée, et **Invincible**. En mode test, le record n'est pa
 src/core/      règles du jeu, sans Phaser, testées      → docs/ARCHITECTURE.md
 src/content/   villes, obstacles, notifs en JSON         → docs/CONTENT_GUIDE.md
 src/input/     gestes tactiles et clavier
-src/render/    dessin (placeholders), src/scenes/ écrans Phaser
+src/render/    rue en 3D (three.js), téléphone et HUD, src/scenes/ écrans Phaser
+assets/source/ scripts Blender des modèles 3D            → assets/source/blender/README.md
 docs/          GDD, architecture, tests, roadmap, décisions (adr/)
 ```
 
