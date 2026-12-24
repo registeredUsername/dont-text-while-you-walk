@@ -4,7 +4,7 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **prototype**, jalon M0. Genève et New York sont en 3D low-poly, les menus et les sons restent provisoires. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **prototype**, jalon M0. Genève et New York sont en 3D low-poly, avec chacune sa musique. Les menus et les bruitages restent provisoires. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
@@ -24,15 +24,21 @@ Toutes les options de test (simulateurs, debug sur téléphone, apps natives) : 
 
 ## Commandes de jeu
 
-| Geste      | Téléphone baissé   | Téléphone levé                  |
-| ---------- | ------------------ | ------------------------------- |
-| Swipe ↑    | lever le téléphone |                                 |
-| Swipe ↓    | se baisser         | baisser le téléphone            |
-| Swipe ← →  | changer de couloir | répondre à la notif (non / oui) |
-| Tap        | sauter             | répondre (OK, liker)            |
-| Appui long |                    | répondre (refuser un appel)     |
+| Geste      | Téléphone baissé   | Téléphone levé                            |
+| ---------- | ------------------ | ----------------------------------------- |
+| Swipe ↑    | lever le téléphone |                                           |
+| Swipe ↓    | se baisser         | baisser le téléphone                      |
+| Swipe ← →  | changer de couloir | répondre à la notif (non / oui)           |
+| Tap        | sauter             | répondre OK, ou taper un code sur le pavé |
+| Double tap |                    | liker une photo                           |
+| Appui long |                    | refuser un appel, écouter un vocal        |
 
-Au clavier : flèches (ou WASD), espace = tap, L = appui long.
+Au clavier : flèches (ou WASD), espace = tap, L = appui long, chiffres = taper un code, Échap ou
+P = pause.
+
+La première partie commence par un tutoriel, qu'on peut passer, et rejouer depuis le menu. Le jeu se
+met en pause tout seul quand l'app passe en arrière-plan. Les réglages (bruitages, musique,
+vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran de pause.
 
 ## Scripts
 
@@ -51,7 +57,7 @@ Au clavier : flèches (ou WASD), espace = tap, L = appui long.
 
 Paramètres d'URL, combinables : `?debug=1` (overlay), `?seed=42` (rejouer la même partie),
 `?god=1` (invincible), `?start=1` (difficulté maximale dès le départ), `?speed=0.5` (ralenti),
-`?city=new-york` (démarrage direct), `?mute=1`.
+`?city=new-york` (démarrage direct, sans tutoriel), `?tuto=1` (tutoriel imposé), `?mute=1`.
 
 Dans le menu, deux réglages de test : **Départ** (Normal, Avancé, Chaos) pour démarrer directement
 dans une situation chargée, et **Invincible**. En mode test, le record n'est pas enregistré.
@@ -62,6 +68,7 @@ dans une situation chargée, et **Invincible**. En mode test, le record n'est pa
 src/core/      règles du jeu, sans Phaser, testées      → docs/ARCHITECTURE.md
 src/content/   villes, obstacles, notifs en JSON         → docs/CONTENT_GUIDE.md
 src/input/     gestes tactiles et clavier
+src/music/     un air par ville, dont l'arrangement suit la partie
 src/render/    rue en 3D (three.js), téléphone et HUD, src/scenes/ écrans Phaser
 assets/source/ scripts Blender des modèles 3D            → assets/source/blender/README.md
 docs/          GDD, architecture, tests, roadmap, décisions (adr/)

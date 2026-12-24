@@ -80,8 +80,8 @@ export class GameScene extends Phaser.Scene {
     this.pauseInBackground();
   }
 
-  override update(time: number, delta: number): void {
-    const longPress = this.recognizer.update(time);
+  override update(_time: number, delta: number): void {
+    const longPress = this.recognizer.update(performance.now());
     if (longPress) this.onGesture(longPress);
 
     const dt = GAME_CONFIG.fixedDt;
@@ -105,19 +105,20 @@ export class GameScene extends Phaser.Scene {
 
   private setupInput(): void {
     this.recognizer = new GestureRecognizer(GAME_CONFIG.gestures);
-    const now = (): number => this.game.loop.time;
+    // Les gestes sont chronométrés à l'heure du toucher, pas à celle de l'image en cours : un tap
+    // reste un tap sur un téléphone qui rame.
     type Pointer = Phaser.Input.Pointer;
     this.input.on('pointerdown', (p: Pointer, over: Phaser.GameObjects.GameObject[]) => {
       // Un doigt posé sur un bouton (pause, passer) n'est pas un geste de jeu.
-      if (over.length === 0) this.recognizer.pointerDown(p.id, p.x, p.y, now());
+      if (over.length === 0) this.recognizer.pointerDown(p.id, p.x, p.y, p.downTime);
     });
     this.input.on('pointermove', (p: Pointer) => {
       if (!p.isDown) return;
-      const gesture = this.recognizer.pointerMove(p.id, p.x, p.y, now());
+      const gesture = this.recognizer.pointerMove(p.id, p.x, p.y, p.moveTime);
       if (gesture) this.onGesture(gesture);
     });
     const release = (p: Pointer): void => {
-      const gesture = this.recognizer.pointerUp(p.id, p.x, p.y, now());
+      const gesture = this.recognizer.pointerUp(p.id, p.x, p.y, p.upTime);
       const key = gesture === 'tap' ? this.phone.keyAt(p.x, p.y) : undefined;
       if (key !== undefined) this.typeKey(key);
       else if (gesture) this.onGesture(gesture);

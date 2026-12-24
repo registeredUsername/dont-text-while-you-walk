@@ -16,12 +16,12 @@ Dans `notifications.json`, ajouter un objet :
 
 ```json
 {
-  "id": "ex-message",
-  "category": "dating",
-  "sender": "L'ex",
-  "texts": ["Coucou, ça va ? 😊", "J'ai retrouvé ton pull", "On peut parler ?"],
-  "expected": "swipeLeft",
-  "hint": "← ignorer",
+  "id": "neighbour-party",
+  "category": "social",
+  "sender": "Le voisin",
+  "texts": ["Petite fête ce soir, tu passes ?", "On a mis la musique, désolé d'avance"],
+  "expected": "swipeRight",
+  "hint": "→ j'arrive",
   "ttl": 7,
   "points": 20,
   "difficulty": 2
@@ -34,14 +34,28 @@ Dans `notifications.json`, ajouter un objet :
 | `category`                        | `family`, `work`, `spam`, `dating`, `social`, `system` | couleur et son de la notif                                      |
 | `sender`                          | texte                                                  | expéditeur affiché                                              |
 | `texts`                           | liste de textes                                        | une variante tirée au hasard                                    |
-| `expected`                        | `swipeLeft`, `swipeRight`, `tap`, `longPress`          | la bonne réponse                                                |
+| `image`                           | clé de photo (optionnel)                               | photo affichée sur la carte, voir plus bas                      |
+| `expected`                        | une des réponses ci-dessous                            | la bonne réponse                                                |
 | `hint`                            | texte (optionnel)                                      | aide affichée sur la carte                                      |
 | `ttl`                             | secondes                                               | durée de vie en début de partie (raccourcie avec la difficulté) |
 | `points`                          | entier                                                 | points d'une bonne réponse (avant combo)                        |
 | `difficulty`                      | 1, 2 ou 3                                              | à partir de quand elle peut apparaître                          |
 | `stressOnExpire`, `stressOnWrong` | nombre (défaut 1)                                      | stress si ignorée / mauvaise réponse                            |
 
+| `expected`                | Ce que fait le joueur                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `swipeLeft`, `swipeRight` | non / oui                                                                                        |
+| `tap`                     | OK                                                                                               |
+| `doubleTap`               | deux taps rapprochés, pour liker. Un tap seul ne compte ni en bien ni en mal                     |
+| `longPress`               | refuser un appel, écouter un vocal                                                               |
+| `swipeDown`               | ranger le téléphone                                                                              |
+| `code`                    | recopier 4 chiffres sur le pavé qui apparaît. Le code est tiré au hasard, il n'y a rien à écrire |
+
 Puis ajouter son `id` dans la liste `notifications` de chaque ville concernée (`cities/*.json`).
+
+**Une photo** (`image`) est une clé de `PHOTO_MANIFEST`, dans `src/render/assetManifest.ts` : un
+modèle 3D de la rue, l'endroit d'où un ami le photographie, et deux couleurs de fond. Les photos
+actuelles : `photo.coffee`, `photo.dog`, `photo.granny`.
 
 **Règle d'or** : le joueur doit pouvoir deviner la bonne réponse en une seconde, à partir de
 l'expéditeur et du texte.
@@ -109,4 +123,31 @@ Dans une ville, `patterns` :
 Copier `cities/geneva.json`, changer `id`, `name`, couleurs, courbe et patterns, puis
 l'ajouter dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes). La rue prend ses
 couleurs, avec des blocs gris en guise d'immeubles tant que la ville n'a pas de décor dans
-`src/render/street3d/streetSets.ts`.
+`src/render/street3d/streetSets.ts`. Elle joue l'air de Genève tant qu'elle n'a pas le sien dans
+`src/music/tunes.ts`.
+
+## Le tutoriel
+
+`tutorial.json` est la liste des étapes, jouées dans l'ordre :
+
+```json
+{
+  "id": "duck",
+  "caption": "Baisse-toi !",
+  "goal": "avoid",
+  "gestures": ["swipeDown"],
+  "obstacle": "glass-pane"
+}
+```
+
+| Champ          | Valeurs                             | Rôle                                                                        |
+| -------------- | ----------------------------------- | --------------------------------------------------------------------------- |
+| `caption`      | trois ou quatre mots                | ce qu'il faut faire. Le geste, lui, est montré par un doigt animé           |
+| `goal`         | `avoid`, `raise`, `answer`, `lower` | éviter l'obstacle, lever le téléphone, répondre, baisser le téléphone       |
+| `gestures`     | liste de gestes                     | les seuls gestes acceptés pendant l'étape, dans l'ordre où ils sont montrés |
+| `obstacle`     | `id` d'un obstacle (optionnel)      | arrive face au joueur au début de l'étape                                   |
+| `notification` | `id` d'une notification (optionnel) | arrive au début de l'étape                                                  |
+
+Sans `obstacle` ni `notification`, l'étape continue avec ce que la précédente a laissé. `npm test`
+refuse une étape impossible à réussir avec ses gestes. Une notification réservée au tutoriel n'est
+dans la liste d'aucune ville (`tutorial-mom`).

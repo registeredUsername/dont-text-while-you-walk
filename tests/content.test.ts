@@ -6,7 +6,7 @@ import {
   parseContent,
   RAW_CONTENT,
 } from '@/content/loadContent';
-import { ASSET_MANIFEST } from '@/render/assetManifest';
+import { ASSET_MANIFEST, obstacleModels, PHOTO_MANIFEST } from '@/render/assetManifest';
 
 describe('contenu livré', () => {
   it('est valide', () => {
@@ -17,6 +17,15 @@ describe('contenu livré', () => {
     const content = loadContent();
     for (const def of content.obstacles.values()) {
       expect(ASSET_MANIFEST[def.assetKey], `assetKey manquante : ${def.assetKey}`).toBeDefined();
+    }
+  });
+
+  it('a une photo pour chaque notification illustrée, et son modèle', () => {
+    for (const { id, image } of loadContent().notifications.values()) {
+      if (image) expect(PHOTO_MANIFEST[image], `${id} : photo manquante`).toBeDefined();
+    }
+    for (const { model } of Object.values(PHOTO_MANIFEST)) {
+      expect(obstacleModels()).toContain(model);
     }
   });
 

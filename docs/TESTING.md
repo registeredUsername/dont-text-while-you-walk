@@ -77,10 +77,15 @@ Chaos = 1) et **Invincible**. Pratique sur téléphone, où on ne tape pas d'URL
 | `?seed=1234`     | rejoue exactement la même partie (la graine est affichée en fin de partie)  |
 | `?god=1`         | invincible                                                                  |
 | `?speed=0.5`     | ralenti (jusqu'à 4 pour accélérer)                                          |
-| `?city=new-york` | démarre directement dans une ville                                          |
+| `?city=new-york` | démarre directement dans une ville, sans tutoriel                           |
+| `?tuto=1`        | joue le tutoriel même s'il a déjà été vu (`?tuto=0` : jamais)               |
 | `?mute=1`        | coupe le son                                                                |
 
-En dev, l'objet Phaser est accessible dans la console : `window.__game`.
+En dev, l'objet Phaser est accessible dans la console : `window.__game`. Le jeu se met en pause quand
+la page perd le focus, sauf avec `?debug=1` : ajouter ce paramètre pour utiliser la console en jouant.
+
+Le tutoriel ne s'impose qu'une fois par appareil. Pour le revoir : bouton « Tutoriel » du menu, ou
+`?tuto=1`.
 
 ## 7. Tests automatiques
 
@@ -91,7 +96,11 @@ npm run test:watch   # en continu
 
 - `tests/simulation.test.ts` : règles du jeu (couloirs, notifs, stress, collisions, déterminisme,
   5 minutes de jeu simulées, jamais de mur).
+- `tests/notifications.test.ts` : double tap, code à recopier, batterie faible.
+- `tests/pause.test.ts` : partie figée, compte à rebours, même partie avec ou sans pauses.
+- `tests/tutorial.test.ts` : ordre des étapes, attente du joueur, jamais de choc quoi qu'il fasse.
 - `tests/gestures.test.ts` : reconnaissance des swipes, taps, appuis longs.
+- `tests/music.test.ts` : partitions complètes et justes, ambiance selon l'état de la partie.
 - `tests/content.test.ts` : validité de tout le contenu JSON.
 - `tests/street3d.test.ts` : cadrage de la caméra 3D, chargement des modèles, gabarit des obstacles,
   chute du joueur.

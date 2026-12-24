@@ -20,7 +20,15 @@ body:
     id: gesture
     attributes:
       label: Geste attendu
-      options: [swipe droite (oui), swipe gauche (non), tap, appui long, autre / nouveau geste]
+      options:
+        - swipe droite (oui)
+        - swipe gauche (non)
+        - tap
+        - double tap (liker une photo)
+        - appui long
+        - recopier un code
+        - ranger le téléphone
+        - autre / nouveau geste
     validations:
       required: true
   - type: textarea

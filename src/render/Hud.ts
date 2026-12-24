@@ -67,6 +67,7 @@ export class Hud {
     for (const part of [this.lives, this.score, this.combo, this.stressBar]) {
       part.setVisible(counting);
     }
+    this.pauseButton.setVisible(!state.over);
     const max = GAME_CONFIG.player.maxLives;
     this.lives.setText(
       '♥'.repeat(Math.max(0, state.lives)) + '♡'.repeat(Math.max(0, max - state.lives)),

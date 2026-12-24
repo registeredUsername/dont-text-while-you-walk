@@ -15,15 +15,18 @@ Premier objectif : savoir si le dilemme écran/rue est amusant, avec des carrés
 
 - [ ] Régler les seuils de swipe sur 3 téléphones différents
 - [ ] Tester la variante « esquive possible téléphone levé, à l'aveugle »
-- [ ] Tutoriel des 30 premières secondes (un geste à la fois)
+- [x] Tutoriel des 30 premières secondes (un geste à la fois)
 - [ ] Indicateur de couloir
 - [x] Mains tenant le téléphone
 - [x] Chutes : obstacles percutés, faux pas, chute finale
-- [ ] Écran de pause (et pause auto quand l'app passe en arrière-plan)
-- [ ] Notification « code 2FA » (séquence de taps) et « photo à liker » (double tap)
+- [x] Écran de pause (et pause auto quand l'app passe en arrière-plan)
+- [x] Notification « code 2FA » (séquence de taps) et « photo à liker » (double tap)
 - [x] Sauter (tap téléphone baissé) : laisse de chien, barrière basse, flaque
 - [x] Mode test : niveau de départ (Normal, Avancé, Chaos) et invincible dans le menu
 - [ ] Obstacles : vélo/trottinette rapide, feu rouge (arrêt ?)
-- [ ] Réglages : son, vibrations, mode gaucher
+- [x] Réglages : son, musique, vibrations, mode gaucher, moins de secousses
+- [x] Musique contextuelle : un air par ville, qui suit la partie
+- [ ] Faire écouter la musique : volume face aux bruitages, airs, lassitude au bout de 10 parties
+- [ ] Mesurer la fluidité sur de vrais téléphones
 - [ ] Partager le score de fin de partie
 - [ ] Analytics de playtest minimalistes (durée de partie, cause de mort), sans données personnelles
