@@ -4,6 +4,7 @@ import type {
   LevelDef,
   NotificationDef,
   ObstacleDef,
+  SmearKind,
   TutorialStepDef,
 } from '@/content/schemas';
 
@@ -21,6 +22,14 @@ export interface ObstacleInstance {
   /** Position absolue le long de la rue (u). */
   z: number;
   resolved: boolean;
+  /** Il traverse : -1 = depuis les façades, 1 = depuis la chaussée. */
+  from?: -1 | 1;
+  /** Un ballon : il croisera le joueur à hauteur de tête, et non au ras du sol. */
+  high?: boolean;
+  /** Il arrive de derrière, et il a klaxonné. */
+  honked?: boolean;
+  /** Le chat d'un passage secret, quand il trotte devant le joueur. */
+  leading?: boolean;
 }
 
 export interface NotificationInstance {
@@ -141,6 +150,8 @@ export interface GameState {
   trip: Trip | null;
   /** Le boost en cours. */
   boost: ActiveBoost | null;
+  /** Ce qui couvre l'écran du téléphone. Tant qu'il n'est pas essuyé, il ne répond plus. */
+  smear: SmearKind | null;
   /** Barres de réseau, de 0 à 3. Elles baissent à l'approche d'un passage secret. */
   signal: number;
   /** Dans un niveau bonus : pas de réseau, pas de danger. */
@@ -193,6 +204,15 @@ export type GameEvent =
   | { type: 'swept'; obstacle: ObstacleInstance }
   /** Le joueur rebondit sur une flaque pas comme les autres. */
   | { type: 'bounced' }
+  /** Quelqu'un arrive dans le dos du joueur. */
+  | { type: 'honk'; obstacle: ObstacleInstance }
+  /** De l'eau ou de la couleur sur l'écran, un doigt qui glisse dessus, et c'est essuyé. */
+  | { type: 'smeared'; kind: SmearKind }
+  | { type: 'smearTouched' }
+  | { type: 'wiped'; kind: SmearKind; gesture: Gesture }
+  /** Un pas de danse sur la piste, et le chat qui tourne (`followed` : virages pris avec lui). */
+  | { type: 'danced'; steps: number }
+  | { type: 'catTurned'; followed: number; lost: boolean }
   | { type: 'bonusStarted'; world: string }
   | { type: 'bonusEnded'; collected: number; perfect: boolean }
   | { type: 'finaleStarted' }

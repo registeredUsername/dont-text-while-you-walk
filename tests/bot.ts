@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from '@/config/gameConfig';
+import { approachSpeed, sightingOf } from '@/core/motion';
 import { Rng } from '@/core/rng';
 import type { Simulation } from '@/core/Simulation';
 import type { GameEvent, ObstacleInstance } from '@/core/types';
@@ -13,10 +14,24 @@ export interface Skill {
   slips: number;
   /** Il ne lève son téléphone que si la rue est libre pendant ce temps (s). */
   caution: number;
+  /** Part de ceux qui traversent dont il devine le chemin. Pour les autres, il vise où ils sont. */
+  foresight: number;
 }
 
-export const GOOD: Skill = { reaction: 0.2, reading: 0.6, slips: 0.02, caution: 1.6 };
-export const AVERAGE: Skill = { reaction: 0.3, reading: 0.95, slips: 0.07, caution: 1.5 };
+export const GOOD: Skill = {
+  reaction: 0.2,
+  reading: 0.6,
+  slips: 0.02,
+  caution: 1.6,
+  foresight: 0.97,
+};
+export const AVERAGE: Skill = {
+  reaction: 0.3,
+  reading: 0.95,
+  slips: 0.07,
+  caution: 1.5,
+  foresight: 0.8,
+};
 
 /** Jusqu'où il anticipe (s). */
 const FORESIGHT = 2.4;
@@ -83,6 +98,11 @@ export class Bot {
     if (!top) return;
     const { expected } = top.def;
     this.wait = reading;
+    if (this.sim.state.smear) {
+      this.sim.handleGesture('swipeLeft');
+      this.wait = reading / 2;
+      return;
+    }
     if (this.rng.next() < this.skill.slips) {
       this.sim.handleGesture(expected === 'swipeLeft' ? 'swipeRight' : 'swipeLeft');
     } else if (expected === 'code') {
@@ -130,7 +150,8 @@ export class Bot {
   private danger(lane: number, at: number): number {
     const until = at + this.skill.reaction;
     return this.sim.state.obstacles.reduce((risk, o) => {
-      if (o.resolved || o.def.response === 'duck' || !this.covers(o, lane)) return risk;
+      if (o.resolved || !this.sees(o) || o.def.response === 'duck' || !this.covers(o, lane))
+        return risk;
       const arrival = this.arrival(o);
       if (arrival < at - 0.04 || arrival > until + 0.04) return risk;
       if (o.def.kind === 'pickup') return risk - 0.3;
@@ -140,18 +161,29 @@ export class Bot {
 
   private arrival(o: ObstacleInstance): number {
     const { distance, speed } = this.sim.state;
-    return (o.z - distance) / (speed + o.def.speed);
+    return (o.z - distance) / (speed + approachSpeed(o.def));
   }
 
   private nextThreat(): ObstacleInstance | undefined {
     const { obstacles, lane } = this.sim.state;
     return obstacles
-      .filter((o) => !o.resolved && o.def.kind === 'hazard' && this.covers(o, lane))
+      .filter((o) => !o.resolved && o.def.kind === 'hazard' && this.sees(o) && this.covers(o, lane))
       .sort((a, b) => this.arrival(a) - this.arrival(b))[0];
+  }
+
+  /** Ce qui arrive de derrière n'existe pas pour lui avant le coup de klaxon. */
+  private sees(o: ObstacleInstance): boolean {
+    return o.def.moves !== 'behind' || !!o.honked;
   }
 
   private covers(o: ObstacleInstance, lane: number): boolean {
     if (o.def.response === 'duck') return true;
-    return lane >= o.lane && lane < o.lane + o.def.width;
+    let left = o.lane;
+    if (o.def.moves === 'crosses' && this.arrival(o) > this.skill.reaction) {
+      // Mal lu : il croit que l'autre restera où il est.
+      const guessed = new Rng(o.uid).next() < this.skill.foresight;
+      if (!guessed) left += Math.round(sightingOf(o, this.sim.state.distance).side);
+    }
+    return lane >= left && lane < left + o.def.width;
   }
 }

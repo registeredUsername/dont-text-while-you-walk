@@ -5,6 +5,7 @@ import { CodePad } from './CodePad';
 import { lerp, PHONE, VIEW } from './layout';
 import { CARD, NotificationCard } from './NotificationCard';
 import { PhoneHands } from './PhoneHands';
+import { Smear } from './Smear';
 import { UI_FONT } from './ui';
 
 const SCREEN_INSET = 18;
@@ -28,6 +29,7 @@ export class PhoneView {
   private readonly status: Phaser.GameObjects.Text;
   private readonly cards = new Map<number, NotificationCard>();
   private readonly pad: CodePad;
+  private readonly smear: Smear;
   private readonly hands: PhoneHands;
   private leftHanded = false;
   /** « Moins de secousses » : le téléphone ne se balance pas au rythme des pas. */
@@ -75,6 +77,12 @@ export class PhoneView {
       .setOrigin(0);
     this.cardLayer = scene.add.container(0, 0);
     this.pad = new CodePad(scene);
+    this.smear = new Smear(scene, {
+      x: SCREEN_INSET,
+      y: SCREEN_INSET,
+      width: PHONE.width - SCREEN_INSET * 2,
+      height: PHONE.height - SCREEN_INSET * 2,
+    });
     this.device = scene.add.container(0, 0, [
       body,
       this.stressOverlay,
@@ -83,6 +91,7 @@ export class PhoneView {
       this.counter,
       this.cardLayer,
       this.pad.container,
+      this.smear.container,
     ]);
     this.hands = new PhoneHands(scene);
 
@@ -134,6 +143,18 @@ export class PhoneView {
     this.stressOverlay.setFillStyle(0xff0000, (state.stress / GAME_CONFIG.stress.max) * 0.3);
     this.stackCards(state.notifications);
     this.pad.update(state.phone.progress > 0.5 ? state.notifications[0]?.code : undefined, deltaMs);
+    this.smear.update(state.smear, deltaMs, state.time);
+  }
+
+  /** L'écran vient d'être essuyé d'un glissement. */
+  wiped(gesture: Gesture): void {
+    this.hands.play(gesture);
+    this.smear.wipe(gesture === 'swipeLeft' ? -1 : 1);
+  }
+
+  /** Un doigt sur l'écran couvert : rien ne se passe, sinon que ça s'étale. */
+  smudged(): void {
+    this.smear.nudge();
   }
 
   /**

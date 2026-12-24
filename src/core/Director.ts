@@ -3,6 +3,7 @@ import { SIMULTANEOUS_DZ } from '@/content/schemas';
 import type { CityDef, NotificationDef, ObstacleDef, PatternDef } from '@/content/schemas';
 import type { Conversations } from './Conversations';
 import type { DifficultySnapshot } from './difficulty';
+import { approachSpeed } from './motion';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
 
@@ -168,7 +169,7 @@ const PLACEMENT_SHIFT = 6;
 
 /** Instant (s) où l'obstacle croisera le joueur, à vitesse constante. */
 function arrivalTime(o: Placed, player: PlayerMotion): number {
-  return (o.z - player.distance) / (player.speed + o.def.speed);
+  return (o.z - player.distance) / (player.speed + approachSpeed(o.def));
 }
 
 /** Où le joueur croisera l'obstacle, qui marche peut-être vers lui (u). */

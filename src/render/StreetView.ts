@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
-import type { CityDef, Light } from '@/content/schemas';
+import type { CityDef, Light, SmearKind } from '@/content/schemas';
 import type { GameState } from '@/core/types';
 import { noteSlowdown } from '@/platform/slowdowns';
 import {
@@ -226,9 +226,9 @@ export class StreetView {
     this.obstacles.collect(uid);
   }
 
-  /** La flaque pas comme les autres : le Jet d'eau, sous les pieds. */
-  splash(): void {
-    this.obstacles.splash();
+  /** De l'eau ou de la poudre plein la vue. */
+  splash(kind?: SmearKind): void {
+    this.obstacles.splash(kind);
   }
 
   /**
@@ -240,7 +240,12 @@ export class StreetView {
     const hidden = state.obstacles
       .filter((o) => !state.over && !o.resolved && o.def.warning && o.def.kind === 'hazard')
       .map((o) => ({ o, d: o.z - state.distance }))
-      .filter(({ d }) => d > 0 && projectY(proj, d) > phoneTop && state.phone.progress > 0.5)
+      .filter(({ o, d }) =>
+        // Ce qui arrive de derrière ne se voit jamais : on l'annonce toujours.
+        o.def.moves === 'behind'
+          ? o.honked
+          : d > 0 && projectY(proj, d) > phoneTop && state.phone.progress > 0.5,
+      )
       .sort((a, b) => a.d - b.d)
       .slice(0, MAX_WARNINGS);
     this.warnings.forEach((text, i) => {

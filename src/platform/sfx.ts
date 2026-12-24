@@ -37,7 +37,12 @@ export type SfxName =
   | 'warp'
   | 'coin'
   | 'finale'
-  | 'powerOff';
+  | 'powerOff'
+  | 'honk'
+  | 'splat'
+  | 'wipe'
+  | 'drum'
+  | 'meow';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -163,11 +168,29 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [523, 0.14, 'triangle'],
     [392, 0.5, 'triangle', 98],
   ],
+  honk: [
+    [415, 0.09, 'sawtooth'],
+    [415, 0.05, 'sine'],
+    [415, 0.24, 'sawtooth', 392],
+  ],
+  splat: [
+    [260, 0.06, 'triangle', 110],
+    [1100, 0.13, 'sine', 320],
+  ],
+  wipe: [[620, 0.15, 'sine', 1500]],
+  drum: [
+    [190, 0.07, 'triangle', 95],
+    [280, 0.06, 'triangle', 170],
+  ],
+  meow: [
+    [640, 0.1, 'triangle', 960],
+    [960, 0.24, 'triangle', 540],
+  ],
 };
 
 /** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
 const FOREGROUND =
-  /^(notif\.|collision|fall|wrong|expired|cheer|pickup|arrived|boost$|warp|finale)/;
+  /^(notif\.|collision|fall|wrong|expired|cheer|pickup|arrived|boost$|warp|finale|honk)/;
 
 /** `pitch` : 2 = une octave au-dessus. */
 export function playSfx(name: SfxName, { volume = 0.15, pitch = 1 } = {}): void {

@@ -74,6 +74,10 @@ export const STRINGS = {
     some: (count: number): string => `${count} ramassé${count > 1 ? 's' : ''}`,
   },
   finale: 'Grand final',
+  novelty: 'Nouveau',
+  /** Sur l'écran du téléphone, quand il est couvert d'eau ou de couleur. */
+  wipe: '← Essuie →',
+  dance: ['Un...', 'Deux...', 'Trois !'],
   intro: {
     /** Les heures du réveil. La dernière est celle où l'on se lève vraiment. */
     times: ['8:47', '8:52', '8:57', '9:05'],

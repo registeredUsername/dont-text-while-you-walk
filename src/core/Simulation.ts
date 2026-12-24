@@ -1,11 +1,12 @@
 import type { GameConfig } from '@/config/gameConfig';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
-import type { BoostId, CityDef, NotificationDef, ObstacleDef } from '@/content/schemas';
+import type { BoostId, CityDef, NotificationDef, ObstacleDef, SmearKind } from '@/content/schemas';
 import { Conversations } from './Conversations';
 import { Director } from './Director';
 import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
-import { BonusRun, Passage } from './Passage';
+import { approachSpeed } from './motion';
+import { BonusRun, Chase, Passage } from './Passage';
 import { Rng } from './rng';
 import { Tutorial, type TutorialStage } from './Tutorial';
 import type {
@@ -25,6 +26,9 @@ import type {
 const LANDING_GRACE = 0.2;
 /** Les obstacles dépassés sont gardés un instant pour l'animation, puis supprimés. */
 const OBSTACLE_CLEANUP_BEHIND = 6;
+/** Un véhicule parti de derrière reste visible devant : on le garde jusqu'au bout de la rue. */
+const keptBehind = ({ moves }: ObstacleDef): number =>
+  moves === 'behind' ? 90 : OBSTACLE_CLEANUP_BEHIND;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 const emptyStats = (): GameStats => ({
@@ -60,6 +64,11 @@ export class Simulation implements TutorialStage {
   /** Il vient de rebondir : un saut de plus et il s'envole. */
   private bouncing = false;
   private airborneAt = -Infinity;
+  /** Pas de danse faits sur la piste, et le chat qu'on suit. */
+  private danceSteps = 0;
+  private chase: Chase | undefined;
+  /** Secondes avant la prochaine rafale de pluie. */
+  private gustIn = Infinity;
   /** Secondes avant le prochain boost, et le dernier trouvé. */
   private boostIn = 0;
   private lastBoost: BoostId | undefined;
@@ -110,6 +119,7 @@ export class Simulation implements TutorialStage {
       over: false,
       trip: level ? { level, end: level.length, progress: 0 } : null,
       boost: null,
+      smear: null,
       signal: 3,
       bonus: null,
       finale: false,
@@ -150,7 +160,10 @@ export class Simulation implements TutorialStage {
           // « Batterie faible » : ranger le téléphone est justement la bonne réponse.
           if (s.notifications[0]?.def.expected === 'swipeDown') this.answer(gesture);
           this.setPhone('lowering');
-        } else if (gesture !== 'swipeUp') this.answer(gesture);
+        } else if (gesture !== 'swipeUp') {
+          if (s.smear) this.wipe(s.smear, gesture);
+          else this.answer(gesture);
+        }
         break;
       case 'raising':
         // Changer d'avis pendant l'animation est permis.
@@ -170,6 +183,7 @@ export class Simulation implements TutorialStage {
     const s = this.state;
     const top = s.notifications[0];
     if (!this.listensTo('tap') || s.phone.position !== 'up' || !top?.code) return;
+    if (s.smear) return this.wipe(s.smear, 'tap');
     const { code } = top;
     const correct = code.digits[code.typed] === key;
     code.typed = correct ? code.typed + 1 : 0;
@@ -217,7 +231,8 @@ export class Simulation implements TutorialStage {
       case 'jump':
         return s.jumpRemaining > 0 || !inLane;
       default:
-        return !inLane;
+        if (obstacle.def.moves !== 'bounces' || !inLane) return !inLane;
+        return obstacle.high ? s.duckRemaining > 0 : s.jumpRemaining > 0;
     }
   }
 
@@ -264,10 +279,13 @@ export class Simulation implements TutorialStage {
     const street = s.obstacles;
     for (const obstacle of street) {
       if (s.obstacles !== street) break; // un passage vient de l'emmener ailleurs
-      obstacle.z -= obstacle.def.speed * dt;
+      obstacle.z -= approachSpeed(obstacle.def) * dt;
+      if (obstacle.def.moves === 'behind') this.honk(obstacle);
       if (!obstacle.resolved && obstacle.z <= s.distance) this.resolveObstacle(obstacle);
     }
-    s.obstacles = s.obstacles.filter((o) => o.z > s.distance - OBSTACLE_CLEANUP_BEHIND);
+    if (this.passage && !this.bonus) this.explore(this.passage);
+    s.obstacles = s.obstacles.filter((o) => o.z > s.distance - keptBehind(o.def));
+    this.blow(dt);
 
     // Notifications : arrivée, expiration, stress. En mode avion, tout attend.
     const quiet = s.boost?.id === 'airplane';
@@ -379,9 +397,12 @@ export class Simulation implements TutorialStage {
       config.firstNotificationAfter,
       finale,
     );
+    this.chase = undefined;
     this.passage =
       city.passage && new Passage(city.passage, config.passages, this.rng, from, level?.length);
     this.boostIn = this.rng.range(config.boostEvery.min, config.boostEvery.max) / 2;
+    this.gustIn =
+      city.monsoon && level?.light === 'rain' ? this.rng.range(...city.monsoon.every) : Infinity;
   }
 
   /** Fait avancer la rue : obstacles, boosts et passage secret. */
@@ -404,10 +425,14 @@ export class Simulation implements TutorialStage {
     if (!passage) return;
     if (!passage.placed && passage.z <= s.distance + this.config.viewDistance) {
       passage.placed = true;
+      this.danceSteps = 0;
       const door = this.content.obstacles.get(passage.def.door);
-      if (door) this.addObstacle(door, passage.lane, passage.z);
+      const { follow } = this.config.passages;
+      const entrance = door && this.addObstacle(door, door.width > 1 ? 0 : passage.lane, passage.z);
+      const cat = passage.def.enter === 'follow' ? entrance : undefined;
+      this.chase = cat && new Chase(cat, follow, this.rng);
     }
-    if (s.distance > passage.z + this.config.passages.clear[1]!) passage.moveOn(s.distance);
+    if (passage.isPast(s.distance)) passage.moveOn(s.distance);
     s.signal = passage.signalAt(s.distance);
   }
 
@@ -473,10 +498,12 @@ export class Simulation implements TutorialStage {
     const { bonus: config } = this.config;
     this.stopBoost();
     this.bouncing = false;
+    this.chase = undefined;
     s.bonus = { world, remaining: seconds, total: seconds, collected: 0, passed: 0 };
     s.obstacles = [];
     s.notifications = [];
     s.stress = 0;
+    s.smear = null;
     s.signal = 0;
     s.lane = this.config.startLane;
     s.stats.passages += 1;
@@ -520,14 +547,75 @@ export class Simulation implements TutorialStage {
     const { passage } = this;
     if (!passage || !this.occupies(obstacle, s.lane)) return;
     const { enter } = passage.def;
+    const airborne = s.time - this.airborneAt <= LANDING_GRACE;
     if (enter === 'duck' && s.duckRemaining > 0) this.enterPassage(passage);
-    if (enter === 'bounce' && s.time - this.airborneAt <= LANDING_GRACE) {
+    if (enter === 'header' && airborne) this.enterPassage(passage);
+    if (enter === 'bounce' && airborne) {
       const { seconds, height } = this.config.passages.bounce;
       s.jumpRemaining = seconds;
       s.leap = { seconds, height };
       this.bouncing = true;
       this.events.push({ type: 'bounced' });
     }
+  }
+
+  /** Les entrées qui se méritent sur plusieurs mètres : un code à scanner, un chat à suivre. */
+  private explore(passage: Passage): void {
+    const s = this.state;
+    const { scan } = this.config.passages;
+    if (passage.def.enter === 'scan') {
+      const reading = s.lane === passage.lane && s.phone.progress > 0.5;
+      if (reading && passage.isOn(s.distance, scan)) this.enterPassage(passage);
+    }
+    if (!passage.placed) return;
+    const turn = this.chase?.update(s.distance, s.lane);
+    if (!turn) return;
+    this.events.push({ type: 'catTurned', followed: turn.followed, lost: turn.lost });
+    if (turn.found) this.enterPassage(passage);
+  }
+
+  /** Un pas de côté sur la piste. Au troisième, on fait partie du spectacle. */
+  private dance(): void {
+    const { passage } = this;
+    const { length, steps } = this.config.passages.dance;
+    if (this.bonus || passage?.def.enter !== 'dance') return;
+    if (!passage.isOn(this.state.distance, length)) return;
+    this.danceSteps += 1;
+    this.events.push({ type: 'danced', steps: this.danceSteps });
+    if (this.danceSteps >= steps) this.enterPassage(passage);
+  }
+
+  // ---------------------------------------------------------------- dans le dos, et sur l'écran
+
+  /** Un véhicule qui arrive de derrière prévient, une fois. */
+  private honk(obstacle: ObstacleInstance): void {
+    if (obstacle.honked || obstacle.z - this.state.distance > this.config.honkDistance) return;
+    obstacle.honked = true;
+    this.events.push({ type: 'honk', obstacle });
+  }
+
+  /** Sous la mousson, une rafale mouille l'écran de temps en temps. */
+  private blow(dt: number): void {
+    if (this.tutorial || this.bonus) return;
+    this.gustIn -= dt;
+    if (this.gustIn > 0) return;
+    this.gustIn = this.rng.range(...(this.city.monsoon?.every ?? [Infinity, Infinity]));
+    this.smear('water');
+  }
+
+  private smear(kind: SmearKind): void {
+    this.state.smear = kind;
+    this.events.push({ type: 'smeared', kind });
+  }
+
+  /** L'écran est couvert : un glissement sur le côté l'essuie, le reste ne fait rien. */
+  private wipe(kind: SmearKind, gesture: Gesture): void {
+    if (gesture !== 'swipeLeft' && gesture !== 'swipeRight') {
+      this.events.push({ type: 'smearTouched' });
+      return;
+    }
+    this.state.smear = null;
+    this.events.push({ type: 'wiped', kind, gesture });
   }
 
   /** Les gestes ne comptent que si la partie tourne, et que le tutoriel les attend. */
@@ -605,6 +693,7 @@ export class Simulation implements TutorialStage {
     s.lane = target;
     s.laneChangedAt = s.time;
     this.events.push({ type: 'laneChanged', lane: target, from: s.previousLane });
+    this.dance();
   }
 
   private duck(): void {
@@ -678,6 +767,8 @@ export class Simulation implements TutorialStage {
 
   private addObstacle(def: ObstacleDef, lane: number, z: number): ObstacleInstance {
     const obstacle: ObstacleInstance = { uid: this.nextUid++, def, lane, z, resolved: false };
+    if (def.moves === 'crosses') obstacle.from = this.rng.pick([-1, 1] as const);
+    if (def.moves === 'bounces') obstacle.high = this.rng.pick([true, false]);
     this.state.obstacles.push(obstacle);
     return obstacle;
   }
@@ -698,16 +789,19 @@ export class Simulation implements TutorialStage {
       if (reached && this.occupies(obstacle, s.lane)) this.collect(obstacle);
       return;
     }
+    // Un pas de côté ne suffit pas à rester au sec : il en faut deux.
+    const beside = s.lane >= obstacle.lane - 1 && s.lane <= obstacle.lane + def.width;
+    if (def.splash && beside) this.smear(def.splash);
     if (!this.avoids(obstacle)) {
       this.hit(obstacle);
       return;
     }
 
+    // Frôlé au dernier moment, ou ballon laissé passer par-dessus ou par-dessous.
     const justDodged =
-      def.response === 'dodge' &&
       this.occupies(obstacle, s.previousLane) &&
       s.time - s.laneChangedAt <= this.config.score.nearMissWindow;
-    if (justDodged) {
+    if (def.response === 'dodge' && (justDodged || this.occupies(obstacle, s.lane))) {
       const points = this.config.score.nearMissBonus * this.multiplier;
       s.score += points;
       s.combo += 1;

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { BoostId } from '@/content/schemas';
-import { accessOf, fullAccess } from '@/core/progress';
+import { accessOf, fullAccess, starsOf } from '@/core/progress';
 import { randomSeed } from '@/core/rng';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent, Gesture, ObstacleInstance } from '@/core/types';
@@ -22,7 +22,7 @@ import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
 import { TutorialView } from '@/render/TutorialView';
-import { announce } from '@/ui/banner';
+import { announce, BANNER_MS } from '@/ui/banner';
 import { Intro } from '@/ui/intro';
 import { mount } from '@/ui/layer';
 import { placeOf } from '@/ui/pages/level';
@@ -187,6 +187,19 @@ export class GameScene extends Phaser.Scene {
       level
         ? { kicker: placeOf(city, level), title: level.title, text: level.brief }
         : { kicker: city.name, title: STRINGS.endless, text: STRINGS.endlessGoal },
+    );
+    this.teach();
+  }
+
+  /** Ce que la ville a de nouveau : on le dit au premier niveau, tant qu'il n'est pas réussi. */
+  private teach(): void {
+    const { city, state } = this.sim;
+    const first = city.levels[0]?.id;
+    const { novelty } = city;
+    if (!novelty || state.trip?.level.id !== first || starsOf(getProgress(), first ?? '').length)
+      return;
+    this.time.delayedCall(BANNER_MS, () =>
+      announce(this, { kicker: STRINGS.novelty, title: novelty.title, text: novelty.text }),
     );
   }
 
@@ -414,6 +427,34 @@ export class GameScene extends Phaser.Scene {
           playSfx('bounce');
           vibrate('medium');
           break;
+        case 'honk':
+          playSfx('honk');
+          vibrate('medium');
+          break;
+        case 'smeared':
+          this.street.splash(event.kind);
+          playSfx('splat');
+          vibrate('light');
+          break;
+        case 'smearTouched':
+          this.phone.smudged();
+          playSfx('duck');
+          break;
+        case 'wiped':
+          this.phone.wiped(event.gesture);
+          playSfx('wipe');
+          break;
+        case 'danced': {
+          const step = STRINGS.dance[event.steps - 1] ?? '';
+          this.hud.popup(step, cx, VIEW.height * 0.42, '#ffd60a', 72);
+          playSfx('drum', { pitch: 1 + 0.25 * event.steps });
+          break;
+        }
+        case 'catTurned':
+          playSfx(event.lost ? 'expired' : 'meow');
+          if (event.followed > 0 && !event.lost)
+            this.hud.popup('♥', cx, VIEW.height * 0.4, '#ff7a9c');
+          break;
         case 'bonusStarted':
           this.travel(true);
           this.announcePassage();
@@ -478,8 +519,8 @@ export class GameScene extends Phaser.Scene {
     this.phone.setTint(this.street.ambience.hands);
     const cam = this.cameras.main;
     cam.flashEffect.alpha = 1;
-    const dark = this.sim.city.passage?.enter !== 'bounce';
-    if (dark) cam.flash(450, 12, 12, 16);
+    // On passe à travers l'obscurité vers un souterrain, à travers la lumière vers le grand jour.
+    if (this.street.ambience.glow) cam.flash(450, 12, 12, 16);
     else cam.flash(450, 255, 255, 255);
   }
 
