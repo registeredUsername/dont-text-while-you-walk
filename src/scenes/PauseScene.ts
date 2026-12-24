@@ -4,7 +4,9 @@ import { h } from '@/ui/dom';
 import { mount } from '@/ui/layer';
 import { settingsList } from '@/ui/settings';
 import { button } from '@/ui/widgets';
-import { SCENES, type PauseData } from './keys';
+import type { GameContent } from '@/content/loadContent';
+import { REGISTRY, SCENES, type PauseData } from './keys';
+import { cityAhead, travel } from './travel';
 
 /**
  * L'écran de pause, posé sur la partie figée. Il est opaque : on ne met pas en pause pour lire
@@ -22,8 +24,9 @@ export class PauseScene extends Phaser.Scene {
     };
     const restart = (): void => void this.scene.start(SCENES.game, replay);
     const quit = (): void => {
-      this.scene.stop(SCENES.game);
-      this.scene.start(SCENES.menu);
+      const cityId = cityAhead(this.registry.get(REGISTRY.content) as GameContent);
+      const before = (): unknown => this.scene.stop(SCENES.game);
+      void travel(this, { key: SCENES.menu, cityId }, { before });
     };
     mount(
       this,

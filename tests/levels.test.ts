@@ -18,7 +18,7 @@ import {
 import { Simulation } from '@/core/Simulation';
 import type { GameStats } from '@/core/types';
 import { ARRIVALS } from '@/render/assetManifest';
-import { AVERAGE, Bot, GOOD } from './bot';
+import { arrivals, AVERAGE, GOOD } from './bot';
 import { content, DT, QUIET, run } from './helpers';
 
 const FIRST = content.levels.get('geneva-1')!;
@@ -179,23 +179,12 @@ describe('les niveaux livrés', () => {
     expect(ARRIVALS).toHaveProperty([`arrival.${level.arrival}`]);
   });
 
-  /** Des joueurs automatiques : un niveau qui bloque la suite du jeu doit rester à leur portée. */
-  it.each(content.cityOrder.flatMap((cityId) => levelsOf(cityId).map((id) => ({ cityId, id }))))(
-    '$id se termine',
-    ({ cityId, id }) => {
-      const level = content.levels.get(id)!;
-      const SEEDS = 10;
-      const arrivals = [GOOD, AVERAGE].map((skill) => {
-        let arrived = 0;
-        for (let seed = 1; seed <= SEEDS; seed++) {
-          const sim = new Simulation(content, cityId, seed, GAME_CONFIG, { level });
-          new Bot(sim, skill, seed).play(300);
-          if (sim.state.arrived) arrived += 1;
-        }
-        return arrived / SEEDS;
-      });
-      expect(arrivals[0], 'un bon joueur').toBeGreaterThanOrEqual(0.8);
-      expect(arrivals[1], 'un joueur moyen').toBeGreaterThanOrEqual(0.4);
+  /** Un niveau qui bloque la suite du jeu doit rester à la portée de tous. */
+  it.each([...content.levels.keys()])(
+    '%s se termine',
+    (id) => {
+      expect(arrivals(id, GOOD, 10), 'un bon joueur').toBeGreaterThanOrEqual(0.8);
+      expect(arrivals(id, AVERAGE, 10), 'un joueur moyen').toBeGreaterThanOrEqual(0.4);
     },
     30_000,
   );

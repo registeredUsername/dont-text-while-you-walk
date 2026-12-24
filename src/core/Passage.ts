@@ -2,6 +2,7 @@ import type { GameConfig } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { ObstacleDef, PassageDef } from '@/content/schemas';
 import type { Rng } from './rng';
+import type { ObstacleInstance } from './types';
 
 /** Couloir où se dessine un passage du bord : juste à gauche du trottoir. */
 export const EDGE_LANE = -1;
@@ -39,10 +40,27 @@ export class Passage {
     return this.config.signal.filter((limit) => ahead > limit).length;
   }
 
+  /** Où la rue reste libre : distances (u) avant et après l'entrée. */
+  private get clear(): readonly number[] {
+    const { clear } = this.config;
+    const { enter } = this.def;
+    return enter === 'dance' || enter === 'follow' ? clear[enter] : clear.usual;
+  }
+
   /** La rue doit-elle rester libre à cet endroit ? */
   isClearedAt(z: number): boolean {
-    const [before, after] = this.config.clear;
-    return z > this.z - (before ?? 0) && z < this.z + (after ?? 0);
+    const [before = 0, after = 0] = this.clear;
+    return z > this.z - before && z < this.z + after;
+  }
+
+  /** Le joueur l'a-t-il laissé derrière lui ? */
+  isPast(distance: number): boolean {
+    return distance > this.z + (this.clear[1] ?? 0);
+  }
+
+  /** Le joueur marche-t-il sur les `length` premières unités de l'entrée ? */
+  isOn(distance: number, length: number): boolean {
+    return this.placed && distance >= this.z - 1 && distance <= this.z + length;
   }
 
   /** Le joueur est-il à hauteur d'une entrée du bord ? */
@@ -56,6 +74,52 @@ export class Passage {
     const [near = 0, far = 0] = this.config.every;
     this.z = this.length ? Infinity : distance + this.rng.range(near, far);
     this.placed = false;
+  }
+}
+
+/**
+ * Un chat, assis sur le trottoir. Il part au petit trot devant le joueur, et tourne de couloir en
+ * couloir. Qui prend chaque virage avec lui arrive quelque part.
+ */
+export class Chase {
+  private nextTurn = Infinity;
+  private followed = 0;
+  private missed = 0;
+  private gone = false;
+
+  constructor(
+    private readonly cat: ObstacleInstance,
+    private readonly config: GameConfig['passages']['follow'],
+    private readonly rng: Rng,
+  ) {}
+
+  /**
+   * Le fait avancer. Renvoie undefined s'il va tout droit, sinon ce que vaut le virage : combien le
+   * joueur en a pris, s'il l'a perdu, ou s'ils sont arrivés.
+   */
+  update(
+    distance: number,
+    lane: number,
+  ): { followed: number; lost: boolean; found: boolean } | undefined {
+    const { cat, config } = this;
+    if (this.gone) return undefined;
+    if (!cat.leading) {
+      if (cat.z - distance > config.lead) return undefined;
+      cat.leading = true;
+      this.nextTurn = distance + config.stride;
+    }
+    cat.z = distance + config.lead;
+    if (distance < this.nextTurn) return undefined;
+    this.nextTurn = distance + config.stride;
+    if (lane === cat.lane) this.followed += 1;
+    else this.missed += 1;
+    const found = this.followed === config.turns;
+    const lost = this.missed > config.misses;
+    if (lost) {
+      this.gone = true; // il se rassied, et le joueur le dépasse
+      cat.leading = false;
+    } else cat.lane = this.rng.pick([0, 1, 2].filter((l) => Math.abs(l - cat.lane) === 1));
+    return { followed: this.followed, lost, found };
   }
 }
 

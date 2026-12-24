@@ -1,16 +1,25 @@
 # Roadmap
 
 Premier objectif, atteint : savoir si le dilemme écran/rue est amusant, avec des carrés gris. Depuis, le
-jeu se joue du premier réveil au dernier métro. La suite dépend de ce qu'en disent ceux qui y jouent.
+jeu fait le tour du monde en sept villes. La suite dépend de ce qu'en disent ceux qui y jouent.
 
 | Jalon                    | Contenu                                                                                                   | Critère de passage                                                   | État                                                    |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------- |
 | **M0 Fondations**        | repo, CI, lien de playtest, prototype gris (3 couloirs, lever/baisser, 12 obstacles, 10 notifs, 2 villes) | tout le monde lance le jeu en local et sur son téléphone             | fait                                                    |
 | **M1 Test du fun**       | réglage des gestes, courbe de difficulté, sons placeholders, playtests                                    | 10 personnes jouent sans explication, la majorité relance une partie | en cours : premiers retours bons                        |
 | **M2 Tranche verticale** | Genève aboutie, direction artistique choisie, sons, « juice », tutoriel                                   | on serait fiers d'une vidéo de 30 s                                  | fait                                                    |
-| **M3 Contenu**           | 3 villes, campagne + infini, progression, cosmétiques, FR + EN                                            | 1 h de jeu sans répétition gênante                                   | villes, campagne et progression faites, reste l'anglais |
+| **M3 Contenu**           | 7 villes, campagne + infini, progression, cosmétiques, FR + EN                                            | 1 h de jeu sans répétition gênante                                   | villes, campagne et progression faites, reste l'anglais |
 | **M4 Bêta**              | apps natives, TestFlight, test fermé Google Play (12 testeurs, 14 jours)                                  | aucun crash bloquant, fiches store prêtes                            |                                                         |
 | **M5 Sortie**            | publication, page web, bande-annonce                                                                      |                                                                      |                                                         |
+
+## Fait dans la version 0.3
+
+- Tokyo, Mumbai, Rio et Le Caire : douze niveaux, quatre grands finals, quatre passages secrets, une
+  soixantaine de messages, un air chacune
+- Une règle nouvelle par ville : foule qui traverse, écran à essuyer, ballons, véhicules de derrière
+- Une ville chargée à la fois : le jeu démarre plus vite et prend moins de mémoire
+- La netteté baisse un peu quand le téléphone ralentit, et remonte ensuite
+- Une difficulté qui monte par petites marches, de ville en ville, vérifiée par un test
 
 ## Fait dans la version 0.2
 
@@ -24,11 +33,17 @@ jeu se joue du premier réveil au dernier métro. La suite dépend de ce qu'en d
 ## À vérifier sur de vrais téléphones
 
 - [ ] Installer le jeu sur un Android et sur un iPhone, le relancer en mode avion
-- [ ] Fluidité à Paris et la nuit (jamais sous 59 images/s à Genève et New York, de jour, sur un
-      Fairphone 4)
+- [ ] Fluidité à Paris (un ralentissement passager vu une fois sur un Fairphone 4) et au Caire, les
+      deux rues les plus chargées
 - [ ] iPhone : son, vibrations, encoche
-- [ ] Les niveaux 3 de New York et de Paris sont-ils trop durs ?
+- [ ] La difficulté monte-t-elle au bon rythme ? Elle est réglée avec des joueurs automatiques
+- [ ] Comprend-on tout seul la foule qui traverse, l'écran mouillé, les ballons, les klaxons ?
 - [ ] Quelqu'un trouve-t-il un passage secret sans qu'on lui en parle ?
+
+## À faire relire
+
+- [ ] Chaque nouvelle ville, par quelqu'un qui y a vécu : ce qui sonne faux, ce qui sent le cliché
+- [ ] Les enseignes en japonais et en arabe, par quelqu'un qui les lit
 
 ## Backlog
 
@@ -49,6 +64,5 @@ jeu se joue du premier réveil au dernier métro. La suite dépend de ce qu'en d
 - [ ] Vérifier que la musique ne lasse pas au bout de 10 parties (son validé sur un Fairphone 4)
 - [x] Mesurer la fluidité sur un vrai téléphone : jamais sous 59 images/s sur un Fairphone 4
 - [ ] Partager le score de fin de partie
-- [ ] Tokyo
 - [ ] Version anglaise
 - [ ] Analytics de playtest minimalistes (durée de partie, cause de mort), sans données personnelles

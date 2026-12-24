@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Images du jeu</title>
+    <style>
+      body {
+        margin: 24px;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        background: #f2f2f5;
+        color: #2b2f3a;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 18px;
+      }
+      figure {
+        margin: 0;
+      }
+      canvas {
+        width: 100%;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Images du jeu</h1>
+    <p>
+      Les vues des villes et les photos des messages, tirées des modèles 3D. À refaire quand un
+      modèle change : toucher un nom de fichier, et le ranger à sa place dans <code>public</code>.
+    </p>
+    <main></main>
+    <script type="module" src="./pictures.ts"></script>
+  </body>
+</html>

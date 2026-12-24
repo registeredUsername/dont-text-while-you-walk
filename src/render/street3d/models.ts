@@ -47,6 +47,16 @@ export async function loadModels(
   );
 }
 
+/** Oublie les modèles qui ne sont pas dans la liste, et rend leur mémoire. */
+export function forgetModels(keep: Iterable<string>): void {
+  const kept = new Set(keep);
+  for (const [url, variants] of loaded) {
+    if (kept.has(url)) continue;
+    loaded.delete(url);
+    for (const { geometry } of variants.flatMap(meshesOf)) geometry.dispose();
+  }
+}
+
 /** Une variante du modèle, choisie par `pick` (uid de l'obstacle...), ou undefined s'il manque. */
 export function getModel(url: string, pick = 0): Object3D | undefined {
   const variants = loaded.get(url);

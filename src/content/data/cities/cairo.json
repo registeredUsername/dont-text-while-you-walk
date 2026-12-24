@@ -1,0 +1,416 @@
+{
+  "id": "cairo",
+  "name": "Le Caire",
+  "description": "Les pyramides, le thé, les klaxons. Surtout les klaxons.",
+  "colors": {
+    "sky": "#a6d3e6",
+    "skyline": "#e3d2b0",
+    "sidewalk": "#dcc59c",
+    "road": "#62626a",
+    "laneLine": "#ffffff"
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 22,
+    "patternGapMin": 10,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "tuktuk",
+      "weight": 1.9,
+      "spawns": [
+        {
+          "obstacle": "tuktuk",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "bread",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "bread-rider",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "juice",
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "juice-seller",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "oranges",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "orange-crates",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "tawla",
+      "minDifficulty": 0.1,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "tawla",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "waiter",
+      "minDifficulty": 0.1,
+      "weight": 1.4,
+      "spawns": [
+        {
+          "obstacle": "tea-waiter",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "carpets",
+      "minDifficulty": 0.1,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "carpet-line",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "kerb",
+      "minDifficulty": 0.15,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "street-kerb",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "fridge",
+      "minDifficulty": 0.25,
+      "weight": 1.7,
+      "spawns": [
+        {
+          "obstacle": "fridge-scooter",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "convoy",
+      "minDifficulty": 0.3,
+      "spawns": [
+        {
+          "obstacle": "tuktuk",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "tuktuk",
+          "lane": 1,
+          "dz": 16
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "squeeze",
+      "minDifficulty": 0.4,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "tawla",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "tuktuk",
+          "lane": 2,
+          "dz": 24
+        }
+      ]
+    },
+    {
+      "id": "lunch-hour",
+      "minDifficulty": 0.45,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "bread-rider",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "fridge-scooter",
+          "lane": 0,
+          "dz": 14
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "delivery",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "battery-low",
+    "ex-message",
+    "voice-message",
+    "step-goal",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "ca-tea",
+    "ca-route",
+    "ca-horn",
+    "ca-pyramids",
+    "ca-cat",
+    "ca-koshary",
+    "ca-cousin",
+    "ca-felucca",
+    "ca-mummy",
+    "ca-museum",
+    "ca-boss",
+    "ca-mom",
+    "ca-taxi",
+    "ca-tawla",
+    "ca-glyphs",
+    "ca-weather"
+  ],
+  "levels": [
+    {
+      "id": "cairo-1",
+      "title": "Le thé",
+      "brief": "Un thé, vite fait. Ça n'existe pas.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.48,
+      "light": "day",
+      "clock": "16:00",
+      "arrival": "tea",
+      "replies": 0.85
+    },
+    {
+      "id": "cairo-2",
+      "title": "La felouque",
+      "brief": "Le bateau part quand il est plein. Il est plein.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.54,
+      "light": "dusk",
+      "clock": "17:25",
+      "arrival": "felucca",
+      "replies": 0.8
+    },
+    {
+      "id": "cairo-3",
+      "title": "Le mariage",
+      "brief": "Tu ne connais ni l'un ni l'autre.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.65,
+      "light": "night",
+      "clock": "20:30",
+      "arrival": "wedding",
+      "replies": 0.75,
+      "finale": {
+        "name": "La zaffa",
+        "text": "Tambours, klaxons, et toute la famille.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "drummers",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "zaffa-drummer",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "zaffa-drummer",
+                "lane": "random",
+                "dz": 15
+              }
+            ]
+          },
+          {
+            "id": "duo",
+            "weight": 1.4,
+            "spawns": [
+              {
+                "obstacle": "zaffa-drummer",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "horn-player",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "horns",
+            "weight": 1.2,
+            "spawns": [
+              {
+                "obstacle": "horn-player",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "horn-player",
+                "lane": 1,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "newlyweds",
+            "weight": 1.8,
+            "spawns": [
+              {
+                "obstacle": "wedding-car",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "garland",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "lights-garland",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "gifts",
+            "weight": 1.4,
+            "spawns": [
+              {
+                "obstacle": "gift-pile",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "late-guests",
+            "spawns": [
+              {
+                "obstacle": "zaffa-drummer",
+                "lane": 2,
+                "dz": 0
+              },
+              {
+                "obstacle": "tuktuk",
+                "lane": 0,
+                "dz": 6
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "temple-cat",
+    "enter": "follow",
+    "name": "La pyramide",
+    "text": "4 500 ans de messages. Aucun lu.",
+    "hint": "Un chat t'attend sur le trottoir. Il sait où il va, lui.",
+    "world": "pyramid",
+    "item": "scarab",
+    "highItem": "scarab-high",
+    "seconds": 20
+  },
+  "novelty": {
+    "title": "Derrière toi",
+    "text": "Un klaxon ? Quitte les flèches au sol."
+  }
+}

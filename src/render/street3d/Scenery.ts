@@ -15,16 +15,8 @@ import { clamp, METERS_PER_UNIT } from '../layout';
 import { depthOf } from './camera';
 import type { Ambience } from './ambiences';
 import { getModel, LIT, meshesOf, partName, TOY } from './models';
-import {
-  CHUNK_LENGTH,
-  FACADE_X,
-  PLAIN_GROUND,
-  STREET_SETS,
-  type Place,
-  type StreetChunk,
-  type StreetSet,
-  type Vehicle,
-} from './streetSets';
+import { CHUNK_LENGTH, FACADE_X, PLAIN_GROUND, STREET_SETS, type Place } from './streetSets';
+import type { StreetChunk, StreetSet, Vehicle } from './streets/street';
 
 /** Tronçons affichés en même temps : la rue se perd dans la brume avant la fin. */
 const VISIBLE_CHUNKS = 8;
@@ -48,6 +40,12 @@ const BEACON = new MeshBasicMaterial({
   blending: AdditiveBlending,
 });
 
+/**
+ * Une foule qui danse (nœud `crowd` d'un monde secret) : hauteur des sauts (m), sauts par seconde, et
+ * retard d'un tronçon sur l'autre (en sauts). C'est lui qui fait passer la vague.
+ */
+const DANCE = { height: 0.26, perSecond: 2.2, lag: 0.16 } as const;
+
 type Tints = Partial<Record<string, Color>>;
 
 /** Ce qui fait avancer le décor. */
@@ -57,6 +55,7 @@ type Moment = Pick<GameState, 'time' | 'distance'>;
 interface ChunkModel {
   solid: BufferGeometry;
   lit?: BufferGeometry;
+  crowd?: BufferGeometry;
 }
 
 /** Un modèle par type de tronçon, avec et sans les petits détails. */
@@ -68,8 +67,22 @@ interface ChunkModels {
 /** Couleur des vitrines et des lanternes : `WARM` dans assets/source/blender/palette.py. */
 const WARM = new Color(0xffe08a);
 
+/** Suffixe des tronçons du soir, vitrines allumées. */
+const LIT_KEY = ' allumé';
+
 /** Tronçons déjà assemblés, par endroit : « Rejouer » repart sans rien reconstruire. */
 const assembled = new Map<string, ChunkModels>();
+
+/** Oublie les endroits assemblés qui ne sont pas dans la liste, et rend leur mémoire. */
+export function forgetScenery(keep: readonly string[]): void {
+  for (const [key, { near, far }] of assembled) {
+    if (keep.includes(key.replace(LIT_KEY, ''))) continue;
+    assembled.delete(key);
+    for (const { solid, lit, crowd } of [...near, ...far]) {
+      for (const geometry of [solid, lit, crowd]) geometry?.dispose();
+    }
+  }
+}
 
 /** Le décor : façades, sol, mobilier et circulation. Il défile, la caméra reste sur place. */
 export class Scenery {
@@ -78,6 +91,7 @@ export class Scenery {
   private readonly chunks: Mesh[] = [];
   /** Les lumières de chaque tronçon, le soir. */
   private readonly lights: Mesh[] = [];
+  private readonly crowds: Mesh[] = [];
   private readonly traffic: Array<{ vehicle: Vehicle; mesh: Mesh; depth: number }> = [];
   private readonly tint: number;
   private lastTime = 0;
@@ -85,17 +99,16 @@ export class Scenery {
 
   constructor(place: Place, { glow, tint }: Pick<Ambience, 'glow' | 'tint'>) {
     const set = STREET_SETS[place.id];
-    const key = `${place.id}${glow ? ' allumé' : ''}`;
+    const key = `${place.id}${glow ? LIT_KEY : ''}`;
     this.models = assembled.get(key) ?? assemble(place, set, glow);
     assembled.set(key, this.models);
     for (let i = 0; i < VISIBLE_CHUNKS; i++) {
       const mesh = new Mesh(this.models.near[0]?.solid, TOY);
       this.chunks.push(mesh);
       this.root.add(mesh);
-      if (!glow) continue;
-      const light = new Mesh(this.models.near[0]?.lit, LIT);
-      this.lights.push(light);
-      mesh.add(light);
+      const { lit, crowd } = this.models.near[0] ?? {};
+      if (lit) this.lights.push(attach(mesh, new Mesh(lit, LIT)));
+      if (crowd) this.crowds.push(attach(mesh, new Mesh(crowd, TOY)));
     }
     this.tint = tint;
     this.show();
@@ -114,9 +127,15 @@ export class Scenery {
       const index = first + i;
       const depth = depthOf(index * CHUNK_UNITS - state.distance);
       const types = i < DETAILED_CHUNKS ? this.models.near : this.models.far;
-      const { solid, lit } = types[((index % types.length) + types.length) % types.length]!;
+      const { solid, lit, crowd } = types[((index % types.length) + types.length) % types.length]!;
       mesh.geometry = solid;
       if (lit) this.lights[i]!.geometry = lit;
+      if (crowd) {
+        const dancers = this.crowds[i]!;
+        const beat = state.time * DANCE.perSecond - index * DANCE.lag;
+        dancers.geometry = crowd;
+        dancers.position.y = DANCE.height * Math.abs(Math.sin(Math.PI * beat));
+      }
       mesh.position.z = -depth;
       // Au loin, les immeubles sortent du sol au lieu d'apparaître d'un coup.
       mesh.scale.y = clamp((farthest - depth) / CHUNK_LENGTH, 0.001, 1);
@@ -158,6 +177,11 @@ export class Scenery {
   }
 }
 
+function attach(parent: Mesh, child: Mesh): Mesh {
+  parent.add(child);
+  return child;
+}
+
 interface Placement {
   variant?: number;
   y?: number;
@@ -165,18 +189,19 @@ interface Placement {
   turn?: number;
   /** Couleur de l'endroit par nom de pièce. */
   tints?: Tints;
-  /** Pièces à laisser de côté. */
+  /** Pièces à laisser de côté, ou les seules à prendre. */
   skip?: string[];
+  only?: string;
 }
 
 /** Copie les maillages d'un modèle à leur place dans le tronçon. */
 function copyModel(url: string, x: number, z: number, options: Placement = {}): BufferGeometry[] {
-  const { variant = 0, y = 0, turn = 0, tints = {}, skip = [] } = options;
+  const { variant = 0, y = 0, turn = 0, tints = {}, skip = [], only } = options;
   const model = getModel(url, variant);
   if (!model) return [];
   const at = new Matrix4().makeRotationY(turn).setPosition(x, y, -z);
   return meshesOf(model)
-    .filter((mesh) => !skip.includes(partName(mesh)))
+    .filter((mesh) => (only ? partName(mesh) === only : !skip.includes(partName(mesh))))
     .map((mesh) => {
       const geometry = mesh.geometry.clone().applyMatrix4(at.clone().multiply(mesh.matrixWorld));
       const tint = tints[partName(mesh)];
@@ -198,16 +223,34 @@ const groundTints = ({ colors }: Place): Tints => ({
   line: new Color(colors.laneLine),
 });
 
+/** Sans réseau, une ville jamais visitée n'a pas ses modèles : des blocs gris feront l'affaire. */
+function isLoaded({ ground, facades }: StreetSet): boolean {
+  const fronts = Object.values(facades);
+  return !!getModel(ground) && (fronts.length === 0 || fronts.some(({ model }) => getModel(model)));
+}
+
 function assemble(place: Place, set: StreetSet | undefined, glow: boolean): ChunkModels {
   const finish = (solid: BufferGeometry): ChunkModel => (glow ? splitLights(solid) : { solid });
-  if (!set) {
+  if (!set || !isLoaded(set)) {
     const plain = [finish(buildPlainChunk(place))];
     return { near: plain, far: plain };
   }
-  return {
-    near: set.chunks.map((chunk) => finish(buildChunk(place, set, chunk, true))),
-    far: set.chunks.map((chunk) => finish(buildChunk(place, set, chunk, false))),
-  };
+  const crowds = set.chunks.map((chunk) => buildCrowd(set, chunk));
+  const build = (detailed: boolean): ChunkModel[] =>
+    set.chunks.map((chunk, i) => ({
+      ...finish(buildChunk(place, set, chunk, detailed)),
+      crowd: crowds[i],
+    }));
+  return { near: build(true), far: build(false) };
+}
+
+/** Le sol d'un tronçon existe en deux variantes. */
+const groundVariant = (chunk: StreetChunk): number => (chunk.crosswalk ? 1 : 0);
+
+/** Les danseurs d'un monde secret : à part, puisqu'ils bougent. */
+function buildCrowd(set: StreetSet, chunk: StreetChunk): BufferGeometry | undefined {
+  const parts = copyModel(set.ground, 0, 0, { variant: groundVariant(chunk), only: 'crowd' });
+  return parts.length > 0 ? mergeGeometries(parts) : undefined;
 }
 
 /** Sépare les triangles des vitrines et des lanternes : le soir, ils éclairent. */
@@ -243,8 +286,11 @@ function buildChunk(
   chunk: StreetChunk,
   detailed: boolean,
 ): BufferGeometry {
-  const variant = chunk.crosswalk ? 1 : 0;
-  const parts = copyModel(set.ground, 0, 0, { variant, tints: groundTints(place) });
+  const parts = copyModel(set.ground, 0, 0, {
+    variant: groundVariant(chunk),
+    tints: groundTints(place),
+    skip: ['crowd'],
+  });
   const skip = detailed ? [] : ['fine'];
   for (const side of ['left', 'right'] as const) {
     const turn = side === 'left' ? Math.PI / 2 : -Math.PI / 2;

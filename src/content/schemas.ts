@@ -64,6 +64,14 @@ export const obstacleSchema = z
     speed: z.number().min(0).default(0),
     /** Clé d'asset : le rendu cherche le visuel avec cette clé (voir src/render/assetManifest.ts). */
     assetKey: z.string().min(1),
+    /**
+     * Il ne vient pas tout droit, voir src/core/motion.ts. crosses = il traverse le trottoir, bounces =
+     * un ballon (à sauter ou à laisser passer au-dessus, selon le rebond), behind = il arrive dans le
+     * dos du joueur, après un coup de klaxon ; `speed` est alors la vitesse à laquelle il le rattrape.
+     */
+    moves: z.enum(['crosses', 'bounces', 'behind']).optional(),
+    /** Passer à côté couvre l'écran du téléphone d'eau ou de couleur. Il faut l'essuyer. */
+    splash: z.enum(['water', 'color']).optional(),
     /** Texte d'alerte montré au-dessus du téléphone levé quand l'obstacle approche. */
     warning: z.string().optional(),
     /** Vies perdues en cas de collision. */
@@ -91,6 +99,20 @@ export const obstacleSchema = z
         code: 'custom',
         path: ['width'],
         message: 'un obstacle « dodge » laisse au moins un couloir libre (width ≤ 2)',
+      });
+    }
+    if (o.moves && o.response !== 'dodge') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['moves'],
+        message: '« moves » va avec response « dodge » : on peut toujours changer de couloir',
+      });
+    }
+    if (o.moves === 'behind' && o.speed === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['speed'],
+        message: '« moves: behind » : sans vitesse, il ne rattraperait jamais le joueur',
       });
     }
     if ((o.kind === 'pickup') !== (o.response === 'collect')) {
@@ -213,9 +235,10 @@ export const passageSchema = z.object({
   door: id,
   /**
    * bounce = sauter dessus, puis sauter encore pendant le rebond ; edge = pousser plus loin que le
-   * bord du trottoir ; duck = se baisser juste au-dessus.
+   * bord du trottoir ; duck = se baisser juste au-dessus ; scan = passer dessus téléphone levé ; dance =
+   * changer de couloir plusieurs fois dessus ; header = sauter dessous ; follow = le suivre.
    */
-  enter: z.enum(['bounce', 'edge', 'duck']),
+  enter: z.enum(['bounce', 'edge', 'duck', 'scan', 'dance', 'header', 'follow']),
   /** Le nom de l'endroit, ce qu'on en dit dans l'album, et l'indice avant de l'avoir trouvé. */
   name: z.string().min(1),
   text: z.string().min(1),
@@ -259,6 +282,10 @@ export const citySchema = z.object({
   /** Les trajets de la ville, dans l'ordre. Le dernier débloque la ville suivante. */
   levels: z.array(levelSchema).min(1),
   passage: passageSchema.optional(),
+  /** Ce que cette ville a de nouveau à apprendre, annoncé tant que le premier niveau n'est pas fini. */
+  novelty: z.object({ title: z.string().min(1), text: z.string().min(1) }).optional(),
+  /** Quand il pleut, une rafale mouille l'écran toutes les `every` secondes (de... à...). */
+  monsoon: z.object({ every: z.tuple([z.number().positive(), z.number().positive()]) }).optional(),
 });
 
 /** Une étape du tutoriel : quelque chose arrive, le joueur apprend le geste qui va avec. */
@@ -285,5 +312,6 @@ export type LevelDef = z.infer<typeof levelSchema>;
 export type Light = z.infer<typeof lightSchema>;
 export type PassageDef = z.infer<typeof passageSchema>;
 export type BoostId = z.infer<typeof boostSchema>;
+export type SmearKind = NonNullable<ObstacleDef['splash']>;
 export type Lane = z.infer<typeof laneSchema>;
 export type TutorialStepDef = z.infer<typeof tutorialStepSchema>;

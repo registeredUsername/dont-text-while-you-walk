@@ -7,6 +7,7 @@ import { StreetBackdrop } from '@/render/StreetBackdrop';
 import { allStars, Ending } from '@/ui/ending';
 import { mount } from '@/ui/layer';
 import { REGISTRY, SCENES } from './keys';
+import { cityAhead, travel } from './travel';
 
 /** Tant qu'on regarde son téléphone, on entend à peine la rue. */
 const ABSORBED: Mood = { ...MENU_MOOD, street: 0.45, muffle: 0.9 };
@@ -36,7 +37,7 @@ export class EndingScene extends Phaser.Scene {
         this.mood = LOOKING_UP;
         this.street.lookUp();
       },
-      onEnd: () => this.scene.start(SCENES.menu),
+      onEnd: () => void travel(this, { key: SCENES.menu, cityId: cityAhead(content) }),
     });
     mount(this, ending.element);
     void ending.play();

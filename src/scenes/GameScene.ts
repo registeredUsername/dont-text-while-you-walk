@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { BoostId } from '@/content/schemas';
-import { accessOf, fullAccess } from '@/core/progress';
+import { accessOf, fullAccess, starsOf } from '@/core/progress';
 import { randomSeed } from '@/core/rng';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent, Gesture, ObstacleInstance } from '@/core/types';
@@ -12,6 +12,7 @@ import { GestureRecognizer, KEYBOARD_GESTURES } from '@/input/GestureRecognizer'
 import { STRINGS } from '@/i18n/fr';
 import { behindDoor, moodOf } from '@/music/mood';
 import { playMusic } from '@/music/player';
+import { bonusTune } from '@/music/tunes';
 import { vibrate } from '@/platform/haptics';
 import { getProgress } from '@/platform/save';
 import { getSettings, isTutorialDone, markIntroSeen, markTutorialDone } from '@/platform/settings';
@@ -22,7 +23,7 @@ import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
 import { TutorialView } from '@/render/TutorialView';
-import { announce } from '@/ui/banner';
+import { announce, BANNER_MS } from '@/ui/banner';
 import { Intro } from '@/ui/intro';
 import { mount } from '@/ui/layer';
 import { placeOf } from '@/ui/pages/level';
@@ -45,8 +46,6 @@ const BOOST_COLORS: Record<BoostId, number> = {
 };
 /** Dans un niveau bonus, chaque objet sonne un peu plus haut : une gamme pentatonique (demi-tons). */
 const COIN_SCALE = [0, 2, 4, 7, 9, 12];
-/** L'air des niveaux bonus, dans src/music/tunes.ts. */
-const BONUS_TUNE = 'bonus';
 
 /**
  * La scène de jeu fait le lien entre les trois mondes :
@@ -188,6 +187,19 @@ export class GameScene extends Phaser.Scene {
         ? { kicker: placeOf(city, level), title: level.title, text: level.brief }
         : { kicker: city.name, title: STRINGS.endless, text: STRINGS.endlessGoal },
     );
+    this.teach();
+  }
+
+  /** Ce que la ville a de nouveau : on le dit au premier niveau, tant qu'il n'est pas réussi. */
+  private teach(): void {
+    const { city, state } = this.sim;
+    const first = city.levels[0]?.id;
+    const { novelty } = city;
+    if (!novelty || state.trip?.level.id !== first || starsOf(getProgress(), first ?? '').length)
+      return;
+    this.time.delayedCall(BANNER_MS, () =>
+      announce(this, { kicker: STRINGS.novelty, title: novelty.title, text: novelty.text }),
+    );
   }
 
   private setupInput(): void {
@@ -304,7 +316,7 @@ export class GameScene extends Phaser.Scene {
     const mood = moodOf(state, multiplier);
     // Pendant l'intro, on entend déjà la rue à travers la porte.
     playMusic(
-      state.bonus ? BONUS_TUNE : state.cityId,
+      state.bonus ? bonusTune(state.bonus.world) : state.cityId,
       this.intro === 'indoors' ? behindDoor(mood) : mood,
     );
   }
@@ -414,6 +426,34 @@ export class GameScene extends Phaser.Scene {
           playSfx('bounce');
           vibrate('medium');
           break;
+        case 'honk':
+          playSfx('honk');
+          vibrate('medium');
+          break;
+        case 'smeared':
+          this.street.splash(event.kind);
+          playSfx('splat');
+          vibrate('light');
+          break;
+        case 'smearTouched':
+          this.phone.smudged();
+          playSfx('duck');
+          break;
+        case 'wiped':
+          this.phone.wiped(event.gesture);
+          playSfx('wipe');
+          break;
+        case 'danced': {
+          const step = STRINGS.dance[event.steps - 1] ?? '';
+          this.hud.popup(step, cx, VIEW.height * 0.42, '#ffd60a', 72);
+          playSfx('drum', { pitch: 1 + 0.25 * event.steps });
+          break;
+        }
+        case 'catTurned':
+          playSfx(event.lost ? 'expired' : 'meow');
+          if (event.followed > 0 && !event.lost)
+            this.hud.popup('♥', cx, VIEW.height * 0.4, '#ff7a9c');
+          break;
         case 'bonusStarted':
           this.travel(true);
           this.announcePassage();
@@ -478,8 +518,8 @@ export class GameScene extends Phaser.Scene {
     this.phone.setTint(this.street.ambience.hands);
     const cam = this.cameras.main;
     cam.flashEffect.alpha = 1;
-    const dark = this.sim.city.passage?.enter !== 'bounce';
-    if (dark) cam.flash(450, 12, 12, 16);
+    // On passe à travers l'obscurité vers un souterrain, à travers la lumière vers le grand jour.
+    if (this.street.ambience.glow) cam.flash(450, 12, 12, 16);
     else cam.flash(450, 255, 255, 255);
   }
 

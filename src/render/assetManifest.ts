@@ -69,6 +69,61 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.runner': model('runner', { width: 0.6, height: 1.75 }),
   'obstacle.marathon-banner': model('marathon-banner', { width: 3, height: 0.72, elevation: 1.4 }),
   'obstacle.water-cups': model('water-cups', { width: 2.8, height: 0.56 }),
+  // Tokyo et son matsuri (assets/source/blender/tokyoites.py).
+  'obstacle.commuter': model('commuter', { width: 0.75, height: 1.8 }),
+  'obstacle.vending-machine': model('vending-machine', { width: 0.94, height: 2.1 }),
+  'obstacle.frog-barrier': model('frog-barrier', { width: 2.9, height: 0.57 }),
+  'obstacle.noren': model('noren', { width: 3, height: 0.8, elevation: 1.42 }),
+  'obstacle.ramen-queue': model('ramen-queue', { width: 1.5, height: 1.75 }),
+  'obstacle.delivery-robot': model('delivery-robot', { width: 0.73, height: 0.55 }),
+  'obstacle.mamachari': model('mamachari', { width: 0.62, height: 1.85 }),
+  'obstacle.mikoshi': model('mikoshi', { width: 1.8, height: 2.8 }),
+  'obstacle.taiko': model('taiko', { width: 0.85, height: 1.75 }),
+  'obstacle.lantern-string': model('lantern-string', { width: 3, height: 0.8, elevation: 1.44 }),
+  'obstacle.goldfish-pool': model('goldfish-pool', { width: 1.76, height: 0.44 }),
+  'obstacle.festival-goer': model('festival-goer', { width: 0.83, height: 1.85 }),
+  // Mumbai et sa fête des couleurs (assets/source/blender/mumbaikars.py).
+  'obstacle.dabbawala': model('dabbawala', { width: 0.94, height: 2.15 }),
+  'obstacle.chai-stall': model('chai-stall', { width: 1.8, height: 2.35 }),
+  'obstacle.cricketer': model('cricketer', { width: 0.7, height: 1.75 }),
+  'obstacle.wicket': model('wicket', { width: 0.62, height: 0.55 }),
+  'obstacle.flood': model('flood', { width: 3, height: 0.38 }),
+  'obstacle.garland-seller': model('garland-seller', { width: 1.8, height: 2.1 }),
+  'obstacle.umbrella-man': model('umbrella-man', { width: 0.9, height: 2.2 }),
+  'obstacle.tarp': model('tarp', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.color-thrower': model('color-thrower', { width: 0.85, height: 1.8 }),
+  'obstacle.color-tubs': model('color-tubs', { width: 2.9, height: 0.52 }),
+  'obstacle.holi-garland': model('holi-garland', { width: 3, height: 0.95, elevation: 1.44 }),
+  'obstacle.dhol-player': model('dhol-player', { width: 0.9, height: 1.75 }),
+  // Rio et son carnaval (assets/source/blender/cariocas.py).
+  'obstacle.football': model('football', { width: 0.45, height: 0.45 }),
+  'obstacle.beach-vendor': model('beach-vendor', { width: 0.98, height: 1.83 }),
+  'obstacle.longboard': model('longboard', { width: 3, height: 0.45, elevation: 1.45 }),
+  'obstacle.coco-cart': model('coco-cart', { width: 1.75, height: 2.4 }),
+  'obstacle.skater': model('skater', { width: 0.96, height: 1.88 }),
+  'obstacle.sandcastle': model('sandcastle', { width: 1.9, height: 0.57 }),
+  'obstacle.caramel-dog': model('caramel-dog', { width: 0.95, height: 0.33 }),
+  'obstacle.jogger': model('jogger', { width: 0.73, height: 1.75 }),
+  'obstacle.samba-dancer': model('samba-dancer', { width: 0.98, height: 2.2 }),
+  'obstacle.surdo-player': model('surdo-player', { width: 0.87, height: 2.05 }),
+  'obstacle.parade-float': model('parade-float', { width: 1.94, height: 2.3 }),
+  'obstacle.carnival-banner': model('carnival-banner', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.confetti-heap': model('confetti-heap', { width: 2.85, height: 0.53 }),
+  // Le Caire et sa noce (assets/source/blender/cairenes.py). Les trois premiers arrivent de derrière.
+  'obstacle.tuktuk': model('tuktuk', { width: 0.95, height: 1.8 }),
+  'obstacle.fridge-scooter': model('fridge-scooter', { width: 0.7, height: 2.1 }),
+  'obstacle.wedding-car': model('wedding-car', { width: 1.9, height: 1.9 }),
+  'obstacle.bread-rider': model('bread-rider', { width: 1.92, height: 2.35 }),
+  'obstacle.tawla': model('tawla', { width: 1.95, height: 1.67 }),
+  'obstacle.orange-crates': model('orange-crates', { width: 1.86, height: 0.48 }),
+  'obstacle.carpet-line': model('carpet-line', { width: 3, height: 0.95, elevation: 1.4 }),
+  'obstacle.juice-seller': model('juice-seller', { width: 0.89, height: 1.86 }),
+  'obstacle.tea-waiter': model('tea-waiter', { width: 0.86, height: 1.75 }),
+  'obstacle.street-kerb': model('street-kerb', { width: 3, height: 0.44 }),
+  'obstacle.zaffa-drummer': model('zaffa-drummer', { width: 0.84, height: 1.83 }),
+  'obstacle.horn-player': model('horn-player', { width: 0.6, height: 1.83 }),
+  'obstacle.lights-garland': model('lights-garland', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.gift-pile': model('gift-pile', { width: 1.82, height: 0.54 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -78,6 +133,10 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.bubbling-puddle': model('bubbling-puddle', { width: 0.95, height: 0.08 }, 'passages'),
   'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
   'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
+  'passage.qr-code': model('qr-code', { width: 0.94, height: 0.05 }, 'passages'),
+  'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
+  'passage.header-ball': model('header-ball', { width: 0.92, height: 2 }, 'passages'),
+  'passage.temple-cat': model('temple-cat', { width: 0.3, height: 0.71 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
@@ -93,6 +152,18 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     { width: 0.54, height: 0.54, elevation: 0.78 },
     'passages',
   ),
+  'pickup.arcade-coin': model(
+    'arcade-coin',
+    { width: 0.6, height: 0.6, elevation: 0.75 },
+    'passages',
+  ),
+  'pickup.marigold': model('marigold', { width: 0.62, height: 0.65, elevation: 0.7 }, 'passages'),
+  'pickup.golden-ball': model(
+    'golden-ball',
+    { width: 0.54, height: 0.54, elevation: 0.75 },
+    'passages',
+  ),
+  'pickup.scarab': model('scarab', { width: 0.7, height: 0.61, elevation: 0.72 }, 'passages'),
 };
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
@@ -108,11 +179,24 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.bakery': arrival('bakery'),
   'arrival.cafe': arrival('cafe'),
   'arrival.metro': arrival('metro'),
+  'arrival.capsule': arrival('capsule'),
+  'arrival.station': arrival('station'),
+  'arrival.karaoke': arrival('karaoke'),
+  'arrival.tiffin': arrival('tiffin'),
+  'arrival.terminus': arrival('terminus'),
+  'arrival.rooftop': arrival('rooftop'),
+  'arrival.beach': arrival('beach'),
+  'arrival.goal': arrival('goal'),
+  'arrival.parade': arrival('parade'),
+  'arrival.tea': arrival('tea'),
+  'arrival.felucca': arrival('felucca'),
+  'arrival.wedding': arrival('wedding'),
 };
 
 /**
  * Photos des notifications (champ `image` de notifications.json) : un modèle de la rue, vu par un
- * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z.
+ * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z. Les
+ * photos sont tirées d'avance dans public/assets/photos, avec tools/pictures.html.
  */
 export interface PhotoEntry {
   model: string;
@@ -123,6 +207,8 @@ export interface PhotoEntry {
   fov: number;
   /** Appareil penché (radians). */
   roll?: number;
+  /** Prise de nuit : les lumières du modèle (nœud `beacon`) sont allumées. */
+  night?: boolean;
   /** Fond : couleur du haut, du bas, et hauteur de leur limite (0 = en haut de la photo). */
   wall: string;
   floor: string;
@@ -180,6 +266,7 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
   },
   'photo.tower': {
     model: 'assets/models/paris/backdrop.glb',
+    night: true,
     from: [10, 30, 0],
     at: [22, 82, -300],
     fov: 33,
@@ -217,14 +304,88 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     floor: '#c98f6b',
     horizon: 0.76,
   },
+  'photo.ramen': {
+    model: 'assets/models/tokyo/facade-ramen.glb',
+    from: [1.0, 5.75, 3.3],
+    at: [0.05, 4.0, 0.95],
+    fov: 40,
+    roll: -0.1,
+    wall: '#7a4634',
+    floor: '#5e3426',
+    horizon: 0.9,
+  },
+  'photo.gateway': {
+    model: 'assets/models/mumbai/backdrop.glb',
+    from: [12, 22, 0],
+    at: [15, 38, -300],
+    fov: 24,
+    roll: -0.05,
+    wall: '#a5d8ea',
+    floor: '#6fb3c4',
+    horizon: 0.95,
+  },
+  'photo.chai': {
+    model: 'assets/models/obstacles/chai-stall.glb',
+    from: [0.5, 1.75, 1.7],
+    at: [0.12, 1.16, -0.3],
+    fov: 42,
+    roll: 0.07,
+    wall: '#f7b98a',
+    floor: '#b86f52',
+    horizon: 0.8,
+  },
+  'photo.sugarloaf': {
+    model: 'assets/models/rio/backdrop.glb',
+    from: [4, 26, 0],
+    at: [2, 62, -300],
+    fov: 27,
+    roll: 0.05,
+    wall: '#8fd0ee',
+    floor: '#2fa3c4',
+    horizon: 0.95,
+  },
+  'photo.caramel': {
+    model: 'assets/models/obstacles/caramel-dog.glb',
+    from: [-0.75, 0.72, 1.35],
+    at: [-0.08, 0.16, -0.3],
+    fov: 38,
+    roll: 0.05,
+    wall: '#e9e2d3',
+    floor: '#d8cdb8',
+    horizon: 0.2,
+  },
+  'photo.pyramids': {
+    model: 'assets/models/cairo/backdrop.glb',
+    from: [6, 34, 0],
+    at: [4, 58, -300],
+    fov: 27,
+    roll: -0.06,
+    wall: '#9fd0e8',
+    floor: '#5e9fb3',
+    horizon: 0.95,
+  },
+  'photo.cat': {
+    model: 'assets/models/passages/temple-cat.glb',
+    from: [0.42, 0.78, 1.05],
+    at: [0, 0.4, 0],
+    fov: 36,
+    roll: 0.08,
+    wall: '#f0c98a',
+    floor: '#c98f5a',
+    horizon: 0.7,
+  },
+  'photo.fuji': {
+    model: 'assets/models/tokyo/backdrop.glb',
+    from: [6, 30, 0],
+    at: [17, 78, -300],
+    fov: 22,
+    roll: 0.06,
+    wall: '#a9d8f5',
+    floor: '#8fa3b8',
+    horizon: 0.95,
+  },
 };
 
-/** Les modèles d'obstacles et de bonus, à charger au démarrage. */
+/** Tous les modèles d'obstacles et de bonus. */
 export const obstacleModels = (): string[] =>
   Object.values(ASSET_MANIFEST).flatMap((entry) => (entry.type === 'model' ? [entry.url] : []));
-
-/** Les modèles des arrivées. */
-export const arrivalModels = (): string[] => Object.values(ARRIVALS);
-
-/** Les modèles à photographier. */
-export const photoModels = (): string[] => Object.values(PHOTO_MANIFEST).map(({ model }) => model);

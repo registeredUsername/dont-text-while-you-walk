@@ -1,5 +1,6 @@
 import { STRINGS } from '@/i18n/fr';
 import { resetProgress } from '@/platform/save';
+import { loadSlowdowns } from '@/platform/slowdowns';
 import {
   isTester,
   loadGodMode,
@@ -50,7 +51,9 @@ export function settingsPage(options: SettingsOptions): HTMLElement {
     taps = 0;
     page.replaceChildren(
       settingsList((key) => key === 'leftHanded' && onLeftHanded()),
-      ...(isTester() ? [h('h2', { class: 'section' }, words.testing), testSettings()] : []),
+      ...(isTester()
+        ? [h('h2', { class: 'section' }, words.testing), testSettings(), slowdowns()]
+        : []),
       h(
         'div',
         { class: 'eraser' },
@@ -87,6 +90,17 @@ function testSettings(): HTMLElement {
     start,
     switchRow(words.invincible, loadGodMode, () => saveGodMode(!loadGodMode())),
     switchRow(words.unlockAll, loadUnlockAll, () => saveUnlockAll(!loadUnlockAll())),
+  );
+}
+
+/** Ce que le jeu a noté de ses propres ralentissements, le plus récent d'abord. */
+function slowdowns(): HTMLElement {
+  const lines = loadSlowdowns().map(({ place, time, fps }) => words.slowdown(place, time, fps));
+  return h(
+    'div',
+    { class: 'card notes' },
+    h('h2', {}, words.slowdowns),
+    ...(lines.length > 0 ? lines : [words.noSlowdown]).map((line) => h('p', {}, line)),
   );
 }
 

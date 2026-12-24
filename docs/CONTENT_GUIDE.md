@@ -106,11 +106,22 @@ Dans `obstacles.json` :
 | `damage`   | entier (défaut 1)                                                                                                                      | vies perdues                                                               |
 | `effect`   | `{ "heal": 1, "stress": -5, "score": 50, "boost": "scooter" }`                                                                         | effet d'un bonus                                                           |
 | `high`     | `true` (optionnel)                                                                                                                     | bonus en l'air : il faut sauter pour l'attraper                            |
+| `moves`    | `crosses`, `bounces`, `behind` (optionnel, avec `dodge`)                                                                               | il ne vient pas tout droit, voir plus bas                                  |
+| `splash`   | `water`, `color` (optionnel)                                                                                                           | passer à côté salit l'écran du téléphone, il faut l'essuyer                |
 
 Ajouter l'entrée correspondante dans `src/render/assetManifest.ts` (une ligne : couleur, largeur,
 hauteur), puis utiliser l'obstacle dans un pattern. Il apparaît comme une boîte de couleur avec son
 nom, et s'envole en tournoyant si on le percute. Pour lui donner un vrai modèle :
 [assets/source/blender](../assets/source/blender/README.md).
+
+**Une trajectoire** (`moves`), pour surprendre :
+
+- `crosses` : il attend au bord du trottoir, puis traverse. Le couloir du pattern est celui où il croise
+  le joueur.
+- `bounces` : un ballon. Une fois sur deux il arrive au sol, une fois sur deux à hauteur de tête.
+- `behind` : il arrive dans le dos du joueur, après un coup de klaxon. `speed` est la vitesse à laquelle
+  il le rattrape, compter 20 à 26. Une fois devant, il lui faut une trentaine d'unités de rue libre pour
+  regagner la chaussée : dans un pattern, ne rien mettre juste après lui.
 
 ## Un pattern (séquence d'obstacles)
 
@@ -178,18 +189,22 @@ où ils arrivent trop rarement.
 
 `from` est la part du trajet où il commence. Ses `patterns` s'écrivent comme ceux de la ville.
 
+**Régler la difficulté** : `to` est le bouton principal. `tests/difficulty.test.ts` vérifie que les
+derniers niveaux se corsent un peu de ville en ville, et que chaque ville commence plus doucement que la
+fin de la précédente.
+
 ## Un passage secret
 
 Un par ville, dans `passage` :
 
-| Champ                  | Rôle                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `door`                 | l'entrée qu'on voit dans la rue : un obstacle de `kind` `passage`                                                                                                        |
-| `enter`                | le geste : `bounce` (sauter dessus, puis encore pendant le rebond), `edge` (pousser plus loin que le bord gauche), `duck` (se baisser au-dessus). Chaque ville a le sien |
-| `name`, `text`, `hint` | le nom du lieu, sa légende dans l'album, et l'indice avant de l'avoir trouvé                                                                                             |
-| `world`                | le décor : une clé de `WORLDS` dans `streetSets.ts`                                                                                                                      |
-| `item`, `highItem`     | ce qu'on y ramasse, au sol et en l'air                                                                                                                                   |
-| `seconds`              | durée de la visite                                                                                                                                                       |
+| Champ                  | Rôle                                                                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `door`                 | l'entrée qu'on voit dans la rue : un obstacle de `kind` `passage`                                                                                   |
+| `enter`                | le geste : `bounce`, `edge`, `duck`, `scan`, `dance`, `header` ou `follow`, décrits dans [ARCHITECTURE.md](ARCHITECTURE.md). Chaque ville a le sien |
+| `name`, `text`, `hint` | le nom du lieu, sa légende dans l'album, et l'indice avant de l'avoir trouvé                                                                        |
+| `world`                | le décor : une clé de `WORLDS` dans `streetSets.ts`                                                                                                 |
+| `item`, `highItem`     | ce qu'on y ramasse, au sol et en l'air                                                                                                              |
+| `seconds`              | durée de la visite                                                                                                                                  |
 
 Le jeu choisit où le cacher, vide la rue autour et fait baisser le réseau à l'approche.
 
@@ -200,11 +215,27 @@ dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes, l'ordre 
 une ville ouvre la suivante). Elle est déjà jouable, avec des blocs gris en guise d'immeubles et l'air de
 Genève. Pour la finir :
 
-- un décor dans `src/render/street3d/streetSets.ts` ;
-- un air dans `src/music/tunes.ts` ;
-- trois arrivées dans `ARRIVALS` (`src/render/assetManifest.ts`) ;
-- quelques obstacles et messages à elle ;
-- un passage secret et un grand final.
+1. **Une nouveauté**, dans `novelty` : ce que la ville apprend au joueur, en un titre et une phrase. Elle
+   est annoncée tant que le premier niveau n'est pas fini.
+2. **Une quinzaine de messages** à elle, et une douzaine d'obstacles.
+3. **Des modèles** : façades, mobilier, véhicules, horizon, obstacles, arrivées. Un module Blender pour la
+   rue, un pour les gens. Voir [assets/source/blender](../assets/source/blender/README.md).
+4. **Un décor** : un fichier dans `src/render/street3d/streets`, et sa ligne dans `streetSets.ts`.
+5. **Les obstacles** dans `assetManifest.ts`, leurs chutes dans `street3d/fallList.ts`, et trois arrivées
+   dans `ARRIVALS`.
+6. **Un air** : un fichier dans `src/music/scores`, et sa ligne dans `tunes.ts`.
+7. **Un passage secret** et son monde (`WORLDS`, `WORLD_AMBIENCES`), **un grand final**.
+8. **Sa vue** pour le menu, celle du monde secret et ses photos : `npm run dev`, ouvrir
+   http://localhost:5173/tools/pictures.html, toucher les noms des fichiers et les ranger dans
+   `public/assets`.
+
+Sept villes sont déjà passées par là : `rio.ts`, `rio.py` et `cariocas.py` font un bon point de départ.
+
+Ce qu'on raconte d'une ville vient de sa vie quotidienne et du téléphone, pas de ses clichés. La faire
+relire par quelqu'un qui y a vécu.
+
+**La mousson** (`"monsoon": { "every": [9, 15] }`) mouille l'écran toutes les 9 à 15 secondes, dans les
+niveaux où il pleut (`light` : `rain`).
 
 ## Le tutoriel
 

@@ -26,6 +26,7 @@ import { levelResultPage } from '@/ui/pages/levelResult';
 import { resultPage } from '@/ui/pages/result';
 import { Phone } from '@/ui/phone';
 import { REGISTRY, SCENES, type GameSceneData, type ResultData } from './keys';
+import { cityAhead, travel } from './travel';
 
 /** Temps entre deux étoiles qui s'allument (ms), comme dans ui.css. */
 const STAR_DELAY = 380;
@@ -140,11 +141,11 @@ export class ResultScene extends Phaser.Scene {
 
   private play({ cityId, levelId, startDifficulty, god }: GameSceneData): void {
     const data: GameSceneData = { cityId, levelId, startDifficulty, god, tutorial: false };
-    this.scene.start(SCENES.game, data);
+    void travel(this, { key: SCENES.game, cityId, data });
   }
 
   private quit(): void {
-    this.scene.start(SCENES.menu);
+    void travel(this, { key: SCENES.menu, cityId: cityAhead(this.content) });
   }
 }
 

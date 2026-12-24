@@ -24,6 +24,11 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   largeur, à hauteur de tête), « jump » (sauter, au ras du sol, ou contourner s'il reste un
   couloir libre), bonus « collect » (café = +1 vie, Wi-Fi = -5 stress). Se baisser fait
   descendre la caméra, sauter la fait monter : la vitre passe au-dessus, la laisse en dessous.
+- **Ce qui ne vient pas tout droit** : à Tokyo, la foule attend au bord puis traverse. À Rio, les ballons
+  rebondissent, on saute ceux du bas et on passe sous ceux du haut. Au Caire, des véhicules doublent par
+  le trottoir : un klaxon et des flèches au sol disent quel couloir quitter.
+- **Écran sali** : à Mumbai, la mousson, les bâches et les poudres de Holi couvrent l'écran. Un glissement
+  sur le côté l'essuie, et d'ici là on ne peut pas répondre.
 - **3 vies**, perdues par collision ou par jauge de stress pleine (10). 1,5 s d'invulnérabilité
   après un choc, qui fait aussi baisser le téléphone.
 - **Notifications** : durée de vie, bonne réponse, stress si ignorée ou mauvaise réponse.
@@ -40,7 +45,8 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   part des messages, ne bousculer personne. Les étoiles se gagnent en plusieurs fois. Finir un niveau
   ouvre le suivant, finir une ville ouvre la suivante et son mode infini.
 - **Grand final** au bout de chaque ville : l'Escalade à Genève, le marathon à New York, la manif à
-  Paris. La foule change sur les trente derniers pour cent du trajet.
+  Paris, un matsuri à Tokyo, Holi à Mumbai, le carnaval à Rio, une noce au Caire. La foule change sur les
+  trente derniers pour cent du trajet.
 - **Messages qui se répondent** : une réponse peut en amener une autre, et certains messages réagissent
   aux habitudes (trois soirées acceptées, cinq spams supprimés, quatre photos likées).
 - **Boosts**, trouvés dans la rue une fois débloqués. Mode avion (2 étoiles, 8 s) : aucun message
@@ -49,12 +55,15 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   qui gêne est balayé, sans perte ni points.
 - **Passage secret**, un par trajet. Les barres de réseau baissent quand on approche. Genève : sauter sur
   la flaque qui bouillonne, puis sauter encore pendant le rebond. New York : pousser à gauche dans la
-  bouche de métro. Paris : se baisser au-dessus de la plaque d'égout. Il mène à vingt secondes sans
-  messages ni danger, où l'on ramasse des points, +200 si l'on prend tout. Le détour ne compte ni dans le
-  chemin ni dans la difficulté.
+  bouche de métro. Paris : se baisser au-dessus de la plaque d'égout. Tokyo : passer sur le code à scanner
+  avec le téléphone levé. Mumbai : danser sur la piste, de couloir en couloir. Rio : reprendre le ballon
+  de la tête. Le Caire : suivre le chat dans ses virages. Il mène à vingt secondes sans messages ni danger,
+  où l'on ramasse des points, +200 si l'on prend tout. Le détour ne compte ni dans le chemin ni dans la
+  difficulté.
 - **Tutoriel** à la première partie : esquiver, se baisser, sauter, lever, répondre, baisser,
   esquiver encore. Un geste à la fois, la rue s'arrête tant qu'il n'est pas fait. Rien n'y compte, et
   la courbe de difficulté ne démarre qu'après.
 - **Pause** : tout se fige, les gestes sont ignorés, et la partie repart après « 3, 2, 1 ».
 - **Jamais de mur infranchissable** : le directeur vérifie qu'il reste un couloir libre au
-  moment où les obstacles arrivent, y compris ceux qui marchent vers le joueur.
+  moment où les obstacles arrivent, y compris ceux qui marchent vers le joueur, et que rien ne se trouve
+  sur la route des véhicules qui doublent.

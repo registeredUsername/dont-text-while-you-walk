@@ -441,5 +441,631 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "commuter",
+    "label": "Passant pressé",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.commuter",
+    "moves": "crosses",
+    "warning": "Ça traverse !"
+  },
+  {
+    "id": "vending-machine",
+    "label": "Distributeur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.vending-machine",
+    "warning": "Un distributeur !"
+  },
+  {
+    "id": "frog-barrier",
+    "label": "Barrière à grenouilles",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.frog-barrier",
+    "warning": "Des grenouilles !"
+  },
+  {
+    "id": "noren",
+    "label": "Rideau du ramen",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.noren",
+    "warning": "Baisse la tête !"
+  },
+  {
+    "id": "ramen-queue",
+    "label": "File du ramen",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.ramen-queue",
+    "warning": "La queue du ramen !"
+  },
+  {
+    "id": "delivery-robot",
+    "label": "Robot livreur",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.delivery-robot",
+    "warning": "Bip bip !"
+  },
+  {
+    "id": "mamachari",
+    "label": "Vélo à panier",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 7,
+    "assetKey": "obstacle.mamachari",
+    "warning": "Dring dring !"
+  },
+  {
+    "id": "mikoshi",
+    "label": "Petit temple porté",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.mikoshi",
+    "warning": "« Wasshoi ! »"
+  },
+  {
+    "id": "taiko",
+    "label": "Gros tambour",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.taiko",
+    "warning": "Don ! Don ! Don !"
+  },
+  {
+    "id": "lantern-string",
+    "label": "Guirlande de lanternes",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.lantern-string",
+    "warning": "Les lanternes !"
+  },
+  {
+    "id": "goldfish-pool",
+    "label": "Bassin à poissons rouges",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.goldfish-pool",
+    "warning": "Les poissons rouges !"
+  },
+  {
+    "id": "festival-goer",
+    "label": "Passante en yukata",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.festival-goer",
+    "moves": "crosses",
+    "warning": "Ça traverse !"
+  },
+  {
+    "id": "qr-code",
+    "label": "Code à scanner",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.qr-code",
+    "damage": 0
+  },
+  {
+    "id": "arcade-coin",
+    "label": "Pièce d'arcade",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.arcade-coin",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "arcade-coin-high",
+    "label": "Pièce d'arcade",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.arcade-coin",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "dabbawala",
+    "label": "Livreur de déjeuners",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.dabbawala",
+    "warning": "Les déjeuners !"
+  },
+  {
+    "id": "chai-stall",
+    "label": "Stand de thé",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.chai-stall",
+    "warning": "« Chai ! Chai ! »"
+  },
+  {
+    "id": "cricketer",
+    "label": "Joueur de cricket",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.cricketer",
+    "warning": "Match en cours !"
+  },
+  {
+    "id": "wicket",
+    "label": "Guichet de cricket",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.wicket",
+    "warning": "Pas le guichet !"
+  },
+  {
+    "id": "flood",
+    "label": "Flaque de mousson",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.flood",
+    "warning": "Grande flaque !"
+  },
+  {
+    "id": "garland-seller",
+    "label": "Marchande de fleurs",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.garland-seller",
+    "warning": "Les fleurs !"
+  },
+  {
+    "id": "umbrella-man",
+    "label": "Monsieur au parapluie",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.umbrella-man",
+    "warning": "Parapluie en face !"
+  },
+  {
+    "id": "tarp",
+    "label": "Bâche pleine d'eau",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.tarp",
+    "splash": "water",
+    "warning": "La bâche déborde !"
+  },
+  {
+    "id": "color-thrower",
+    "label": "Lanceur de couleurs",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.color-thrower",
+    "splash": "color",
+    "warning": "« Holi ! »"
+  },
+  {
+    "id": "color-tubs",
+    "label": "Bassines de couleur",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.color-tubs",
+    "warning": "Les couleurs !"
+  },
+  {
+    "id": "holi-garland",
+    "label": "Guirlande de fleurs",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.holi-garland",
+    "warning": "Une guirlande !"
+  },
+  {
+    "id": "dhol-player",
+    "label": "Joueur de dhol",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.dhol-player",
+    "warning": "Dhoum taka dhoum !"
+  },
+  {
+    "id": "dance-floor",
+    "label": "Piste de danse",
+    "kind": "passage",
+    "response": "enter",
+    "width": 3,
+    "assetKey": "passage.dance-floor",
+    "damage": 0
+  },
+  {
+    "id": "marigold",
+    "label": "Œillet d'Inde",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.marigold",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "marigold-high",
+    "label": "Œillet d'Inde",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.marigold",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "football",
+    "label": "Ballon",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.football",
+    "moves": "bounces",
+    "warning": "Ballon !"
+  },
+  {
+    "id": "beach-vendor",
+    "label": "Vendeur de maté",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.beach-vendor",
+    "warning": "« Maté glacé ! »"
+  },
+  {
+    "id": "longboard",
+    "label": "Planche de surf",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.longboard",
+    "warning": "La planche !"
+  },
+  {
+    "id": "coco-cart",
+    "label": "Charrette de cocos",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.coco-cart",
+    "warning": "Coco glacé !"
+  },
+  {
+    "id": "skater",
+    "label": "Skateur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 8,
+    "assetKey": "obstacle.skater",
+    "warning": "Skate !"
+  },
+  {
+    "id": "sandcastle",
+    "label": "Château de sable",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.sandcastle",
+    "warning": "Un château !"
+  },
+  {
+    "id": "caramel-dog",
+    "label": "Chien caramel",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.caramel-dog",
+    "warning": "Chut, il dort !"
+  },
+  {
+    "id": "jogger",
+    "label": "Joggeur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 7,
+    "assetKey": "obstacle.jogger",
+    "warning": "Joggeur !"
+  },
+  {
+    "id": "samba-dancer",
+    "label": "Danseuse de samba",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.samba-dancer",
+    "warning": "Attention, plumes !"
+  },
+  {
+    "id": "surdo-player",
+    "label": "Joueur de surdo",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.surdo-player",
+    "warning": "Boum ! Boum !"
+  },
+  {
+    "id": "parade-float",
+    "label": "Char du toucan",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.parade-float",
+    "warning": "Un char !"
+  },
+  {
+    "id": "carnival-banner",
+    "label": "Bannière de l'école",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.carnival-banner",
+    "warning": "La bannière !"
+  },
+  {
+    "id": "confetti-heap",
+    "label": "Tas de confettis",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.confetti-heap",
+    "warning": "Des confettis !"
+  },
+  {
+    "id": "header-ball",
+    "label": "Ballon en l'air",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.header-ball",
+    "damage": 0
+  },
+  {
+    "id": "golden-ball",
+    "label": "Ballon doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.golden-ball",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "golden-ball-high",
+    "label": "Ballon doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.golden-ball",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "tuktuk",
+    "label": "Tuk-tuk",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 22,
+    "assetKey": "obstacle.tuktuk",
+    "moves": "behind",
+    "warning": "Tut tut, derrière !"
+  },
+  {
+    "id": "fridge-scooter",
+    "label": "Livreur de frigo",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 26,
+    "assetKey": "obstacle.fridge-scooter",
+    "moves": "behind",
+    "warning": "Un frigo, derrière !"
+  },
+  {
+    "id": "wedding-car",
+    "label": "Voiture des mariés",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 24,
+    "assetKey": "obstacle.wedding-car",
+    "moves": "behind",
+    "warning": "Les mariés, derrière !"
+  },
+  {
+    "id": "bread-rider",
+    "label": "Livreur de pain",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 5,
+    "assetKey": "obstacle.bread-rider",
+    "warning": "Le pain arrive !"
+  },
+  {
+    "id": "tawla",
+    "label": "Partie de tawla",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.tawla",
+    "warning": "Partie en cours !"
+  },
+  {
+    "id": "orange-crates",
+    "label": "Cageots d'oranges",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.orange-crates",
+    "warning": "Les oranges !"
+  },
+  {
+    "id": "carpet-line",
+    "label": "Tapis qui sèchent",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.carpet-line",
+    "warning": "Les tapis !"
+  },
+  {
+    "id": "street-kerb",
+    "label": "Bordure de trottoir",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.street-kerb",
+    "warning": "La marche !"
+  },
+  {
+    "id": "juice-seller",
+    "label": "Vendeur de tamarin",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.juice-seller",
+    "warning": "« Tamarin glacé ! »"
+  },
+  {
+    "id": "tea-waiter",
+    "label": "Garçon et son plateau",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.tea-waiter",
+    "warning": "Six thés, chauds !"
+  },
+  {
+    "id": "zaffa-drummer",
+    "label": "Tambour de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.zaffa-drummer",
+    "warning": "Doum, tak, tak !"
+  },
+  {
+    "id": "horn-player",
+    "label": "Trompette de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.horn-player",
+    "warning": "Taratata !"
+  },
+  {
+    "id": "lights-garland",
+    "label": "Guirlande de lanternes",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.lights-garland",
+    "warning": "Les lanternes !"
+  },
+  {
+    "id": "gift-pile",
+    "label": "Cadeaux de mariage",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.gift-pile",
+    "warning": "Les cadeaux !"
+  },
+  {
+    "id": "temple-cat",
+    "label": "Chat au collier doré",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.temple-cat",
+    "damage": 0
+  },
+  {
+    "id": "scarab",
+    "label": "Scarabée doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.scarab",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "scarab-high",
+    "label": "Scarabée doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.scarab",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]

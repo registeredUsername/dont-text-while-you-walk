@@ -17,6 +17,8 @@ export interface Ambience {
   /** Vitrines, fenêtres et enseignes allumées. */
   glow: boolean;
   rain: boolean;
+  /** Dessiné en gros pixels : nombre de points en largeur. */
+  pixels?: number;
 }
 
 /** Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés. */
@@ -99,6 +101,51 @@ export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
     lamp: 22,
     tint: 0xffffff,
     hands: 0xe0b483,
+    glow: true,
+    rain: false,
+  },
+  arcade: {
+    sky: '#150f35',
+    fog: [34, 220],
+    sun: { color: 0xffffff, intensity: 1.5, from: [2, 5, 5] },
+    air: { above: 0xd9d2ff, below: 0x5a3fc0, intensity: 1.8 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xffffff,
+    glow: true,
+    rain: false,
+    pixels: 132,
+  },
+  studio: {
+    sky: '#2a1740',
+    fog: [40, 260],
+    sun: { color: 0xfff0cf, intensity: 2.1, from: [2.5, 5, 5] },
+    air: { above: 0xffe3f0, below: 0x9a4a8a, intensity: 1.7 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xffffff,
+    glow: true,
+    rain: false,
+  },
+  stadium: {
+    sky: '#141d38',
+    fog: [40, 280],
+    sun: { color: 0xf4f8ff, intensity: 2.1, from: [-3, 6, 4] },
+    air: { above: 0xdfe8ff, below: 0x4a6b52, intensity: 1.7 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xffffff,
+    glow: true,
+    rain: false,
+  },
+  pyramid: {
+    sky: '#3a2716',
+    fog: [26, 170],
+    sun: { color: 0xffd08a, intensity: 1.7, from: [1.5, 5, 4] },
+    air: { above: 0xffdfae, below: 0x7a4f2a, intensity: 1.5 },
+    lamp: 14,
+    tint: 0xffffff,
+    hands: 0xf0c891,
     glow: true,
     rain: false,
   },

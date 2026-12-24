@@ -4,9 +4,9 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **version 0.2**, jouable du réveil au dernier métro. Trois villes en 3D low-poly (Genève, New
-> York, Paris), neuf niveaux, un mode infini, des boosts et des passages secrets. Le jeu s'installe
-> depuis le navigateur et marche sans réseau. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **version 0.3**, un tour du monde en sept villes et vingt et un niveaux, en 3D low-poly. Un
+> mode infini, des boosts, des passages secrets. Le jeu s'installe depuis le navigateur et marche sans
+> réseau. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
@@ -44,13 +44,23 @@ vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran 
 
 ## Ce qu'on y fait
 
-- **Neuf niveaux** dans trois villes, chacun avec une arrivée et trois étoiles : arriver entier,
+- **Vingt et un niveaux** dans sept villes, chacun avec une arrivée et trois étoiles : arriver entier,
   s'occuper de ses messages, ne bousculer personne. Le dernier niveau d'une ville ouvre la suivante, et
   se termine par un grand final.
 - **Un mode infini** par ville, avec ses cinq meilleurs scores.
 - **Trois boosts** à débloquer avec les étoiles : mode avion, double expresso, trottinette.
 - **Un passage secret par ville**. Quand le réseau du téléphone faiblit, il est tout près.
 - Tout est gardé sur l'appareil du joueur, sans compte ni serveur.
+
+| Ville    | Ce qu'elle a de nouveau                            | Grand final        |
+| -------- | -------------------------------------------------- | ------------------ |
+| Genève   | le tutoriel, puis les bases                        | l'Escalade         |
+| New York | plus de monde, et plus vite                        | le marathon        |
+| Paris    | ce qui fonce : trottinettes, garçons de café       | la manif           |
+| Tokyo    | la foule traverse par les côtés                    | un matsuri         |
+| Mumbai   | la mousson mouille l'écran, il faut l'essuyer      | Holi               |
+| Rio      | des ballons qui rebondissent                       | le carnaval        |
+| Le Caire | ce qui arrive de derrière, après un coup de klaxon | une noce, sa zaffa |
 
 ## Scripts
 
@@ -87,6 +97,7 @@ src/render/    rue en 3D (three.js), téléphone et HUD, src/scenes/ écrans Pha
 src/ui/        menus, intro et fin, en HTML              → docs/adr/0003-menus-en-html.md
 src/offline/   le jeu sans réseau
 assets/source/ scripts Blender des modèles 3D            → assets/source/blender/README.md
+tools/         vues des villes et photos des messages, tirées des modèles
 docs/          GDD, architecture, tests, roadmap, décisions (adr/)
 ```
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '@/config/gameConfig';
+import type { GameContent } from '@/content/loadContent';
+import type { PassageDef } from '@/content/schemas';
 import { emptyProgress, recordLevel, recordRun, type RunSummary } from '@/core/progress';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent, ObstacleInstance } from '@/core/types';
@@ -7,8 +9,8 @@ import { content, DT, run } from './helpers';
 
 const { bonus: BONUS, passages: PASSAGES } = GAME_CONFIG;
 
-const play = (cityId: string, levelId?: string, seed = 1): Simulation =>
-  new Simulation(content, cityId, seed, GAME_CONFIG, {
+const play = (cityId: string, levelId?: string, seed = 1, world = content): Simulation =>
+  new Simulation(world, cityId, seed, GAME_CONFIG, {
     god: true,
     level: levelId ? content.levels.get(levelId) : undefined,
   });
@@ -42,16 +44,44 @@ function enter(sim: Simulation): GameEvent[] {
     sim.handleGesture('swipeLeft');
     return sim.step(DT);
   }
+  const events: GameEvent[] = [];
+  if (def.enter === 'dance') {
+    while (door.z > sim.state.distance) sim.step(DT);
+    for (const step of ['swipeLeft', 'swipeRight', 'swipeLeft'] as const) {
+      sim.handleGesture(step);
+      events.push(...run(sim, 0.15));
+    }
+    return events;
+  }
+  if (def.enter === 'follow') {
+    while (!sim.state.bonus && sim.state.obstacles.includes(door)) {
+      goToLane(sim, door.lane);
+      events.push(...sim.step(DT));
+    }
+    return events;
+  }
   goToLane(sim, door.lane);
+  if (def.enter === 'scan') {
+    while (door.z > sim.state.distance) sim.step(DT);
+    sim.handleGesture('swipeUp');
+    return run(sim, 0.2);
+  }
   const gesture = def.enter === 'duck' ? 'swipeDown' : 'tap';
   while ((door.z - sim.state.distance) / sim.state.speed > 0.3) sim.step(DT);
   sim.handleGesture(gesture);
-  const events = run(sim, 0.45);
+  events.push(...run(sim, 0.45));
   if (def.enter === 'bounce') {
     sim.handleGesture('tap');
     events.push(...sim.step(DT));
   }
   return events;
+}
+
+/** Le monde de Genève, avec l'entrée d'une autre ville. */
+function entrance(way: PassageDef['enter']): GameContent {
+  const geneva = content.cities.get('geneva')!;
+  const city = { ...geneva, passage: { ...geneva.passage!, enter: way, door: 'manhole' } };
+  return { ...content, cities: new Map([...content.cities, ['geneva', city]]) };
 }
 
 const withPassage = [...content.cities.values()].filter((city) => city.passage);
@@ -129,6 +159,71 @@ describe('un passage secret', () => {
     sim.handleGesture('swipeLeft');
     expect(sim.step(0)).toContainEqual({ type: 'laneBlocked', direction: -1 });
     expect(sim.state.bonus).toBeNull();
+  });
+
+  it('un code se lit téléphone levé, et dans son couloir', () => {
+    for (const beside of [true, false]) {
+      const sim = play('geneva', 'geneva-1', 1, entrance('scan'));
+      const door = walkToDoor(sim, 30);
+      goToLane(sim, beside ? (door.lane === 0 ? 1 : 0) : door.lane);
+      while (door.z > sim.state.distance) sim.step(DT);
+      if (beside) sim.handleGesture('swipeUp');
+      run(sim, 1);
+      expect(sim.state.bonus).toBeNull();
+    }
+  });
+
+  it('la piste demande trois pas, pas deux, et on ne danse pas à côté', () => {
+    const sim = play('geneva', 'geneva-1', 1, entrance('dance'));
+    const door = walkToDoor(sim, 12);
+    goToLane(sim, 0);
+    goToLane(sim, 1); // trop tôt : on n'y est pas encore
+    sim.step(DT);
+    while (door.z > sim.state.distance) sim.step(DT);
+    sim.handleGesture('swipeLeft');
+    sim.handleGesture('swipeRight');
+    const steps = sim.step(DT).flatMap((e) => (e.type === 'danced' ? [e.steps] : []));
+    expect(steps).toEqual([1, 2]);
+    expect(sim.state.bonus).toBeNull();
+    sim.handleGesture('swipeRight');
+    expect(sim.state.bonus).not.toBeNull();
+  });
+
+  it('le chat pardonne une erreur, pas deux', () => {
+    /** Suit le chat, sauf aux virages donnés. */
+    const follow = (wrong: number[]): GameEvent[] => {
+      const sim = play('geneva', 'geneva-1', 4, entrance('follow'));
+      const cat = walkToDoor(sim, 30);
+      const events: GameEvent[] = [];
+      let turn = 0;
+      while (!sim.state.bonus && sim.state.obstacles.includes(cat)) {
+        goToLane(sim, wrong.includes(turn) ? (cat.lane + 1) % 3 : cat.lane);
+        const step = sim.step(DT);
+        turn += step.filter((e) => e.type === 'catTurned').length;
+        events.push(...step);
+      }
+      return events.filter((e) => e.type === 'catTurned' || e.type === 'bonusStarted');
+    };
+    expect(follow([]).at(-1)?.type).toBe('bonusStarted');
+    expect(follow([])).toHaveLength(PASSAGES.follow.turns + 1);
+    expect(follow([1]).at(-1)?.type).toBe('bonusStarted');
+    expect(follow([0, 2]).at(-1)).toEqual({ type: 'catTurned', followed: 1, lost: true });
+  });
+
+  it('le chat a la place de se promener : rien d’autre sur son chemin', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const sim = play('geneva', 'geneva-3', seed, entrance('follow'));
+      const cat = walkToDoor(sim, 11);
+      while (!sim.state.bonus) {
+        goToLane(sim, cat.lane);
+        sim.step(DT);
+        const { obstacles, distance } = sim.state;
+        const close = obstacles.filter(
+          (o) => o.def.kind === 'hazard' && !o.resolved && o.z - distance < 2,
+        );
+        expect(close.map((o) => o.def.id)).toEqual([]);
+      }
+    }
   });
 
   it('revient de temps en temps en mode infini', () => {

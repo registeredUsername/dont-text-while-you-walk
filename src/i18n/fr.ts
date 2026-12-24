@@ -33,7 +33,7 @@ export const STRINGS = {
   },
   locked: 'verrouillé',
   unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
-  moreCities: "D'autres villes sont en chantier.",
+  moreCities: 'Le reste du monde arrive. À pied.',
   arrived: 'Arrivé !',
   /** Ce qui vient de s'ouvrir, annoncé au bilan. */
   news: {
@@ -51,6 +51,7 @@ export const STRINGS = {
     tutorial: 'Gestes',
   },
   nextTrip: 'Prochain trajet',
+  travelTo: 'Direction',
   boosts: {
     airplane: { name: 'Mode avion', effect: 'Plus aucun message' },
     espresso: { name: 'Double expresso', effect: 'Tout ralentit, sauf toi' },
@@ -73,6 +74,10 @@ export const STRINGS = {
     some: (count: number): string => `${count} ramassé${count > 1 ? 's' : ''}`,
   },
   finale: 'Grand final',
+  novelty: 'Nouveau',
+  /** Sur l'écran du téléphone, quand il est couvert d'eau ou de couleur. */
+  wipe: '← Essuie →',
+  dance: ['Un...', 'Deux...', 'Trois !'],
   intro: {
     /** Les heures du réveil. La dernière est celle où l'on se lève vraiment. */
     times: ['8:47', '8:52', '8:57', '9:05'],
@@ -106,7 +111,7 @@ export const STRINGS = {
     time: '1:07',
     battery: 'Batterie : 1 %',
     message: { sender: 'Maman', text: 'Écris-moi quand tu arrives.', color: '#e76f51' },
-    lines: ['Tiens.', 'Il y avait une ville, autour.'],
+    lines: ['Tiens.', 'Il y avait tout un monde, autour.'],
     title: 'Fin',
     summary: (distance: string, answered: string, grannies: number): string =>
       `${distance} de trottoir, ${answered} messages, ` +
@@ -144,6 +149,10 @@ export const STRINGS = {
     erase: 'Effacer ma progression',
     eraseWarning: 'Étoiles, villes et records seront perdus, pour de bon.',
     unlockAll: 'Tout débloquer',
+    slowdowns: 'Ralentissements',
+    noSlowdown: 'Aucun pour l’instant.',
+    slowdown: (place: string, seconds: number, fps: number): string =>
+      `${place}, à ${Math.round(seconds)} s : ${Math.round(fps)} images/s`,
     eraseConfirm: 'Tout effacer',
     keep: 'Garder',
   },

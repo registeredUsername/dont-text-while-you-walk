@@ -3,7 +3,8 @@ import { h } from './dom';
 import { mount } from './layer';
 
 const ICON = `${import.meta.env.BASE_URL}icons/icon-192.png`;
-const STAY_MS = 3200;
+/** Temps d'affichage : le bandeau suivant attend son tour. */
+export const BANNER_MS = 3200;
 
 let current: HTMLElement | undefined;
 
@@ -21,5 +22,5 @@ export function announce(
   current?.remove(); // une seule à la fois
   current = card;
   mount(scene, card);
-  scene.time.delayedCall(STAY_MS, () => card.remove());
+  scene.time.delayedCall(BANNER_MS, () => card.remove());
 }

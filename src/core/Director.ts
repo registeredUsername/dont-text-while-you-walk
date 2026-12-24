@@ -3,6 +3,7 @@ import { SIMULTANEOUS_DZ } from '@/content/schemas';
 import type { CityDef, NotificationDef, ObstacleDef, PatternDef } from '@/content/schemas';
 import type { Conversations } from './Conversations';
 import type { DifficultySnapshot } from './difficulty';
+import { approachSpeed, PULL_OVER_ROOM, runsOver, type PlayerMotion } from './motion';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
 
@@ -61,21 +62,30 @@ export class Director {
     while (this.nextPatternZ <= horizonZ) {
       const pattern = this.pickPattern(difficulty.t);
       const others: Placed[] = [...existing.filter((o) => !o.resolved), ...planned];
-      let accepted: PlannedObstacle[] | null = null;
-      for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS && !accepted; attempt++) {
+      let shift = 0;
+      for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
+        shift = attempt * PLACEMENT_SHIFT;
         const candidate = this.instantiatePattern(
           pattern,
-          this.nextPatternZ + attempt * PLACEMENT_SHIFT,
+          this.nextPatternZ + shift,
           others,
           player,
         );
-        if (!formsWall([...others, ...candidate], player, this.lanes)) accepted = candidate;
+        const street = [...others, ...candidate];
+        if (formsWall(street, player, this.lanes) || blocksTraffic(candidate, street, player)) {
+          continue;
+        }
+        planned.push(...candidate);
+        break;
       }
-      if (accepted) planned.push(...accepted);
       const length = Math.max(0, ...pattern.spawns.map((s) => s.dz));
-      this.nextPatternZ += length + difficulty.patternGap * this.rng.range(0.85, 1.25);
+      this.nextPatternZ += shift + length + difficulty.patternGap * this.rng.range(0.85, 1.25);
     }
-    return planned.filter((o) => !keepClear(meetingPoint(o, player)));
+    return planned.filter((o) => {
+      const at = meetingPoint(o, player);
+      // Un véhicule traverse aussi ce qui suit.
+      return !keepClear(at) && !(o.def.moves === 'behind' && keepClear(at + PULL_OVER_ROOM));
+    });
   }
 
   /**
@@ -158,22 +168,27 @@ export class Director {
 /** Un obstacle placé ou prévu : assez pour calculer quand il croisera le joueur. */
 type Placed = Pick<ObstacleInstance, 'def' | 'lane' | 'z'>;
 
-export interface PlayerMotion {
-  distance: number;
-  speed: number;
-}
-
 const PLACEMENT_ATTEMPTS = 6;
 const PLACEMENT_SHIFT = 6;
 
 /** Instant (s) où l'obstacle croisera le joueur, à vitesse constante. */
 function arrivalTime(o: Placed, player: PlayerMotion): number {
-  return (o.z - player.distance) / (player.speed + o.def.speed);
+  return (o.z - player.distance) / (player.speed + approachSpeed(o.def));
 }
 
 /** Où le joueur croisera l'obstacle, qui marche peut-être vers lui (u). */
 const meetingPoint = (o: Placed, player: PlayerMotion): number =>
   player.distance + player.speed * arrivalTime(o, player);
+
+/** Vrai si un de ces obstacles se trouve sur la route d'un véhicule, ou en est un qui n'a pas la place. */
+export const blocksTraffic = (
+  candidates: readonly Placed[],
+  street: readonly Placed[],
+  player: PlayerMotion,
+): boolean =>
+  candidates.some((a) =>
+    street.some((b) => a !== b && (runsOver(a, b, player) || runsOver(b, a, player))),
+  );
 
 /**
  * Vrai si, à un moment, les obstacles « dodge » qui arrivent ensemble bouchent tous les couloirs.

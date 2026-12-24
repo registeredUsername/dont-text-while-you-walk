@@ -1,0 +1,432 @@
+{
+  "id": "mumbai",
+  "name": "Mumbai",
+  "description": "La mer, le cricket, les déjeuners à l'heure. Et la mousson.",
+  "colors": {
+    "sky": "#a5d8ea",
+    "skyline": "#c7d3de",
+    "sidewalk": "#d6c3a8",
+    "road": "#636a72",
+    "laneLine": "#fff3d6"
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 22,
+    "patternGapMin": 10,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "lunch",
+      "weight": 2,
+      "spawns": [
+        {
+          "obstacle": "dabbawala",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "umbrella",
+      "weight": 2,
+      "spawns": [
+        {
+          "obstacle": "umbrella-man",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "chai",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "chai-stall",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "tarp",
+      "weight": 1.6,
+      "spawns": [
+        {
+          "obstacle": "tarp",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "wicket",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "wicket",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "flowers",
+      "minDifficulty": 0.1,
+      "spawns": [
+        {
+          "obstacle": "garland-seller",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "cricket",
+      "minDifficulty": 0.1,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "cricketer",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "wicket",
+          "lane": 0,
+          "dz": 7
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "minDifficulty": 0.15,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "flood",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "lunch-rush",
+      "minDifficulty": 0.3,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "dabbawala",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "dabbawala",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "dabbawala",
+          "lane": 2,
+          "dz": 22
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "two-tarps",
+      "minDifficulty": 0.35,
+      "spawns": [
+        {
+          "obstacle": "tarp",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "flood",
+          "lane": 0,
+          "dz": 17
+        }
+      ]
+    },
+    {
+      "id": "umbrellas",
+      "minDifficulty": 0.4,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "umbrella-man",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "umbrella-man",
+          "lane": 2,
+          "dz": 0
+        },
+        {
+          "obstacle": "umbrella-man",
+          "lane": 1,
+          "dz": 18
+        }
+      ]
+    },
+    {
+      "id": "match-and-lunch",
+      "minDifficulty": 0.45,
+      "spawns": [
+        {
+          "obstacle": "cricketer",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "wicket",
+          "lane": 1,
+          "dz": 6
+        },
+        {
+          "obstacle": "dabbawala",
+          "lane": "random",
+          "dz": 22
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "delivery",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "battery-low",
+    "ex-message",
+    "voice-message",
+    "step-goal",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "mu-tiffin",
+    "mu-cricket",
+    "mu-wedding",
+    "mu-chai",
+    "mu-weather",
+    "mu-aunty",
+    "mu-train",
+    "mu-film",
+    "mu-data",
+    "mu-boss",
+    "mu-gateway",
+    "mu-chai-photo",
+    "mu-rickshaw",
+    "mu-mom",
+    "mu-holi"
+  ],
+  "levels": [
+    {
+      "id": "mumbai-1",
+      "title": "Le tiffin",
+      "brief": "Ton déjeuner est parti sans toi.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.45,
+      "light": "day",
+      "clock": "12:10",
+      "arrival": "tiffin",
+      "replies": 0.85
+    },
+    {
+      "id": "mumbai-2",
+      "title": "La gare",
+      "brief": "Ton parapluie est resté à Tokyo.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.47,
+      "light": "rain",
+      "clock": "17:38",
+      "arrival": "terminus",
+      "replies": 0.8
+    },
+    {
+      "id": "mumbai-3",
+      "title": "La terrasse",
+      "brief": "« Viens en blanc », ils ont dit. À 7 heures du matin.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.58,
+      "light": "dusk",
+      "clock": "6:41",
+      "arrival": "rooftop",
+      "replies": 0.75,
+      "finale": {
+        "name": "Holi",
+        "text": "La fête des couleurs. Adieu, l'écran propre.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "thrower",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "color-thrower",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "color-thrower",
+                "lane": "random",
+                "dz": 16
+              }
+            ]
+          },
+          {
+            "id": "ambush",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "color-thrower",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "color-thrower",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "tubs",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "color-tubs",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "garland",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "holi-garland",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "dhol",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "dhol-player",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "color-thrower",
+                "lane": "random",
+                "dz": 14
+              }
+            ]
+          },
+          {
+            "id": "band",
+            "spawns": [
+              {
+                "obstacle": "dhol-player",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "dhol-player",
+                "lane": 1,
+                "dz": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "dance-floor",
+    "enter": "dance",
+    "name": "Le tournage",
+    "text": "Le décor est en carton. Il représente la Suisse.",
+    "hint": "Une piste de danse, en pleine rue. Ne la traverse pas tout droit.",
+    "world": "studio",
+    "item": "marigold",
+    "highItem": "marigold-high",
+    "seconds": 20
+  },
+  "novelty": {
+    "title": "Écran mouillé",
+    "text": "Glisse de côté pour l'essuyer."
+  },
+  "monsoon": {
+    "every": [9, 15]
+  }
+}

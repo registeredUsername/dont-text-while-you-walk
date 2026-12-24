@@ -88,15 +88,30 @@ export const GAME_CONFIG = {
     /** En mode infini : distance avant le premier, puis entre deux (u). */
     first: [420, 700],
     every: [1300, 1800],
-    /** La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. */
-    clear: [20, 26],
+    /**
+     * La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. Plus
+     * longtemps s'il faut danser, ou suivre quelqu'un.
+     */
+    clear: { usual: [20, 26], dance: [20, 40], follow: [20, 112] },
     /** Distances (u) où le réseau perd une barre. */
     signal: [320, 210, 110],
     /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */
     bounce: { seconds: 1.15, height: 2 },
     /** Longueur de rue où l'on peut se glisser dans un passage du bord (u avant, u après). */
     edge: [7, 9],
+    /** Longueur du code à scanner (u). */
+    scan: 9,
+    /** La piste de danse : sa longueur (u), et les pas de côté à y faire. */
+    dance: { length: 27, steps: 3 },
+    /**
+     * Suivre le chat : son avance (u), la distance entre deux virages, le nombre de virages à prendre
+     * avec lui, et ceux qu'on peut rater.
+     */
+    follow: { lead: 11, stride: 21, turns: 4, misses: 1 },
   },
+  /** Un véhicule klaxonne quand il va rattraper le joueur dans cette distance (u). */
+  honkDistance: 32,
+
   /** Le niveau bonus : on ne risque rien, on ramasse. */
   bonus: {
     speed: 15,

@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
-import type { CityDef, Light } from '@/content/schemas';
+import type { CityDef, Light, SmearKind } from '@/content/schemas';
 import type { GameState } from '@/core/types';
+import { noteSlowdown } from '@/platform/slowdowns';
 import {
   clamp,
   EYE,
@@ -68,14 +69,14 @@ export class StreetView {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    city: CityDef,
+    private readonly place: CityDef,
     { light = 'day', arrival, world }: StreetOptions = {},
   ) {
-    const ambience = ambienceOf(light, city.colors.sky);
+    const ambience = ambienceOf(light, place.colors.sky);
     this.stage = getStage(scene.scale);
     // Le monde secret est prêt d'avance : on y entre en pleine course.
     this.secret = secretBackdrop(world);
-    this.city = { scenery: new Scenery(city, ambience), ambience };
+    this.city = { scenery: new Scenery(place, ambience), ambience };
     this.gate = new ArrivalGate(arrival, ambience.glow);
     this.rain = ambience.rain ? new Rain() : undefined;
     this.here = this.city;
@@ -194,7 +195,8 @@ export class StreetView {
       jolt(intensity.y, VIEW.height),
       roll,
     );
-    this.stage.render();
+    const slowFps = this.stage.render();
+    if (slowFps) noteSlowdown({ place: this.place.name, time: state.time, fps: slowFps });
   }
 
   /** « Moins de secousses » : la tête du joueur ne bascule plus. */
@@ -224,9 +226,9 @@ export class StreetView {
     this.obstacles.collect(uid);
   }
 
-  /** La flaque pas comme les autres : le Jet d'eau, sous les pieds. */
-  splash(): void {
-    this.obstacles.splash();
+  /** De l'eau ou de la poudre plein la vue. */
+  splash(kind?: SmearKind): void {
+    this.obstacles.splash(kind);
   }
 
   /**
@@ -238,7 +240,12 @@ export class StreetView {
     const hidden = state.obstacles
       .filter((o) => !state.over && !o.resolved && o.def.warning && o.def.kind === 'hazard')
       .map((o) => ({ o, d: o.z - state.distance }))
-      .filter(({ d }) => d > 0 && projectY(proj, d) > phoneTop && state.phone.progress > 0.5)
+      .filter(({ o, d }) =>
+        // Ce qui arrive de derrière ne se voit jamais : on l'annonce toujours.
+        o.def.moves === 'behind'
+          ? o.honked
+          : d > 0 && projectY(proj, d) > phoneTop && state.phone.progress > 0.5,
+      )
       .sort((a, b) => a.d - b.d)
       .slice(0, MAX_WARNINGS);
     this.warnings.forEach((text, i) => {
@@ -250,10 +257,14 @@ export class StreetView {
       const laneCenter =
         item.o.lane + item.o.def.width / 2 - GAME_CONFIG.lanes / 2 - this.cameraLane;
       const urgency = 1 - clamp(item.d / 30, 0, 1);
+      text.setText(`⚠ ${item.o.def.warning}`).setScale(0.85 + urgency * 0.25);
+      // Du côté du danger, mais en entier.
+      const reach = (VIEW.width - text.displayWidth) / 2 - 12;
       text
-        .setText(`⚠ ${item.o.def.warning}`)
-        .setPosition(VIEW.width / 2 + laneCenter * 200, phoneTop - 50 - i * 56)
-        .setScale(0.85 + urgency * 0.25)
+        .setPosition(
+          VIEW.width / 2 + clamp(laneCenter * 200, -reach, reach),
+          phoneTop - 50 - i * 56,
+        )
         .setAlpha(0.6 + 0.4 * Math.abs(Math.sin(state.time * (4 + urgency * 8))))
         .setVisible(true);
     });

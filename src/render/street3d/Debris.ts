@@ -3,6 +3,8 @@ import { BoxGeometry, Color, InstancedMesh, MeshLambertMaterial, Object3D, Vecto
 const MAX_PIECES = 96;
 const GRAVITY = 11;
 const LIFE_SECONDS = 1.5;
+/** Plus près de la caméra que ça (m), un morceau rapetisse : il cacherait la rue. */
+const CLOSE = 1.6;
 const CRUMB = new BoxGeometry(1.5, 1.5, 1.5);
 const CRUMB_MATERIAL = new MeshLambertMaterial({ flatShading: true });
 
@@ -69,7 +71,9 @@ export class Debris {
       turn.addScaledVector(spin, dt);
       this.dummy.position.copy(position);
       this.dummy.rotation.set(turn.x, turn.y, turn.z);
-      this.dummy.scale.copy(size).multiplyScalar(Math.min(1, (LIFE_SECONDS - age) * 4));
+      const fading = Math.min(1, (LIFE_SECONDS - age) * 4);
+      const near = Math.min(1, Math.max(0, -position.z / CLOSE));
+      this.dummy.scale.copy(size).multiplyScalar(fading * near);
       this.dummy.updateMatrix();
       this.mesh.setMatrixAt(i, this.dummy.matrix);
       this.mesh.setColorAt(i, color);

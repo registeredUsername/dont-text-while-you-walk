@@ -3,8 +3,8 @@ import { STARS, starsOf, type Progress, type Star } from '@/core/progress';
 import { STRINGS } from '@/i18n/fr';
 import { drawing, formatNumber, h } from '../dom';
 import { ICONS } from '../icons';
+import { placePicture } from '../picture';
 import { button } from '../widgets';
-import { picture } from './home';
 
 /** Où l'on en est : « Genève · 1/3 ». */
 export const placeOf = (city: CityDef, level: LevelDef): string =>
@@ -21,7 +21,6 @@ export function levelPage(
   city: CityDef,
   level: LevelDef,
   progress: Progress,
-  view: HTMLCanvasElement | undefined,
   start: () => void,
 ): HTMLElement {
   const won = starsOf(progress, level.id);
@@ -29,7 +28,7 @@ export function levelPage(
   return h(
     'section',
     { class: `card level light-${level.light}` },
-    view && picture(view),
+    placePicture(city.id),
     h('p', { class: 'kicker' }, placeOf(city, level)),
     h('h1', {}, level.title),
     h('p', { class: 'brief' }, level.brief),

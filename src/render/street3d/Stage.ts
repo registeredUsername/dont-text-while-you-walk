@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { DAY, type Ambience } from './ambiences';
 import { createCamera } from './camera';
+import { Sharpness } from './sharpness';
 
 /** Au-delà, un écran très dense ferait calculer des pixels que personne ne voit. */
 const MAX_PIXEL_RATIO = 2;
@@ -41,13 +42,20 @@ export class Stage {
     powerPreference: 'high-performance',
   });
   private set: Object3D[] = [];
+  private readonly sharpness = new Sharpness();
+  private lastFrame = 0;
+  /** Nombre de points en largeur, si l'endroit se dessine en gros pixels. */
+  private pixels: number | undefined;
 
   constructor(private readonly scale: Phaser.Scale.ScaleManager) {
     const canvas = this.renderer.domElement;
     canvas.className = 'street';
     canvas.style.display = 'none';
     scale.canvas.before(canvas);
-    scale.on('resize', this.fit, this);
+    scale.on('resize', () => {
+      this.fit();
+      this.draw(); // en pause, personne d'autre ne le ferait
+    });
     this.fit();
   }
 
@@ -59,6 +67,10 @@ export class Stage {
     this.scene.background = new Color(ambience.sky);
     this.scene.fog = new Fog(ambience.sky, ...ambience.fog);
     this.renderer.domElement.style.display = 'block';
+    if (this.pixels !== ambience.pixels) {
+      this.pixels = ambience.pixels;
+      this.fit();
+    }
   }
 
   close(): void {
@@ -67,7 +79,19 @@ export class Stage {
     this.renderer.domElement.style.display = 'none';
   }
 
-  render(): void {
+  /** Dessine une image. Renvoie le rythme (images/s) si l'on vient de baisser la netteté. */
+  render(): number | undefined {
+    const now = performance.now();
+    const { scale } = this.sharpness;
+    const changed = this.sharpness.measure(now - this.lastFrame);
+    this.lastFrame = now;
+    // Avant de dessiner, jamais après : changer la taille du canvas l'efface.
+    if (changed) this.fit();
+    this.draw();
+    return this.sharpness.scale < scale ? this.sharpness.fps : undefined;
+  }
+
+  private draw(): void {
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -76,8 +100,10 @@ export class Stage {
     const above = this.scale.canvas.getBoundingClientRect();
     const parent = this.scale.canvas.parentElement?.getBoundingClientRect();
     const { style } = this.renderer.domElement;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    const finest = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO) * this.sharpness.scale;
+    this.renderer.setPixelRatio(this.pixels ? this.pixels / above.width : finest);
     this.renderer.setSize(above.width, above.height);
+    style.imageRendering = this.pixels ? 'pixelated' : '';
     style.left = `${above.left - (parent?.left ?? 0)}px`;
     style.top = `${above.top - (parent?.top ?? 0)}px`;
   }

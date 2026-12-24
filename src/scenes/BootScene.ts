@@ -3,24 +3,20 @@ import { ContentError, loadContent, type GameContent } from '@/content/loadConte
 import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
-import { arrivalModels, obstacleModels, photoModels } from '@/render/assetManifest';
+import { loadCity } from '@/render/cityModels';
 import { VIEW } from '@/render/layout';
-import { takePlacePictures } from '@/render/placePictures';
-import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
-import { takePhotos } from '@/render/photos';
+import { photographHands } from '@/render/PhoneHands';
+import { loadPhotos } from '@/render/photos';
 import { PhotoStudio } from '@/render/PhotoStudio';
-import { LOST_PHONE_MODEL } from '@/render/street3d/PlayerFall';
-import { loadModels } from '@/render/street3d/models';
-import { HANDLEBAR_MODEL } from '@/render/street3d/Ride';
 import { getStage } from '@/render/street3d/Stage';
-import { sceneryModels } from '@/render/street3d/streetSets';
 import { GAME_FONT, loadGameFont, UI_FONT } from '@/render/ui';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
+import { cityAhead } from './travel';
 
 /**
- * Démarrage : lit les paramètres de debug, valide le contenu, charge les modèles 3D.
+ * Démarrage : lit les paramètres de debug, valide le contenu, charge la ville du prochain trajet.
  * Si un JSON est invalide, l'erreur s'affiche à l'écran (pratique pour qui édite le contenu).
- * C'est aussi ici qu'on chargera les vraies images et sons (this.load...).
+ * Les autres villes se chargent quand on y va, voir travel.ts.
  */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -57,12 +53,13 @@ export class BootScene extends Phaser.Scene {
         color: '#aeaeb2',
       })
       .setOrigin(0.5);
-    const player = [HANDS_MODEL, LOST_PHONE_MODEL, HANDLEBAR_MODEL];
-    const street = [...obstacleModels(), ...arrivalModels(), ...sceneryModels()];
-    const models = [...street, ...photoModels(), ...player];
-    const bar = this.progressBar();
-    void Promise.all([loadModels(models, bar), loadGameFont()]).then(() => {
-      this.photograph(content);
+    const cityId = direct?.cityId ?? cityAhead(content);
+    void Promise.all([
+      loadCity(content, cityId, this.progressBar()),
+      loadPhotos(this.textures),
+      loadGameFont(),
+    ]).then(() => {
+      this.photographHands();
       if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });
@@ -77,19 +74,14 @@ export class BootScene extends Phaser.Scene {
     return (part) => void (fill.width = Math.max(height, width * part));
   }
 
-  /** Les mains, les photos des amis et les vues des lieux. Si c'est impossible, le jeu s'en passe. */
-  private photograph(content: GameContent): void {
+  /** Les mains du joueur. Si c'est impossible, le jeu s'en passe. */
+  private photographHands(): void {
     try {
       const studio = new PhotoStudio();
       photographHands(this.textures, studio);
-      takePhotos(this.textures, studio);
-      takePlacePictures(this.textures, studio, content.cities.values());
       studio.close();
     } catch (error) {
-      console.error(
-        'Les mains et les photos ne peuvent pas être dessinées sur cet appareil',
-        error,
-      );
+      console.error('Les mains ne peuvent pas être dessinées sur cet appareil', error);
     }
   }
 

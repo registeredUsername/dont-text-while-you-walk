@@ -58,6 +58,67 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
       [3, 0.2, 0.12],
     ],
   },
+  // Une corde pincée, qui claque un peu.
+  koto: {
+    level: 0.085,
+    attack: 0.002,
+    wave: 'triangle',
+    partials: [
+      [1, 1, 0.7],
+      [2.01, 0.5, 0.35],
+      [3.02, 0.3, 0.16],
+      [5.03, 0.14, 0.07],
+    ],
+  },
+  // Une flûte de bambou : presque rien d'autre que le souffle.
+  flute: {
+    level: 0.027,
+    attack: 0.045,
+    held: true,
+    partials: [
+      [1, 1, 0.12],
+      [2, 0.2, 0.09],
+      [3, 0.06, 0.06],
+    ],
+  },
+  // Une clarinette de fanfare, plus en avant que celle du renfort.
+  choro: {
+    level: 0.036,
+    attack: 0.018,
+    wave: 'triangle',
+    held: true,
+    partials: [
+      [1, 1, 0.07],
+      [3, 0.26, 0.05],
+      [5, 0.07, 0.04],
+    ],
+  },
+  // Une toute petite guitare, grattée sec.
+  cavaquinho: {
+    level: 0.026,
+    attack: 0.002,
+    wave: 'triangle',
+    partials: [
+      [1, 1, 0.16],
+      [2, 0.6, 0.1],
+      [4, 0.25, 0.05],
+    ],
+  },
+  // Un oud : des cordes doublées, pincées à la plume, et une caisse ronde.
+  oud: {
+    level: 0.064,
+    attack: 0.003,
+    wave: 'triangle',
+    partials: [
+      [0.997, 1, 0.6],
+      [1.003, 0.8, 0.5],
+      [2, 0.45, 0.28],
+      [3.01, 0.22, 0.12],
+    ],
+  },
+  // Une puce de console, qui ne sait faire que « bip ».
+  chip: { level: 0.021, attack: 0.002, wave: 'square', held: true, partials: [[1, 1, 0.03]] },
+  chipBass: { level: 0.05, attack: 0.002, wave: 'triangle', held: true, partials: [[1, 1, 0.03]] },
   // Deux anches légèrement désaccordées : le son « musette ».
   accordion: {
     level: 0.017,
@@ -88,8 +149,21 @@ const RING_SECONDS = 0.1;
 /** Harmoniques d'une anche d'accordéon. */
 const REED = [0, 1, 0.55, 0.45, 0.22, 0.2, 0.1, 0.08];
 
+/**
+ * Percussions à peau : la hauteur du coup et où elle tombe (Hz). Effleurées, elles sonnent `soft` fois
+ * plus haut : le bord de la peau.
+ */
+const SKINS: Record<Skin, { from: number; to: number; soft: number } & Hit> = {
+  kick: { from: 120, to: 46, soft: 1, level: 0.15, seconds: 0.13 },
+  tabla: { from: 190, to: 128, soft: 2.3, level: 0.09, seconds: 0.2 },
+  surdo: { from: 96, to: 62, soft: 1.25, level: 0.17, seconds: 0.26 },
+  darbuka: { from: 165, to: 92, soft: 3.4, level: 0.115, seconds: 0.15 },
+};
+type Skin = Extract<Drum, 'kick' | 'tabla' | 'surdo' | 'darbuka'>;
+const isSkin = (drum: Drum): drum is Skin => drum in SKINS;
+
 /** Percussions soufflées : filtre du bruit blanc (Hz), volume et durée (s). */
-const NOISES: Record<Exclude<Drum, 'kick'>, { type: BiquadFilterType; hz: number } & Hit> = {
+const NOISES: Record<Exclude<Drum, Skin>, { type: BiquadFilterType; hz: number } & Hit> = {
   brush: { type: 'bandpass', hz: 2200, level: 0.05, seconds: 0.09 },
   hat: { type: 'highpass', hz: 7500, level: 0.022, seconds: 0.04 },
   ride: { type: 'highpass', hz: 5200, level: 0.017, seconds: 0.16 },
@@ -249,8 +323,11 @@ export class Band {
       const cell = bar.replaceAll(' ', '')[index];
       const force = cell === 'x' ? 1 : cell === 'o' ? 0.45 : 0;
       if (force === 0) continue;
-      if (drum === 'kick') this.knock(120, 46, 0.15 * force, 0.13, at, 'sine', this.street);
-      else this.hiss(drum, force, at);
+      if (isSkin(drum)) {
+        const { from, to, soft, level, seconds } = SKINS[drum];
+        const edge = force < 1 ? soft : 1;
+        this.knock(from * edge, to * edge, level * force, seconds, at, 'sine', this.street);
+      } else this.hiss(drum, force, at);
     }
   }
 

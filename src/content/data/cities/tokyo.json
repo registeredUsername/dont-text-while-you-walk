@@ -1,0 +1,406 @@
+{
+  "id": "tokyo",
+  "name": "Tokyo",
+  "description": "Néons, cerisiers, et une foule qui traverse sans regarder.",
+  "colors": {
+    "sky": "#a9d8f5",
+    "skyline": "#b9c6dc",
+    "sidewalk": "#c9c6c4",
+    "road": "#5c6470",
+    "laneLine": "#f6f1e6"
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 22,
+    "patternGapMin": 10,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "crossing",
+      "weight": 3,
+      "spawns": [
+        {
+          "obstacle": "commuter",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "vending",
+      "weight": 1.4,
+      "spawns": [
+        {
+          "obstacle": "vending-machine",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "robot",
+      "weight": 1.6,
+      "spawns": [
+        {
+          "obstacle": "delivery-robot",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "ramen-queue",
+      "minDifficulty": 0.1,
+      "spawns": [
+        {
+          "obstacle": "ramen-queue",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "bike",
+      "minDifficulty": 0.1,
+      "weight": 1.8,
+      "spawns": [
+        {
+          "obstacle": "mamachari",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "noren",
+      "minDifficulty": 0.15,
+      "spawns": [
+        {
+          "obstacle": "noren",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "frogs",
+      "minDifficulty": 0.2,
+      "spawns": [
+        {
+          "obstacle": "frog-barrier",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "both-sides",
+      "minDifficulty": 0.3,
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "commuter",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "commuter",
+          "lane": 2,
+          "dz": 0
+        }
+      ]
+    },
+    {
+      "id": "robot-fleet",
+      "minDifficulty": 0.3,
+      "weight": 0.7,
+      "spawns": [
+        {
+          "obstacle": "delivery-robot",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "delivery-robot",
+          "lane": 1,
+          "dz": 6
+        },
+        {
+          "obstacle": "delivery-robot",
+          "lane": 2,
+          "dz": 12
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "rush-hour",
+      "minDifficulty": 0.4,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "commuter",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "commuter",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "commuter",
+          "lane": 1,
+          "dz": 20
+        },
+        {
+          "obstacle": "commuter",
+          "lane": 2,
+          "dz": 20
+        }
+      ]
+    },
+    {
+      "id": "bike-and-crowd",
+      "minDifficulty": 0.45,
+      "spawns": [
+        {
+          "obstacle": "mamachari",
+          "lane": "random",
+          "dz": 0
+        },
+        {
+          "obstacle": "commuter",
+          "lane": "random",
+          "dz": 16
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "delivery",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "battery-low",
+    "ex-message",
+    "voice-message",
+    "step-goal",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "to-late",
+    "to-bin",
+    "to-karaoke",
+    "to-toilet",
+    "to-capsule",
+    "to-ramen",
+    "to-fuji",
+    "to-vending",
+    "to-umbrella",
+    "to-boss",
+    "to-cats",
+    "to-emoji",
+    "to-mom",
+    "to-picnic"
+  ],
+  "levels": [
+    {
+      "id": "tokyo-1",
+      "title": "La capsule",
+      "brief": "Ta chambre fait deux mètres. Trouve-la.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.45,
+      "light": "day",
+      "clock": "15:04",
+      "arrival": "capsule",
+      "replies": 0.85
+    },
+    {
+      "id": "tokyo-2",
+      "title": "Le train",
+      "brief": "Il part à 8 h 14. Pas à 8 h 15.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.52,
+      "light": "rain",
+      "clock": "8:06",
+      "arrival": "station",
+      "replies": 0.8
+    },
+    {
+      "id": "tokyo-3",
+      "title": "Le karaoké",
+      "brief": "Ils ont déjà choisi ta chanson.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.59,
+      "light": "night",
+      "clock": "22:30",
+      "arrival": "karaoke",
+      "replies": 0.75,
+      "finale": {
+        "name": "Le matsuri",
+        "text": "Tout le quartier défile. Avec les tambours.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "mikoshi",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "mikoshi",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "drums",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "taiko",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "taiko",
+                "lane": "random",
+                "dz": 16
+              }
+            ]
+          },
+          {
+            "id": "drum-line",
+            "spawns": [
+              {
+                "obstacle": "taiko",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "taiko",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "yukatas",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "festival-goer",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "festival-goer",
+                "lane": "random",
+                "dz": 14
+              }
+            ]
+          },
+          {
+            "id": "lanterns",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "lantern-string",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "goldfish",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "goldfish-pool",
+                "lane": "random"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "qr-code",
+    "enter": "scan",
+    "name": "La borne d'arcade",
+    "text": "Tu es dans le jeu. Le chat a le meilleur score.",
+    "hint": "Un code est peint par terre. Ton téléphone, lui, sait lire.",
+    "world": "arcade",
+    "item": "arcade-coin",
+    "highItem": "arcade-coin-high",
+    "seconds": 20
+  },
+  "novelty": {
+    "title": "La foule traverse",
+    "text": "Passe derrière les gens, pas devant."
+  }
+}

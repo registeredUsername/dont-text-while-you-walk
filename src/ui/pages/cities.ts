@@ -3,14 +3,13 @@ import { bestScore, STARS, starsOf, type Access, type Progress } from '@/core/pr
 import { STRINGS } from '@/i18n/fr';
 import { drawing, formatNumber, h } from '../dom';
 import { ICONS } from '../icons';
+import { placePicture } from '../picture';
 import { starRow } from '../stars';
-import { picture } from './home';
 
 interface CitiesOptions {
   cities: readonly CityDef[];
   progress: Progress;
   access: Access;
-  pictureOf: (cityId: string) => HTMLCanvasElement | undefined;
   onLevel: (city: CityDef, level: LevelDef) => void;
   onEndless: (city: CityDef) => void;
 }
@@ -22,24 +21,21 @@ export function citiesPage(options: CitiesOptions): HTMLElement {
     'div',
     { class: 'cities' },
     ...cities.map((city, i) =>
-      access.cities.has(city.id)
-        ? openCity(city, options)
-        : lockedCity(city, cities[i - 1], options.pictureOf(city.id)),
+      access.cities.has(city.id) ? openCity(city, options) : lockedCity(city, cities[i - 1]),
     ),
     h('p', { class: 'more' }, STRINGS.moreCities),
   );
 }
 
 function openCity(city: CityDef, options: CitiesOptions): HTMLElement {
-  const { progress, access, pictureOf, onLevel, onEndless } = options;
-  const view = pictureOf(city.id);
+  const { progress, access, onLevel, onEndless } = options;
   const count = city.levels.reduce((sum, { id }) => sum + starsOf(progress, id).length, 0);
   const total = city.levels.length * STARS.length;
   const best = bestScore(progress, city.id);
   return h(
     'section',
     { class: 'card city' },
-    view && picture(view),
+    placePicture(city.id),
     h(
       'header',
       {},
@@ -92,15 +88,11 @@ function row({ mark, title, end, open, onOpen }: Row): HTMLElement {
   );
 }
 
-function lockedCity(
-  city: CityDef,
-  previous: CityDef | undefined,
-  view: HTMLCanvasElement | undefined,
-): HTMLElement {
+function lockedCity(city: CityDef, previous: CityDef | undefined): HTMLElement {
   return h(
     'section',
     { class: 'card city closed' },
-    view && picture(view),
+    placePicture(city.id),
     h('header', {}, drawing(ICONS.lock), h('h2', {}, city.name)),
     h('p', {}, previous ? STRINGS.unlockCity(previous.name) : ''),
   );
