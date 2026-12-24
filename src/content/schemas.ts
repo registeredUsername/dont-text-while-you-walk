@@ -108,6 +108,13 @@ export const obstacleSchema = z
         message: '« moves » va avec response « dodge » : on peut toujours changer de couloir',
       });
     }
+    if (o.moves === 'behind' && o.speed === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['speed'],
+        message: '« moves: behind » : sans vitesse, il ne rattraperait jamais le joueur',
+      });
+    }
     if ((o.kind === 'pickup') !== (o.response === 'collect')) {
       ctx.addIssue({
         code: 'custom',

@@ -84,6 +84,9 @@ Appuyer **7 fois sur le numéro de version** les fait apparaître, et 7 fois de 
 - **Invincible** ;
 - **Tout débloquer** : villes, niveaux et boosts, sans toucher à la progression.
 
+Juste dessous, le jeu note ses derniers ralentissements : la ville, la seconde du trajet et le rythme
+mesuré. Utile quand quelqu'un dit « ça a ramé une fois ».
+
 Une partie invincible, ou avec un départ avancé, n'est pas enregistrée.
 
 | Paramètre        | Effet                                                                       |

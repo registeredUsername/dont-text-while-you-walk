@@ -6,6 +6,7 @@ import {
   parseContent,
   RAW_CONTENT,
 } from '@/content/loadContent';
+import { blocksTraffic } from '@/core/Director';
 import { existsSync } from 'node:fs';
 import { ASSET_MANIFEST, PHOTO_MANIFEST } from '@/render/assetManifest';
 import { cityModels, CORE_MODELS } from '@/render/cityModels';
@@ -70,6 +71,26 @@ describe('contenu livré', () => {
       }
     }
   });
+
+  // Sinon le directeur le refuserait à chaque fois, et personne ne le verrait jamais.
+  it('ne met rien sur la route des véhicules qui doublent, dans un même pattern', () => {
+    const { cities, obstacles } = loadContent();
+    for (const { patterns, levels } of cities.values()) {
+      for (const { id, spawns } of [
+        ...patterns,
+        ...levels.flatMap((l) => l.finale?.patterns ?? []),
+      ]) {
+        const street = spawns.map(({ obstacle, lane, dz }) => ({
+          def: obstacles.get(obstacle)!,
+          lane: lane === 'random' ? 0 : lane,
+          z: 90 + dz,
+        }));
+        for (const speed of [14, 18, 22]) {
+          expect(blocksTraffic(street, street, { distance: 0, speed }), id).toBe(false);
+        }
+      }
+    }
+  });
 });
 
 describe('validation', () => {
@@ -79,6 +100,15 @@ describe('validation', () => {
     }>;
     cities[0]!.patterns[0]!.spawns[0]!.obstacle = 'licorne';
     expect(() => parseContent({ ...RAW_CONTENT, cities })).toThrow(/obstacle inconnu « licorne »/);
+  });
+
+  it('signale un véhicule de derrière qui ne roule pas', () => {
+    const obstacles = structuredClone(RAW_CONTENT.obstacles) as Array<Record<string, unknown>>;
+    Object.assign(
+      obstacles.find(({ moves }) => moves === 'behind')!,
+      { speed: 0 },
+    );
+    expect(() => parseContent({ ...RAW_CONTENT, obstacles })).toThrow(/ne rattraperait jamais/);
   });
 
   it('signale un pattern qui bouche les 3 couloirs', () => {

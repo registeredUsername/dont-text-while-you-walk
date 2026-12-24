@@ -1,8 +1,8 @@
 import {
   Box3,
+  BufferGeometry,
   CanvasTexture,
   CircleGeometry,
-  BufferGeometry,
   Color,
   DoubleSide,
   Group,
@@ -16,8 +16,7 @@ import {
   type Object3D,
 } from 'three';
 import { GAME_CONFIG } from '@/config/gameConfig';
-import type { ObstacleDef } from '@/content/schemas';
-import type { SmearKind } from '@/content/schemas';
+import type { ObstacleDef, SmearKind } from '@/content/schemas';
 import { isCrossing, sightingOf, type Sighting } from '@/core/motion';
 import type { GameState, ObstacleInstance } from '@/core/types';
 import { ASSET_MANIFEST, FALLBACK_ASSET, FALLBACK_COLOR } from '../assetManifest';
