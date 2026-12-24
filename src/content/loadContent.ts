@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import newYork from './data/cities/new-york.json';
 import geneva from './data/cities/geneva.json';
+import newYork from './data/cities/new-york.json';
+import paris from './data/cities/paris.json';
 import notifications from './data/notifications.json';
 import obstacles from './data/obstacles.json';
 import tutorial from './data/tutorial.json';
@@ -302,7 +303,7 @@ export function parseContent(raw: RawContent): GameContent {
 export const RAW_CONTENT: RawContent = {
   obstacles,
   notifications,
-  cities: [geneva, newYork],
+  cities: [geneva, newYork, paris],
   tutorial,
 };
 

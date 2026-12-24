@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
@@ -38,6 +39,14 @@ const FAR_KERB_X = 9.35;
 const CAMERA_BACK_UNITS = depthOf(0) / METERS_PER_UNIT;
 /** Le fond est peint une fois pour toutes, la brume ne s'y ajoute pas. */
 const BACKDROP = new MeshBasicMaterial({ vertexColors: true, fog: false });
+/** Ce qui s'allume au loin le soir (nœud `beacon` du fond) : la teinte de l'heure n'y change rien. */
+const BEACON = new MeshBasicMaterial({
+  vertexColors: true,
+  fog: false,
+  transparent: true,
+  depthWrite: false,
+  blending: AdditiveBlending,
+});
 
 type Tints = Partial<Record<string, Color>>;
 
@@ -90,7 +99,7 @@ export class Scenery {
     }
     this.tint = tint;
     this.show();
-    if (set) this.addExtras(set);
+    if (set) this.addExtras(set, glow);
   }
 
   /** À appeler quand ce décor passe à l'écran : le fond peint est commun à tous. */
@@ -115,10 +124,11 @@ export class Scenery {
     this.updateTraffic(state);
   }
 
-  private addExtras(set: StreetSet): void {
+  private addExtras(set: StreetSet, glow: boolean): void {
     const backdrop = getModel(set.backdrop);
-    for (const { geometry } of backdrop ? meshesOf(backdrop) : []) {
-      this.root.add(new Mesh(geometry, BACKDROP));
+    for (const part of backdrop ? meshesOf(backdrop) : []) {
+      const beacon = partName(part) === 'beacon';
+      if (!beacon || glow) this.root.add(new Mesh(part.geometry, beacon ? BEACON : BACKDROP));
     }
     for (const vehicle of set.traffic) {
       const model = getModel(vehicle.model, vehicle.variant);

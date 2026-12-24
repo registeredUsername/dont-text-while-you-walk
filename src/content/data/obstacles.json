@@ -311,5 +311,135 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "kick-rider",
+    "label": "Trottineur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 9,
+    "assetKey": "obstacle.kick-rider",
+    "warning": "Trottinette !"
+  },
+  {
+    "id": "waiter",
+    "label": "Serveur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.waiter",
+    "warning": "Chaud devant !"
+  },
+  {
+    "id": "baguette-man",
+    "label": "Monsieur aux baguettes",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.baguette-man",
+    "warning": "Attention, pain !"
+  },
+  {
+    "id": "terrace",
+    "label": "Terrasse",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.terrace",
+    "warning": "Terrasse !"
+  },
+  {
+    "id": "dog-mess",
+    "label": "Crotte de chien",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.dog-mess",
+    "warning": "Regarde tes pieds !"
+  },
+  {
+    "id": "pigeons",
+    "label": "Pigeons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.pigeons",
+    "warning": "Pigeons !"
+  },
+  {
+    "id": "protester",
+    "label": "Manifestant",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.protester",
+    "warning": "Une pancarte !"
+  },
+  {
+    "id": "flare",
+    "label": "Fumigène",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.flare",
+    "warning": "Fumigène !"
+  },
+  {
+    "id": "protest-banner",
+    "label": "Banderole de tête",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "speed": 2,
+    "assetKey": "obstacle.protest-banner",
+    "warning": "Banderole !"
+  },
+  {
+    "id": "pallets",
+    "label": "Barricade",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.pallets",
+    "warning": "Barricade !"
+  },
+  {
+    "id": "manhole",
+    "label": "Plaque d'égout mal fermée",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.manhole",
+    "damage": 0
+  },
+  {
+    "id": "old-phone",
+    "label": "Vieux portable",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.old-phone",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "old-phone-high",
+    "label": "Vieux portable",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.old-phone",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]

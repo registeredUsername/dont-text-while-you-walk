@@ -69,7 +69,7 @@ def window(b, fine, x, z, w, h, trim, frame, glass, shutter=None, drop=0.0, flow
             fine.ball(0.15, (fx, -0.26, z + 0.17), DARK_GREEN if k % 2 else flowers)
 
 
-def balcony(b, fine, x, z, w, panel):
+def balcony(b, fine, x, z, w, panel, gap=0.24):
     b.box(w, 0.86, 0.12, (x, -0.43, z - 0.12), STONE)
     for side in (-1, 1):
         fine.box(0.12, 0.6, 0.3, (x + side * w * 0.36, -0.3, z - 0.4), STONE, top=(1, 1.2))
@@ -81,8 +81,8 @@ def balcony(b, fine, x, z, w, panel):
             tint = panel if k % 2 else shade(panel, 0.88)
             b.box(pw - 0.03, 0.05, 0.72, (x + (k - (n - 1) / 2) * pw, -0.83, z + 0.08), tint)
     else:
-        for k in range(1, round(w / 0.24)):
-            fine.box(0.04, 0.04, 0.84, (x - w / 2 + k * 0.24, -0.83, z), IRON)
+        for k in range(1, round(w / gap)):
+            fine.box(0.04, 0.04, 0.84, (x - w / 2 + k * gap, -0.83, z), IRON)
     b.box(w + 0.02, 0.09, 0.06, (x, -0.83, z + 0.84), IRON)
 
 

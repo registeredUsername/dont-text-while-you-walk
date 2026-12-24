@@ -60,11 +60,21 @@ export class BootScene extends Phaser.Scene {
     const player = [HANDS_MODEL, LOST_PHONE_MODEL, HANDLEBAR_MODEL];
     const street = [...obstacleModels(), ...arrivalModels(), ...sceneryModels()];
     const models = [...street, ...photoModels(), ...player];
-    void Promise.all([loadModels(models), loadGameFont()]).then(() => {
+    const bar = this.progressBar();
+    void Promise.all([loadModels(models, bar), loadGameFont()]).then(() => {
       this.photograph(content);
       if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });
+  }
+
+  /** Une barre sous le texte de chargement. Renvoie de quoi la remplir, de 0 à 1. */
+  private progressBar(): (part: number) => void {
+    const { width, height } = { width: 320, height: 12 };
+    const [x, y] = [VIEW.width / 2 - width / 2, VIEW.height / 2 + 44];
+    this.add.rectangle(x, y, width, height, 0x3a3d45).setOrigin(0).setRounded(6);
+    const fill = this.add.rectangle(x, y, height, height, 0xffc93c).setOrigin(0).setRounded(6);
+    return (part) => void (fill.width = Math.max(height, width * part));
   }
 
   /** Les mains, les photos des amis et les vues des lieux. Si c'est impossible, le jeu s'en passe. */

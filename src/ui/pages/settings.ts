@@ -22,12 +22,15 @@ const TAPS_TO_TEST = 7;
 interface SettingsOptions {
   onLeftHanded: () => void;
   onIntro: () => void;
+  /** Absent tant que le joueur n'a pas vu la fin par lui-même. */
+  onEnding?: () => void;
   /** La progression vient d'être effacée. */
   onReset: () => void;
 }
 
 /** L'appli Réglages. */
-export function settingsPage({ onLeftHanded, onIntro, onReset }: SettingsOptions): HTMLElement {
+export function settingsPage(options: SettingsOptions): HTMLElement {
+  const { onLeftHanded, onIntro, onEnding, onReset } = options;
   const page = h('div', { class: 'settings' });
   let taps = 0;
   const version = h(
@@ -48,7 +51,12 @@ export function settingsPage({ onLeftHanded, onIntro, onReset }: SettingsOptions
     page.replaceChildren(
       settingsList((key) => key === 'leftHanded' && onLeftHanded()),
       ...(isTester() ? [h('h2', { class: 'section' }, words.testing), testSettings()] : []),
-      h('div', { class: 'eraser' }, button(words.intro, onIntro, { small: true })),
+      h(
+        'div',
+        { class: 'eraser' },
+        button(words.intro, onIntro, { small: true }),
+        onEnding && button(words.ending, onEnding, { small: true }),
+      ),
       eraser(onReset),
       version,
     );

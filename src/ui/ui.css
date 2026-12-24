@@ -1382,6 +1382,96 @@
   }
 }
 
+/* ---------------------------------------------------------------- fin */
+
+.ending {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.ending .phone .screen {
+  background: linear-gradient(#27335c, #141a33);
+  transition: background 0.35s;
+}
+
+.ending .status {
+  color: #fff;
+}
+
+.ending .status span {
+  color: #ff7a6e;
+  font-weight: 700;
+}
+
+.ending .status,
+.ending .lock-screen {
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+
+.ending.dead .screen {
+  background: #050608;
+}
+
+.ending.dead .status,
+.ending.dead .lock-screen {
+  opacity: 0;
+}
+
+.ending .lines {
+  position: absolute;
+  top: 30%;
+  left: 48px;
+  right: 48px;
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+
+.ending .lines > p {
+  color: #fff;
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+  animation: rise 0.7s ease-out;
+}
+
+/* Plus bas que les phrases : la ville reste visible au-dessus. */
+.ending .card {
+  display: grid;
+  gap: 14px;
+  margin-top: 170px;
+  padding: 34px 36px 40px;
+  animation: rise 0.5s ease-out;
+}
+
+.ending .card h1 {
+  font-size: 84px;
+  line-height: 1;
+}
+
+.ending .card p {
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+.ending .card .left {
+  color: var(--soft);
+}
+
+.ending .card .key {
+  margin-top: 14px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+
 /* ---------------------------------------------------------------- pause */
 
 .pause {

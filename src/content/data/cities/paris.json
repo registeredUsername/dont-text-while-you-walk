@@ -1,0 +1,418 @@
+{
+  "id": "paris",
+  "name": "Paris",
+  "description": "Terrasses, trottinettes et pigeons. Personne ne s'écartera.",
+  "colors": {
+    "sky": "#bcdcf0",
+    "skyline": "#c4cbd8",
+    "sidewalk": "#cdc8bf",
+    "road": "#6b717c",
+    "laneLine": "#fbf4e2"
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 22,
+    "patternGapMin": 10,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "single-pedestrian",
+      "weight": 2,
+      "spawns": [
+        {
+          "obstacle": "pedestrian",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "waiter",
+      "weight": 2,
+      "spawns": [
+        {
+          "obstacle": "waiter",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "dog-mess",
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "dog-mess",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "baguettes",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "baguette-man",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "pigeons",
+      "spawns": [
+        {
+          "obstacle": "pigeons",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "kick-rider",
+      "minDifficulty": 0.1,
+      "weight": 2,
+      "spawns": [
+        {
+          "obstacle": "kick-rider",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "terrace",
+      "minDifficulty": 0.1,
+      "spawns": [
+        {
+          "obstacle": "terrace",
+          "lane": "random"
+        }
+      ],
+      "weight": 0.7
+    },
+    {
+      "id": "scaffolding",
+      "minDifficulty": 0.15,
+      "spawns": [
+        {
+          "obstacle": "scaffolding",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "barrier",
+      "minDifficulty": 0.25,
+      "spawns": [
+        {
+          "obstacle": "low-barrier",
+          "lane": 0
+        }
+      ]
+    },
+    {
+      "id": "two-riders",
+      "minDifficulty": 0.3,
+      "spawns": [
+        {
+          "obstacle": "kick-rider",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "kick-rider",
+          "lane": 2,
+          "dz": 4
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "rush-of-waiters",
+      "minDifficulty": 0.4,
+      "spawns": [
+        {
+          "obstacle": "waiter",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "waiter",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "terrace",
+          "lane": 1,
+          "dz": 26
+        }
+      ]
+    },
+    {
+      "id": "glass-and-rider",
+      "minDifficulty": 0.45,
+      "spawns": [
+        {
+          "obstacle": "glass-pane",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "kick-rider",
+          "lane": "random",
+          "dz": 14
+        }
+      ]
+    },
+    {
+      "id": "mess-field",
+      "minDifficulty": 0.45,
+      "weight": 0.7,
+      "spawns": [
+        {
+          "obstacle": "dog-mess",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "dog-mess",
+          "lane": 1,
+          "dz": 8
+        },
+        {
+          "obstacle": "dog-mess",
+          "lane": 2,
+          "dz": 16
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "delivery",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "battery-low",
+    "ex-message",
+    "voice-message",
+    "step-goal",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "pa-cafe",
+    "pa-strike",
+    "pa-bread",
+    "pa-apero",
+    "pa-syndic",
+    "pa-rent",
+    "pa-tower",
+    "pa-loaves",
+    "pa-scooter",
+    "pa-tourist",
+    "pa-beret",
+    "pa-bridge"
+  ],
+  "levels": [
+    {
+      "id": "paris-1",
+      "title": "La baguette",
+      "brief": "Il en reste une. Vous êtes trois à la vouloir.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.45,
+      "light": "day",
+      "clock": "18:52",
+      "arrival": "bakery",
+      "replies": 0.85
+    },
+    {
+      "id": "paris-2",
+      "title": "Le rendez-vous",
+      "brief": "Sacha t'attend en terrasse. Ton match t'écrit.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.5,
+      "light": "dusk",
+      "clock": "19:58",
+      "arrival": "cafe",
+      "replies": 0.8
+    },
+    {
+      "id": "paris-3",
+      "title": "Le dernier métro",
+      "brief": "Après, il faudra marcher. Encore.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.6,
+      "light": "night",
+      "clock": "0:41",
+      "arrival": "metro",
+      "replies": 0.75,
+      "finale": {
+        "name": "La manif",
+        "text": "« Du réseau pour tous ! » Ils arrivent en face.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "march-gap",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "protester",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "protester",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "march-zigzag",
+            "spawns": [
+              {
+                "obstacle": "protester",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "protester",
+                "lane": 1,
+                "dz": 0
+              },
+              {
+                "obstacle": "protester",
+                "lane": 1,
+                "dz": 19
+              },
+              {
+                "obstacle": "protester",
+                "lane": 2,
+                "dz": 19
+              }
+            ]
+          },
+          {
+            "id": "march-file",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "flare",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "protester",
+                "lane": "random",
+                "dz": 12
+              },
+              {
+                "obstacle": "protester",
+                "lane": "random",
+                "dz": 24
+              }
+            ]
+          },
+          {
+            "id": "banner",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "protest-banner",
+                "lane": 0
+              }
+            ]
+          },
+          {
+            "id": "barricade",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "pallets",
+                "lane": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "manhole",
+    "enter": "duck",
+    "name": "Les catacombes",
+    "text": "Six millions de vieux téléphones. Aucun ne capte.",
+    "hint": "Une lumière sort du trottoir. Penche-toi dessus.",
+    "world": "catacombs",
+    "item": "old-phone",
+    "highItem": "old-phone-high",
+    "seconds": 20
+  }
+}

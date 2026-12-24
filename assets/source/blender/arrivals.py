@@ -206,6 +206,86 @@ def jfk():
     return p
 
 
+def bakery():
+    """La boulangerie, juste avant qu'elle ferme : une baguette de trois mètres sur le toit."""
+    p = Part("gate")
+    wine, bread, crust = 0x7C2B2B, 0xE7B062, 0xC98A3E
+    frame(p, wine, wine, base=IRON)
+    for side in (-1, 1):
+        p.front(side * PILLAR, 0.5, 0.2, 1.9, WARM, y=-0.01)
+        for k in range(3):  # les miches en vitrine
+            p.box(0.17, 0.05, 0.1, (side * PILLAR, -0.03, 0.62 + k * 0.6), crust, top=(0.7, 1))
+    n = 11
+    for k in range(n):  # le store
+        w = 4.3 / n
+        slope = [(0, 0), (-0.8, -0.34), (-0.8, -0.4), (0, -0.07)]
+        p.prism(slope, w, (-2.15 + (k + 1) * w, 0.02, BEAM_Z + 0.2), CREAM if k % 2 else 0xD9A441, rot=(0, 0, 90))
+    board(p, "BOULANGERIE", wine, WARM, w=4.0, h=0.66, trim=GOLD)
+    z = BEAM_Z + 1.28
+    p.tube([(-1.45, 0.25, z), (1.45, 0.25, z + 0.1)], 0.2, bread, sides=9)
+    for x in (-1.45, 1.45):
+        p.ball(0.2, (x, 0.25, z + 0.05 + 0.034 * x), crust, scale=(1.5, 1, 1))
+    for k in range(6):
+        x = -1.15 + k * 0.46
+        p.box(0.32, 0.06, 0.09, (x, 0.07, z + 0.05 + 0.034 * x), CREAM, rot=(0, 38, 0))
+    mat(p, IRON)
+    return p
+
+
+def cafe():
+    """Le café du rendez-vous : deux guéridons, des guirlandes, et un cœur qui clignote presque."""
+    from paris import bistro_chair, bistro_table
+
+    p = Part("gate")
+    red = 0xA32A2A
+    frame(p, red, red, base=0x5A2020)
+    for side in (-1, 1):
+        lantern(p, side * PILLAR, 1.75)
+        bistro_table(p, side * 2.5, -0.35, WHITE)
+        bistro_chair(p, side * 2.5, -0.9, 180, RED)
+    board(p, "CAFE", red, WARM, w=3.1, h=0.92, trim=GOLD)
+    heart = [(0, -0.42), (0.4, 0.02), (0.44, 0.24), (0.3, 0.42), (0.1, 0.38), (0, 0.22)]
+    heart += [(-x, z) for x, z in heart[-2:0:-1]]
+    p.prism(heart, 0.16, (0, 0.12, BEAM_Z + 1.72), RED, side=shade(RED, 0.7))
+    for k in range(17):  # la guirlande
+        t = k / 16
+        x, dz = -PILLAR + 2 * PILLAR * t, 0.34 * math.sin(math.pi * t)
+        p.ball(0.055, (x, -0.06, BEAM_Z + 0.02 - dz * 0.35), (WARM, YELLOW, PINK)[k % 3])
+    mat(p, 0x5A2020)
+    return p
+
+
+def metro():
+    """La bouche du dernier métro : des tiges de fonte, deux lampes en bourgeon, et la nuit derrière."""
+    p = Part("gate")
+    green, amber = 0x3E7A5C, 0xFFB347
+    for side in (-1, 1):
+        x = side * PILLAR
+        stem = [(x, 0.2, 0), (x + side * 0.04, 0.2, 1.3), (x - side * 0.03, 0.2, 2.4), (x - side * 0.02, 0.2, 3.5), (x + side * 0.16, 0.2, 4.1), (x + side * 0.46, 0.2, 4.24)]
+        for (a, b), r in zip(zip(stem, stem[1:]), (0.13, 0.11, 0.095, 0.08, 0.065)):
+            p.tube([a, b], r, green, sides=8)
+        p.ball(0.19, (x, 0.2, 0.12), green, scale=(1, 1, 0.8))
+        p.ball(0.12, (x + side * 0.04, 0.2, 1.3), green)
+        head = (x + side * 0.54, 0.2, 4.08)
+        p.cyl(0.05, 0.12, (head[0], 0.2, 4.14), green, r2=0.13, sides=8)
+        p.ball(0.24, (head[0], 0.2, 3.92), WARM, scale=(0.82, 0.82, 1.2))
+        p.ball(0.15, (head[0], 0.02, 3.86), amber, scale=(0.8, 0.6, 1.3))
+        for k in range(6):  # la balustrade
+            p.box(0.05, 0.05, 1.0, (side * 2.3, 0.4 + k * 0.42, 0), green)
+        p.box(0.07, 2.3, 0.08, (side * 2.3, 1.4, 0.98), green)
+        p.box(0.03, 2.1, 0.5, (side * 2.3, 1.4, 0.36), shade(green, 1.25))
+    z = BEAM_Z + 0.12
+    p.box(3.5, 0.12, 1.02, (0, 0.18, z), green)
+    p.box(3.3, 0.12, 0.84, (0, 0.13, z + 0.09), 0xF0D67A)
+    write(p, "METRO", 0, z + 0.22, 0.58, DARK_GREEN, y=0.05)
+    p.cyl(0.42, 0.12, (0, 0.24, z + 1.44), 0xF0D67A, rot=(90, 0, 0), sides=18)
+    write(p, "M", 0, z + 1.23, 0.42, DARK_GREEN, y=0.1)
+    ring(p, (0, 0.18, z + 1.44), 0.42, 0.04, green, (90, 0, 0), 18)
+    for k in range(5):  # les marches descendent
+        p.box(2.9, 0.34, 0.02, (0, 0.3 + k * 0.36, 0), shade(0xD9CDB8, 1 - k * 0.17))
+    return p
+
+
 def model(make):
     return lambda: [[make().cull(ground_faces)]]
 
@@ -219,5 +299,8 @@ MODELS = {
         "hotel": hotel,
         "tower": tower,
         "jfk": jfk,
+        "bakery": bakery,
+        "cafe": cafe,
+        "metro": metro,
     }.items()
 }

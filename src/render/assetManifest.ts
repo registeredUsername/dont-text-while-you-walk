@@ -50,6 +50,17 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.tourist-selfie': model('tourist-selfie', { width: 0.8, height: 2.1 }),
   'obstacle.steam-vent': model('steam-vent', { width: 0.8, height: 2 }),
   'obstacle.food-cart': model('food-cart', { width: 1.7, height: 2.5 }),
+  // Paris et sa manif (assets/source/blender/parisians.py).
+  'obstacle.kick-rider': model('kick-rider', { width: 0.6, height: 1.9 }),
+  'obstacle.waiter': model('waiter', { width: 0.75, height: 1.75 }),
+  'obstacle.baguette-man': model('baguette-man', { width: 1.95, height: 1.75 }),
+  'obstacle.terrace': model('terrace', { width: 1.9, height: 2.3 }),
+  'obstacle.dog-mess': model('dog-mess', { width: 0.7, height: 0.4 }),
+  'obstacle.pigeons': model('pigeons', { width: 1.9, height: 0.4 }),
+  'obstacle.protester': model('protester', { width: 0.75, height: 2.35 }),
+  'obstacle.flare': model('flare', { width: 0.85, height: 2 }),
+  'obstacle.protest-banner': model('protest-banner', { width: 3, height: 0.7, elevation: 1.42 }),
+  'obstacle.pallets': model('pallets', { width: 2.9, height: 0.55 }),
   // Les grands finals (assets/source/blender/finals.py).
   'obstacle.escalade-guard': model('escalade-guard', { width: 0.6, height: 2.3 }),
   'obstacle.escalade-drummer': model('escalade-drummer', { width: 0.75, height: 2 }),
@@ -66,9 +77,15 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   // Les passages secrets et ce qu'on y ramasse (assets/source/blender/passages.py).
   'passage.bubbling-puddle': model('bubbling-puddle', { width: 0.95, height: 0.08 }, 'passages'),
   'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
+  'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
+    'passages',
+  ),
+  'pickup.old-phone': model(
+    'old-phone',
+    { width: 0.36, height: 0.68, elevation: 0.74 },
     'passages',
   ),
   'pickup.subway-token': model(
@@ -88,6 +105,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.hotel': arrival('hotel'),
   'arrival.tower': arrival('tower'),
   'arrival.jfk': arrival('jfk'),
+  'arrival.bakery': arrival('bakery'),
+  'arrival.cafe': arrival('cafe'),
+  'arrival.metro': arrival('metro'),
 };
 
 /**
@@ -157,6 +177,26 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#cfe8f4',
     floor: '#d9cdb8',
     horizon: 0.3,
+  },
+  'photo.tower': {
+    model: 'assets/models/paris/backdrop.glb',
+    from: [10, 30, 0],
+    at: [22, 82, -300],
+    fov: 33,
+    roll: 0.1,
+    wall: '#24305c',
+    floor: '#1a2140',
+    horizon: 0.95,
+  },
+  'photo.bread': {
+    model: 'assets/models/obstacles/baguette-man.glb',
+    from: [0.1, 1.42, 1.35],
+    at: [-0.02, 1.16, 0],
+    fov: 42,
+    roll: -0.08,
+    wall: '#f4d9a6',
+    floor: '#b98a5b',
+    horizon: 0.8,
   },
   'photo.tram': {
     model: 'assets/models/geneva/tram.glb',

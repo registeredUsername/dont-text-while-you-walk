@@ -728,20 +728,20 @@ def cars():
     return [[car(0xB8443C, False)], [car(0x5C86B8, False)], [car(0xF2EFE8, False)]]
 
 
-def bus():
-    """Le bus de ville, blanc et bleu."""
+def bus(color=0x2F63A8, sign="42 ST"):
+    """Un bus de ville, blanc et d'une couleur."""
     p = Part("bus")
     length, w = 9.0, 2.3
     for y in (1.6, length - 2.0):
         for side in (-1, 1):
             wheel(p, side * 1.02, y, 0.42)
-    p.box(w, length, 0.72, (0, length / 2, 0.36), 0x2F63A8, bevel=0.06)
+    p.box(w, length, 0.72, (0, length / 2, 0.36), color, bevel=0.06)
     p.box(w, length, 0.14, (0, length / 2, 1.08), YELLOW)
     p.box(w, length, 1.62, (0, length / 2, 1.22), 0xF7F4EC, bevel=0.08)
     p.box(w * 0.9, length - 0.6, 0.12, (0, length / 2, 2.84), 0xD5DBDE)
     p.box(w - 0.3, 0.06, 1.0, (0, 0.0, 1.3), GLASS_DARK)
     p.box(w - 0.5, 0.06, 0.28, (0, -0.01, 2.42), INK)
-    write(p, "42 ST", 0, 2.47, 0.18, ORANGE, y=-0.045)
+    write(p, sign, 0, 2.47, 0.18, ORANGE, y=-0.045)
     for side in (-1, 1):
         for k in range(7):
             x, y = side * (w / 2 + 0.005), 0.55 + k * 1.18

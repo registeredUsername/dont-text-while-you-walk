@@ -1130,6 +1130,17 @@
     }
   },
   {
+    "id": "pa-cafe-2",
+    "category": "social",
+    "sender": "Café de la Gare",
+    "texts": ["Non."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 30,
+    "difficulty": 1
+  },
+  {
     "id": "fondue-night",
     "category": "social",
     "sender": "Groupe Fondue",
@@ -1319,6 +1330,165 @@
     "ttl": 8,
     "points": 10,
     "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "pa-cafe",
+    "category": "social",
+    "sender": "Café de la Gare",
+    "texts": ["Bonjour D'ABORD.", "Vous avez réservé ?"],
+    "expected": "swipeRight",
+    "hint": "→ « bonjour »",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "pa-cafe-2",
+        "after": 5
+      }
+    ]
+  },
+  {
+    "id": "pa-strike",
+    "category": "system",
+    "sender": "Transports",
+    "texts": ["Grève. Le prochain métro est jeudi.", "Ligne 6 : trafic ralenti, comme vous."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-bread",
+    "category": "family",
+    "sender": "Ton coloc",
+    "texts": ["Tu prends du pain ?", "Il reste le quignon. Tu en reprends ?"],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-apero",
+    "category": "social",
+    "sender": "Groupe Apéro",
+    "texts": [
+      "On est en terrasse. Depuis midi. Tu viens ?",
+      "Apéro chez Lou, 6e étage sans ascenseur"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "pa-syndic",
+    "category": "system",
+    "sender": "Le syndic",
+    "texts": ["Fuite au 3e. Au 2e aussi, du coup.", "Travaux dans la cour : de 2019 à 2031"],
+    "expected": "swipeLeft",
+    "hint": "← soupirer",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "pa-rent",
+    "category": "spam",
+    "sender": "Immobilier",
+    "texts": [
+      "Chambre de bonne, 7 m², charme fou, pas de porte",
+      "Studio atypique : la douche est dans la cuisine"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "spam"
+  },
+  {
+    "id": "pa-tower",
+    "category": "social",
+    "sender": "Jo",
+    "texts": [
+      "Elle est plus petite que sur les photos",
+      "J'ai fait la queue 3 heures. Pour l'ascenseur."
+    ],
+    "image": "photo.tower",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "pa-loaves",
+    "category": "social",
+    "sender": "Mamie",
+    "texts": ["J'EN AI PRIS DEUX"],
+    "image": "photo.bread",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "pa-scooter",
+    "category": "system",
+    "sender": "Trottinettes",
+    "texts": ["Garée au milieu du trottoir. Bravo.", "Course terminée : 340 mètres, 9 euros"],
+    "expected": "tap",
+    "hint": "tap : pardon",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-tourist",
+    "category": "social",
+    "sender": "Numéro inconnu",
+    "texts": ["La tour, c'est par où ?", "Je suis devant un grand truc en fer. Je suis où ?"],
+    "expected": "swipeRight",
+    "hint": "→ l'aider",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-beret",
+    "category": "spam",
+    "sender": "Grand concours",
+    "texts": ["Gagnez un béret ! Frais de port : 89 euros"],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "pa-bridge",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "Tu fais le pont ? Moi oui. Bon courage.",
+      "Réunion à 18 h 30. C'est l'après-midi, à Paris."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
     "stressOnExpire": 2
   },
   {

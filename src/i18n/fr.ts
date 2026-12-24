@@ -99,6 +99,30 @@ export const STRINGS = {
       { sender: 'Maman', text: 'Réponds à ta mère', color: '#e76f51', sound: 'notif.family' },
     ],
   },
+  /** La fin du jeu, après le dernier métro. */
+  ending: {
+    time: '1:07',
+    battery: 'Batterie : 1 %',
+    message: { sender: 'Maman', text: 'Écris-moi quand tu arrives.', color: '#e76f51' },
+    lines: ['Tiens.', 'Il y avait une ville, autour.'],
+    title: 'Fin',
+    summary: (distance: string, answered: string, grannies: number): string =>
+      `${distance} de trottoir, ${answered} messages, ` +
+      (grannies === 0
+        ? 'et pas une seule grand-mère bousculée.'
+        : `et ${grannies} grand-mère${grannies > 1 ? 's' : ''} bousculée${grannies > 1 ? 's' : ''}.`),
+    /** Ce qu'il reste à trouver. */
+    left: (stars: number, photos: number): string => {
+      const missing = [
+        ...(stars > 0 ? [`${stars} étoile${stars > 1 ? 's' : ''}`] : []),
+        ...(photos > 0 ? [`${photos} photo${photos > 1 ? 's' : ''}`] : []),
+      ];
+      return missing.length > 0
+        ? `Il te manque ${missing.join(' et ')}.`
+        : 'Tu as tout trouvé. Maintenant, va marcher.';
+    },
+    go: 'Rallumer',
+  },
   skipTutorial: 'Passer',
   tutorialEnd: 'À toi de jouer !',
   cheers: ['Bien !', 'Joli !', 'Bravo !', 'Parfait !'],
@@ -114,6 +138,7 @@ export const STRINGS = {
     startLevel: 'Départ',
     invincible: 'Invincible',
     intro: "Revoir l'intro",
+    ending: 'Revoir la fin',
     erase: 'Effacer ma progression',
     eraseWarning: 'Étoiles, villes et records seront perdus, pour de bon.',
     unlockAll: 'Tout débloquer',

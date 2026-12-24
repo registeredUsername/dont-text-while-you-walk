@@ -17,6 +17,8 @@ export interface PhoneOptions {
   cracked?: boolean;
   /** Heure affichée. Par défaut, celle du vrai téléphone. */
   clock?: string;
+  /** Batterie (%). Elle ne bouge jamais, sauf à la toute fin. */
+  battery?: number;
 }
 
 /**
@@ -31,7 +33,7 @@ export class Phone {
 
   constructor(
     textures: Phaser.Textures.TextureManager,
-    { cracked = false, clock }: PhoneOptions = {},
+    { cracked = false, clock, battery = 87 }: PhoneOptions = {},
   ) {
     this.fixedClock = clock;
     const width = PHONE.width - INSET * 2;
@@ -47,7 +49,7 @@ export class Phone {
         { class: 'status' },
         this.clock,
         h('i', { class: 'pill' }),
-        h('span', {}, '5G ▮▮▮ 87%'),
+        h('span', {}, `5G ▮▮▮ ${battery}%`),
       ),
       this.page,
       cracked && drawing(CRACK, 'crack'),

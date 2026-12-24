@@ -7,6 +7,7 @@ export const SCENES = {
   game: 'Game',
   pause: 'Pause',
   result: 'Result',
+  ending: 'Ending',
 } as const;
 
 export const REGISTRY = {

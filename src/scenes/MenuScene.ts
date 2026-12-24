@@ -210,9 +210,12 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private settings(): void {
+    const last = [...this.content.levels.keys()].at(-1) ?? '';
+    const finished = starsOf(getProgress(), last).length > 0;
     const page = settingsPage({
       onLeftHanded: () => this.phone.setLeftHanded(getSettings().leftHanded),
       onIntro: () => void this.start({ ...this.firstLevel(), intro: true }),
+      onEnding: finished ? () => this.scene.start(SCENES.ending) : undefined,
       onReset: () => {
         for (const app of ['map', 'photos', 'boosts']) saveNumber(seenKey(app), 0);
         this.home();

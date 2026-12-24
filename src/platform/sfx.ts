@@ -36,7 +36,8 @@ export type SfxName =
   | 'bounce'
   | 'warp'
   | 'coin'
-  | 'finale';
+  | 'finale'
+  | 'powerOff';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -156,6 +157,11 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [523, 0.12, 'square'],
     [659, 0.12, 'square'],
     [784, 0.3, 'square'],
+  ],
+  powerOff: [
+    [784, 0.14, 'triangle'],
+    [523, 0.14, 'triangle'],
+    [392, 0.5, 'triangle', 98],
   ],
 };
 

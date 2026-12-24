@@ -22,7 +22,7 @@ export function createLights({ sun, air, lamp }: Omit<Ambience, 'sky'> = DAY): O
   const lights: Object3D[] = [new HemisphereLight(air.above, air.below, air.intensity), sunlight];
   if (lamp > 0) {
     const streetlight = new PointLight(0xffdca8, lamp, 26, 1.6);
-    streetlight.position.set(0.6, 3.4, -4.5);
+    streetlight.position.set(0.5, 3.3, -2.4);
     lights.push(streetlight);
   }
   return lights;

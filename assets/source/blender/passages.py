@@ -61,6 +61,33 @@ def subway_door():
     return [[p.cull(ground_faces)]]
 
 
+def manhole():
+    """Une plaque d'égout mal refermée, d'où sort de la lumière. Il faut se pencher."""
+    p = Part("body")
+    y = 0.46
+    disc = lambda r, z, color, cy=y: p.poly([(r * math.cos(a), cy + r * math.sin(a), z) for a in [2 * math.pi * k / 16 for k in range(16)]], color)
+    disc(0.47, 0.012, 0x6E737D)
+    disc(0.4, 0.02, WARM)
+    disc(0.29, 0.026, 0xFFF3C9)
+    for k in range(3):  # les barreaux de l'échelle
+        p.box(0.34, 0.035, 0.012, (0, y + 0.2 - k * 0.15, 0.03), IRON)
+    lid = Part("lid")  # la plaque, poussée sur le côté
+    lid.cyl(0.4, 0.05, (0, 0, 0), 0x59606C, sides=16)
+    for r in (0.3, 0.19):
+        for k in range(8):
+            a = 2 * math.pi * k / 8 + r
+            lid.box(0.1, 0.05, 0.016, (r * math.cos(a), r * math.sin(a), 0.05), 0x7B8391, rot=(0, 0, math.degrees(a)))
+    p.join(lid.moved((0.06, y + 0.72, 0.012), 20))
+    parts = [p]
+    for k in range(6):  # des lueurs qui montent
+        a = 2.2 * k
+        at = (0.22 * math.cos(a), y + 0.2 * math.sin(a), 0.06)
+        spark = Part(f"puff-{k + 1}", pivot=at)
+        spark.box(0.07, 0.03, 0.07, at, (WARM, YELLOW, WHITE)[k % 3], rot=(0, 45, 0))
+        parts.append(spark)
+    return [parts]
+
+
 # ---------------------------------------------------------------------------- le Cloud
 
 
@@ -217,7 +244,127 @@ def tunnel_end():
     return [[p]]
 
 
+# ---------------------------------------------------------------------------- les catacombes
+
+BRICKS = (0x3B4F6B, 0x55606E, 0x2F3B4A, 0x6B5B73, 0x4A6358, 0x7A4F4A)  # les vieux portables
+
+
+def brick_phone(p, x, z, y=0.0, k=1.0, color=0x3B4F6B, screen=0x9FCB6B, lean=0, detail=True):
+    """Un téléphone d'avant : une antenne, un écran vert, douze touches, et de la batterie."""
+    s = Part("phone")
+    s.box(0.24 * k, 0.09 * k, 0.5 * k, (0, 0, -0.25 * k), color, bevel=0.02 * k if detail else 0)
+    s.box(0.045 * k, 0.05 * k, 0.12 * k, (0.08 * k, 0, 0.24 * k), shade(color, 0.7))
+    s.front(0, 0.03 * k, 0.17 * k, 0.13 * k, screen, y=-0.047 * k)
+    if detail:
+        s.front(0, 0.1 * k, 0.11 * k, 0.02 * k, INK, y=-0.05 * k)
+        for i in range(12):
+            s.front((i % 3 - 1) * 0.06 * k, (-0.02 - 0.05 * (i // 3)) * k - 0.03 * k, 0.042 * k, 0.03 * k, 0xE9EDF2, y=-0.05 * k)
+    for vert in s.bm.verts:  # penché dans le plan de face
+        a = math.radians(lean)
+        vert.co.x, vert.co.z = vert.co.x * math.cos(a) - vert.co.z * math.sin(a), vert.co.x * math.sin(a) + vert.co.z * math.cos(a)
+    for vert in s.bm.verts:
+        vert.co.x += x
+        vert.co.y += y
+        vert.co.z += z
+    p.join(s)
+
+
+def phone_wall(p, side, rng, variant):
+    """Un mur de portables géants, debout, comme les os dans les vraies. Certains captent presque."""
+    wall, rows, columns = side * 2.35, 3, 36
+    height, length = 2.96 / rows, CHUNK / columns
+    for row in range(rows):
+        for k in range(columns):
+            y, z = k * length, 0.02 + row * height
+            if abs(y + length / 2 - 5.2) < 1.15 and row and not variant:
+                continue  # la place d'une plaque
+            color = shade(rng.choice(BRICKS), rng.uniform(0.85, 1.12))
+            x = wall - side * rng.uniform(0, 0.07)
+
+            def tile(y0, y1, z0, z1, tint, lift=0.004):
+                """Une face vue de profil, dans le sens de la marche. De 0 à 1 dans le téléphone."""
+                px = x - side * lift
+                corners = [(px, y + a * length, z + b * height) for a, b in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+                p.poly(corners[::-1] if side > 0 else corners, tint)
+
+            tile(0.05, 0.95, 0.03, 0.9, color, 0)
+            tile(0.68, 0.86, 0.9, 0.99, shade(color, 0.7), 0)  # l'antenne
+            lit = rng.random() < 0.22
+            tile(0.18, 0.82, 0.56, 0.82, WARM if lit else rng.choice((0x8DB35C, 0x7A9C50, 0x4E6140)))
+            for j in range(3):
+                for i in range(2):
+                    tile(0.2 + i * 0.33, 0.45 + i * 0.33, 0.1 + j * 0.14, 0.19 + j * 0.14, 0xD8DDE4)
+
+
+def crypt(variant):
+    """Un tronçon de catacombes : des murs de téléphones, une voûte, des bougies."""
+    rng = random.Random(31 + variant)
+    walk, line, detail = Part("sidewalk"), Part("line"), Part("detail")
+    for i in range(10):
+        for x0, x1 in ((-1.46, -0.52), (-0.48, 0.48), (0.52, 1.46)):
+            strip(walk, x0, x1, i * 2.1 + 0.05, (i + 1) * 2.1, shade(0xFFFFFF, rng.uniform(0.86, 1)))
+        for x0, x1 in ((-2.4, -1.54), (1.54, 2.4)):
+            strip(walk, x0, x1, i * 2.1, (i + 1) * 2.1, shade(0xFFFFFF, rng.uniform(0.7, 0.8)))
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        strip(line, x - 0.03, x + 0.03, 0, CHUNK, 0xFFFFFF)
+    stone = 0xB59C78
+    for side in (-1, 1):
+        phone_wall(detail, side, rng, variant)
+        for k in range(4):  # des piliers et leurs torches
+            y = 0.4 + k * CHUNK / 4
+            detail.box(0.42, 0.5, 3.0, (side * 2.22, y, 0), shade(stone, rng.uniform(0.9, 1.05)))
+            detail.box(0.56, 0.62, 0.2, (side * 2.2, y, 2.86), shade(stone, 1.1))
+            detail.box(0.56, 0.62, 0.22, (side * 2.2, y, 0), shade(stone, 0.8))
+            if (k + (side > 0)) % 2:
+                x = side * 1.92
+                detail.tube([(x, y - 0.26, 1.5), (x, y - 0.36, 1.86)], 0.03, INK, sides=5)
+                detail.ball(0.09, (x, y - 0.38, 1.97), WARM, scale=(1, 1, 1.5))
+                detail.cyl(0.05, 0.16, (x, y - 0.38, 2.04), WARM, r2=0.004, sides=5)
+        for k in range(5):  # des bougies au pied du mur
+            x, y = side * rng.uniform(1.75, 2.0), 1.8 + k * 4.1 + rng.uniform(-0.6, 0.6)
+            h = rng.uniform(0.1, 0.24)
+            detail.cyl(0.045, h, (x, y, 0), CREAM, sides=6)
+            detail.cyl(0.022, 0.08, (x, y, h), WARM, r2=0.003, sides=4)
+    # La voûte, et ses arcs de pierre.
+    arc = [(2.6 * math.cos(math.radians(a)), 3.0 + 1.25 * math.sin(math.radians(a))) for a in range(0, 181, 20)]
+    for (x0, z0), (x1, z1) in zip(arc, arc[1:]):
+        for i in range(5):
+            y0, y1 = i * CHUNK / 5, (i + 1) * CHUNK / 5
+            detail.poly([(x0, y0, z0), (x1, y0, z1), (x1, y1, z1), (x0, y1, z0)], shade(0x7D6C55, rng.uniform(0.85, 1.05)))
+    ribs = [(2.46 * math.cos(math.radians(a)), 2.96 + 1.1 * math.sin(math.radians(a))) for a in range(0, 181, 20)]
+    for k in range(4):
+        y = 0.4 + k * CHUNK / 4
+        detail.tube([(x, y, z) for x, z in ribs], 0.13, shade(stone, 0.95), sides=5)
+    if not variant:  # l'épitaphe, comme dans les vraies
+        for side in (-1, 1):
+            plate = Part("plate")
+            plate.box(1.7, 0.08, 1.5, (0, 0.04, 1.02), 0xD9CDB8)
+            for text, z in (("ICI", 2.1), ("REPOSE", 1.72), ("LA 3G", 1.34)):
+                write(plate, text, 0, z, 0.26, INK, y=-0.01)
+            detail.join(plate.moved((side * 2.3, 5.2, 0), -side * 90))
+    return [walk, line, detail]
+
+
+def crypt_end():
+    """Le fond de la galerie, noir, avec une petite lumière."""
+    p = Part("backdrop")
+    n = 20
+    for r, color in ((64, 0x1E1813), (30, 0x3A2C1C), (15, 0x8A6430), (6, 0xFFE3A0)):
+        ring = [(r * math.cos(2 * math.pi * k / n), 300 - r * 0.05, 6 + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        p.poly(ring, color)
+    return [[p]]
+
+
 # ---------------------------------------------------------------------------- objets
+
+
+def old_phone():
+    out = []
+    for color, screen in ((0x3B5F8F, 0xA9D66B), (0xC2483B, 0xA9D66B), (0xF2B632, 0x8FC95A)):
+        p = Part("body")
+        brick_phone(p, 0, 1.05, 0, 1.12, color, screen, lean=-10)
+        out.append([p])
+    return out
 
 
 def cloud_file():
@@ -250,10 +397,14 @@ def subway_token():
 MODELS = {
     "passages/bubbling-puddle": bubbling_puddle,
     "passages/subway-door": subway_door,
+    "passages/manhole": manhole,
     "passages/cloud-file": cloud_file,
     "passages/subway-token": subway_token,
+    "passages/old-phone": old_phone,
     "worlds/cloud": lambda: [cloud(0), cloud(1)],
     "worlds/cloud-horizon": cloud_horizon,
     "worlds/subway": lambda: [tunnel(0), tunnel(1)],
     "worlds/subway-horizon": tunnel_end,
+    "worlds/catacombs": lambda: [crypt(0), crypt(1)],
+    "worlds/catacombs-horizon": crypt_end,
 }

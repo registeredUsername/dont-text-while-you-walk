@@ -20,10 +20,17 @@ export const GLASS = new MeshLambertMaterial({
 /** URL → variantes du modèle (les nœuds racines du .glb). */
 const loaded = new Map<string, Object3D[]>();
 
-/** Charge les modèles manquants. Un échec est signalé, puis remplacé par un placeholder. */
-export async function loadModels(urls: Iterable<string>): Promise<void> {
+/**
+ * Charge les modèles manquants. Un échec est signalé, puis remplacé par un placeholder. `onProgress`
+ * reçoit la part déjà prête, de 0 à 1.
+ */
+export async function loadModels(
+  urls: Iterable<string>,
+  onProgress?: (part: number) => void,
+): Promise<void> {
   const loader = new GLTFLoader();
   const missing = [...new Set(urls)].filter((url) => !loaded.has(url));
+  let ready = 0;
   await Promise.all(
     missing.map(async (url) => {
       try {
@@ -35,6 +42,7 @@ export async function loadModels(urls: Iterable<string>): Promise<void> {
       } catch (error) {
         console.error(`Modèle 3D introuvable ou illisible : ${url}`, error);
       }
+      onProgress?.(++ready / missing.length);
     }),
   );
 }

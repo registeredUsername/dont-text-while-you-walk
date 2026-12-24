@@ -76,7 +76,11 @@ export class ResultScene extends Phaser.Scene {
       earned,
       before,
       news: isTest(data) ? [STRINGS.testMode] : this.newsSince(saved),
-      next: next && (() => this.play({ ...data, cityId: next.cityId, levelId: next.level.id })),
+      next: next
+        ? () => this.play({ ...data, cityId: next.cityId, levelId: next.level.id })
+        : arrived && isLast(this.content, level)
+          ? () => this.scene.start(SCENES.ending)
+          : undefined,
       replay: () => this.play(data),
       quit: () => this.quit(),
     });
@@ -143,6 +147,10 @@ export class ResultScene extends Phaser.Scene {
     this.scene.start(SCENES.menu);
   }
 }
+
+/** Après ce niveau, il n'y a plus que la fin. */
+const isLast = ({ levels }: GameContent, level: LevelDef): boolean =>
+  [...levels.keys()].at(-1) === level.id;
 
 /** Invincible ou départ avancé : rien n'est enregistré. */
 const isTest = ({ god, startDifficulty }: ResultData): boolean => god || startDifficulty > 0;

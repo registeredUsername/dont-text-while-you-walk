@@ -1,3 +1,5 @@
+import { typeset } from '@/i18n/typography';
+
 type Child = Node | string | number | false | null | undefined;
 
 /** Attributs HTML, plus `onclick`. Une valeur false, null ou undefined n'est pas posée. */
@@ -23,7 +25,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   }
   for (const child of children) {
     if (child === false || child === null || child === undefined) continue;
-    element.append(child instanceof Node ? child : String(child));
+    element.append(child instanceof Node ? child : typeset(String(child)));
   }
   return element;
 }
