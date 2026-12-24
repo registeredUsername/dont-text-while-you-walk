@@ -13,6 +13,13 @@ const MOUNT_SECONDS = 0.28;
 const STREAKS = { count: 42, width: 6.4, height: 3.4, depth: 16, length: 2.2, speed: 26 } as const;
 /** Épaisseur d'un trait (m). */
 const THIN = 0.02;
+const STREAK = new BoxGeometry(THIN, THIN, STREAKS.length);
+const STREAK_PAINT = new MeshBasicMaterial({
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.55,
+  depthWrite: false,
+});
 /** Pas de trait juste devant les yeux. */
 const CLEAR = 0.9;
 
@@ -22,11 +29,7 @@ export class Ride {
   /** « Moins de secousses » : sans traits de vitesse, et le guidon reste droit. */
   calm = false;
   private readonly bar = new Group();
-  private readonly streaks = new InstancedMesh(
-    new BoxGeometry(THIN, THIN, STREAKS.length),
-    new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }),
-    STREAKS.count,
-  );
+  private readonly streaks = new InstancedMesh(STREAK, STREAK_PAINT, STREAKS.count);
   private readonly lines = Array.from({ length: STREAKS.count }, () => {
     const side = Math.random() < 0.5 ? -1 : 1;
     return {
@@ -71,7 +74,6 @@ export class Ride {
 
   /** Rend la mémoire graphique propre à cette partie. */
   dispose(): void {
-    this.streaks.geometry.dispose();
     this.streaks.dispose();
   }
 }

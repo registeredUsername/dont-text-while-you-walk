@@ -25,6 +25,7 @@ import { WORLDS } from './street3d/streetSets';
 import { GAME_FONT } from './ui';
 
 const MAX_WARNINGS = 3;
+const COFFEE = 0x6b3a16;
 
 export interface StreetOptions {
   light?: Light;
@@ -60,6 +61,8 @@ export class StreetView {
   private readonly ride = new Ride();
   private readonly warnings: Phaser.GameObjects.Text[] = [];
   private readonly peripheralDim: Phaser.GameObjects.Rectangle;
+  /** Double expresso : le monde vu à travers une tasse. */
+  private readonly brew: Phaser.GameObjects.Rectangle;
   private cameraLane = 0;
   private eye: number = EYE.standing;
 
@@ -76,6 +79,11 @@ export class StreetView {
     this.gate = new ArrivalGate(arrival, ambience.glow);
     this.rain = ambience.rain ? new Rain() : undefined;
     this.here = this.city;
+    if (this.secret) {
+      // Dessiné une fois tout de suite, pour que le téléphone n'ait rien à préparer en y entrant.
+      this.show(this.secret);
+      this.stage.render();
+    }
     this.show(this.city);
     scene.events.once('shutdown', () => {
       this.stage.close();
@@ -89,6 +97,11 @@ export class StreetView {
       .rectangle(0, 0, VIEW.width, VIEW.height, 0x0b0c0e, 0)
       .setOrigin(0)
       .setDepth(1400);
+    this.brew = scene.add
+      .rectangle(0, 0, VIEW.width, VIEW.height, COFFEE)
+      .setOrigin(0)
+      .setDepth(1390)
+      .setAlpha(0);
     for (let k = 0; k < MAX_WARNINGS; k++) {
       this.warnings.push(
         scene.add
@@ -154,6 +167,8 @@ export class StreetView {
       deltaMs / 1000,
     );
     this.peripheralDim.setFillStyle(0x0b0c0e, this.dimming * absorbed);
+    const wired = state.boost?.id === 'espresso' ? 0.2 + 0.05 * Math.sin(state.time * 9) : 0;
+    this.brew.alpha += (wired - this.brew.alpha) * clamp(deltaMs / 120, 0, 1);
     this.here.scenery.update(state);
     this.gate.update(state);
     this.rain?.update(state.time, state.distance * METERS_PER_UNIT);

@@ -389,11 +389,12 @@ export class Simulation implements TutorialStage {
     const s = this.state;
     const { passage } = this;
     const horizon = Math.min(s.distance + this.config.viewDistance, this.lastObstacleAt);
+    // À l'allure normale : celle de la trottinette ne durera pas, et rien ne l'arrête.
     const planned = this.director.planObstacles(
       horizon,
       difficulty,
       s.obstacles,
-      s,
+      { distance: s.distance, speed: difficulty.speed },
       (z) => passage?.isClearedAt(z) ?? false,
     );
     for (const { def, lane, z } of planned) {

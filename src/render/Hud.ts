@@ -97,7 +97,7 @@ export class Hud {
   }
 
   /** Ce qui ne dure pas : `ratio` = part du temps qu'il reste. Sans argument, rien à montrer. */
-  countdownTo(timer?: { label: string; color: number; ratio: number }): void {
+  showTimer(timer?: { label: string; color: number; ratio: number }): void {
     const g = this.timer.clear();
     this.timerLabel.setText(timer?.label ?? '');
     if (!timer) return;

@@ -88,8 +88,8 @@ export const GAME_CONFIG = {
     /** En mode infini : distance avant le premier, puis entre deux (u). */
     first: [420, 700],
     every: [1300, 1800],
-    /** La rue se vide autour du passage (u avant, u après). */
-    clear: [20, 16],
+    /** La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. */
+    clear: [20, 26],
     /** Distances (u) où le réseau perd une barre. */
     signal: [320, 210, 110],
     /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */

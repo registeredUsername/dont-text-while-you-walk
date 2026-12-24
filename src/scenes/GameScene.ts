@@ -136,7 +136,7 @@ export class GameScene extends Phaser.Scene {
     this.street.update(state, delta);
     this.phone.update(state, delta);
     this.hud.update(state, this.sim.multiplier);
-    this.hud.countdownTo(this.timer());
+    this.hud.showTimer(this.timer());
     this.tutorial.update(state, delta);
     this.debug?.update(this.sim);
     this.updateMusic();
@@ -408,6 +408,7 @@ export class GameScene extends Phaser.Scene {
           this.hud.popup(Phaser.Math.RND.pick([...STRINGS.swept]), cx, VIEW.height * 0.5);
           break;
         case 'bounced':
+          this.hud.popup(STRINGS.bounce, cx, VIEW.height * 0.4, '#4fc3e8', 72);
           this.street.splash();
           playSfx('bounce');
           vibrate('medium');

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { BoostId } from '@/content/schemas';
 import { accessOf, BOOSTS, emptyProgress, recordLevel, type Star } from '@/core/progress';
+import { formsWall } from '@/core/Director';
 import { Simulation } from '@/core/Simulation';
 import type { SimulationOptions } from '@/core/types';
 import { content, QUIET, raisePhone, run } from './helpers';
@@ -101,6 +102,26 @@ describe('la trottinette', () => {
     expect(events.some((e) => e.type === 'collision')).toBe(false);
     expect(sim.state.lives).toBe(GAME_CONFIG.player.lives);
     expect(sim.state.stats.collisions).toBe(0);
+  });
+
+  it('ne laisse pas derrière elle une rue infranchissable', () => {
+    // Les obstacles sont prévus à l'allure de la marche : c'est à cette allure qu'on les croisera.
+    for (let seed = 1; seed <= 12; seed++) {
+      const sim = new Simulation(content, 'new-york', seed, GAME_CONFIG, {
+        god: true,
+        startDifficulty: 0.8,
+      });
+      for (let k = 0; k < 6; k++) {
+        run(sim, 4);
+        sim.spawnObstacle('scooter', sim.state.lane, 0.1);
+        run(sim, GAME_CONFIG.boosts.scooter.seconds + 0.1);
+        const { obstacles, distance, speed } = sim.state;
+        const ahead = obstacles.filter((o) => !o.resolved);
+        expect(formsWall(ahead, { distance, speed }, GAME_CONFIG.lanes), `graine ${seed}`).toBe(
+          false,
+        );
+      }
+    }
   });
 
   it('va plus vite, et laisse un instant de répit en descendant', () => {

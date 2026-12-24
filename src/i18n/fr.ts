@@ -64,6 +64,8 @@ export const STRINGS = {
   },
   /** Ceux qu'on bouscule en trottinette. */
   swept: ['Pardon !', 'Désolé !', 'Oups !', 'Excusez-moi !'],
+  /** Sur la flaque de Genève. */
+  bounce: 'Boing !',
   bonus: {
     kicker: 'Passage secret',
     goal: 'Ramasse tout ce que tu peux.',

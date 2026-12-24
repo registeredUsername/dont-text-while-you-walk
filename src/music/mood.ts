@@ -39,6 +39,9 @@ export const MENU_MOOD: Mood = {
 /** La rue, quand on est encore chez soi. */
 export const behindDoor = (mood: Mood): Mood => ({ ...mood, street: 0.45, muffle: 1 });
 
+/** Ce que les boosts font au tempo. */
+const BOOST_PACE = { none: 0, airplane: 0, espresso: -1.3, scooter: 0.45 } as const;
+
 /** Le stress ne s'entend qu'à partir de ce niveau de la jauge. */
 const CALM_STRESS = 0.3;
 
@@ -49,7 +52,7 @@ export function moodOf(state: GameState, multiplier: number): Mood {
   }
   const phone = state.phone.progress;
   const mood: Mood = {
-    pace: state.difficulty,
+    pace: state.difficulty + BOOST_PACE[state.boost?.id ?? 'none'],
     street: 1 - 0.45 * phone,
     muffle: 0.85 * phone,
     ringtone: phone,
