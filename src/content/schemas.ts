@@ -14,8 +14,32 @@ export const SIMULTANEOUS_DZ = 4;
 const id = z.string().regex(/^[a-z0-9-]+$/, 'identifiant : minuscules, chiffres et tirets');
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'couleur au format #rrggbb');
 
-/** Gestes qu'une notification peut attendre. */
-export const answerGestureSchema = z.enum(['swipeLeft', 'swipeRight', 'tap', 'longPress']);
+/** Gestes que le module input reconnaît. */
+export const gestureSchema = z.enum([
+  'swipeLeft',
+  'swipeRight',
+  'swipeUp',
+  'swipeDown',
+  'tap',
+  'longPress',
+]);
+
+/**
+ * Réponses qu'une notification peut attendre. Trois ne sont pas de simples gestes, et c'est le
+ * cœur qui les juge :
+ * - swipeDown : ranger le téléphone ;
+ * - doubleTap : deux taps rapprochés ;
+ * - code : recopier un code, chiffre par chiffre, sur le pavé affiché.
+ */
+export const answerGestureSchema = z.enum([
+  'swipeLeft',
+  'swipeRight',
+  'swipeDown',
+  'tap',
+  'doubleTap',
+  'longPress',
+  'code',
+]);
 
 export const obstacleSchema = z
   .object({
@@ -82,6 +106,8 @@ export const notificationSchema = z.object({
   expected: answerGestureSchema,
   /** Aide affichée sur la carte (utile au début, à retirer plus tard). */
   hint: z.string().optional(),
+  /** Photo affichée sur la carte : une clé de src/render/assetManifest.ts. */
+  image: z.string().min(1).optional(),
   /** Durée de vie en secondes en début de partie. */
   ttl: z.number().positive(),
   points: z.number().int().min(0),
@@ -141,9 +167,25 @@ export const citySchema = z.object({
   notifications: z.array(id).min(1),
 });
 
+/** Une étape du tutoriel : quelque chose arrive, le joueur apprend le geste qui va avec. */
+export const tutorialStepSchema = z.object({
+  id,
+  /** Ce qu'il faut faire, en quelques mots. Le geste, lui, est montré par un doigt animé. */
+  caption: z.string().min(1),
+  /** avoid = éviter l'obstacle, raise / lower = lever / baisser le téléphone, answer = répondre. */
+  goal: z.enum(['avoid', 'raise', 'answer', 'lower']),
+  /** Gestes acceptés pendant l'étape, dans l'ordre où le doigt les montre. */
+  gestures: z.array(gestureSchema).min(1),
+  /** Obstacle ou message qui arrive au début de l'étape. Sinon, celui de l'étape d'avant reste. */
+  obstacle: id.optional(),
+  notification: id.optional(),
+});
+
+export type Gesture = z.infer<typeof gestureSchema>;
 export type AnswerGesture = z.infer<typeof answerGestureSchema>;
 export type ObstacleDef = z.infer<typeof obstacleSchema>;
 export type NotificationDef = z.infer<typeof notificationSchema>;
 export type PatternDef = z.infer<typeof patternSchema>;
 export type CityDef = z.infer<typeof citySchema>;
 export type Lane = z.infer<typeof laneSchema>;
+export type TutorialStepDef = z.infer<typeof tutorialStepSchema>;

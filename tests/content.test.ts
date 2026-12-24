@@ -78,3 +78,24 @@ describe('validation saut / accroupi', () => {
     expect(() => parseContent({ ...RAW_CONTENT, cities })).toThrow(/« duck » et un « jump »/);
   });
 });
+
+describe('validation du tutoriel', () => {
+  type RawStep = { gestures: string[]; obstacle?: string };
+  const withStep = (index: number, change: Partial<RawStep>) => {
+    const tutorial = structuredClone(RAW_CONTENT.tutorial) as RawStep[];
+    Object.assign(tutorial[index]!, change);
+    return { ...RAW_CONTENT, tutorial };
+  };
+
+  it('signale une étape impossible à réussir avec ses gestes', () => {
+    expect(() => parseContent(withStep(1, { gestures: ['tap'] }))).toThrow(
+      /étape « duck » : impossible à réussir sans le geste swipeDown/,
+    );
+  });
+
+  it('signale un obstacle inconnu', () => {
+    expect(() => parseContent(withStep(0, { obstacle: 'licorne' }))).toThrow(
+      /étape « dodge » : obstacle inconnu « licorne »/,
+    );
+  });
+});

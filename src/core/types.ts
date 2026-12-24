@@ -1,7 +1,7 @@
-import type { NotificationDef, ObstacleDef } from '@/content/schemas';
+import type { Gesture, NotificationDef, ObstacleDef, TutorialStepDef } from '@/content/schemas';
 
 /** Gestes reconnus par le module input. Le cœur décide de leur sens selon l'état du téléphone. */
-export type Gesture = 'swipeLeft' | 'swipeRight' | 'swipeUp' | 'swipeDown' | 'tap' | 'longPress';
+export type { Gesture };
 
 export type PhonePosition = 'down' | 'raising' | 'up' | 'lowering';
 
@@ -23,6 +23,30 @@ export interface NotificationInstance {
   /** Durée de vie totale et restante (s). */
   ttl: number;
   remaining: number;
+  /** Instant du dernier tap resté sans suite (s) : le premier d'un double tap. */
+  tappedAt: number;
+  /** Le code à recopier, si c'est la réponse attendue. */
+  code?: CodeEntry;
+}
+
+/** Un code à recopier sur le pavé affiché. */
+export interface CodeEntry {
+  /** Chiffres à taper, dans l'ordre. */
+  digits: readonly string[];
+  /** Touches du pavé, dans l'ordre d'affichage. */
+  keys: readonly string[];
+  /** Nombre de chiffres déjà tapés. Baisser le téléphone ne les efface pas. */
+  typed: number;
+}
+
+/** L'étape du tutoriel en cours, pour l'affichage. */
+export interface TutorialState {
+  step: TutorialStepDef;
+  /** Rang de l'étape (à partir de 0), et nombre d'étapes. */
+  index: number;
+  count: number;
+  /** C'est le moment de montrer le geste : la rue s'est presque arrêtée. */
+  prompt: boolean;
 }
 
 export interface GameStats {
@@ -75,6 +99,15 @@ export interface GameState {
   perfectStreak: number;
   stats: GameStats;
   over: boolean;
+
+  /** En pause : plus rien n'avance et les gestes sont ignorés. */
+  paused: boolean;
+  /** Compte à rebours avant la reprise (s). 0 quand la partie tourne. */
+  resumeIn: number;
+  /** null une fois le tutoriel fini, ou sans tutoriel. */
+  tutorial: TutorialState | null;
+  /** Quand et où la vraie partie a commencé : ce qui précède (le tutoriel) ne compte pas. */
+  runStart: { time: number; distance: number };
 }
 
 /** Événements émis par la simulation à chaque pas. Le rendu s'en sert pour le feedback. */
@@ -93,6 +126,8 @@ export type GameEvent =
       correct: boolean;
       points: number;
     }
+  /** Un pas vers la réponse : premier tap d'un « j'aime », chiffre juste ou faux d'un code. */
+  | { type: 'answerProgress'; notification: NotificationInstance; correct: boolean }
   | { type: 'notificationExpired'; notification: NotificationInstance }
   | { type: 'notificationOverflow' }
   | { type: 'stressOverflow' }
@@ -100,6 +135,8 @@ export type GameEvent =
   | { type: 'nearMiss'; obstacle: ObstacleInstance; points: number }
   | { type: 'pickup'; obstacle: ObstacleInstance }
   | { type: 'lifeGained' }
+  | { type: 'tutorialStepDone'; step: TutorialStepDef }
+  | { type: 'tutorialEnded'; skipped: boolean }
   | { type: 'gameOver' };
 
 export interface SimulationOptions {
@@ -110,4 +147,6 @@ export interface SimulationOptions {
    * seconde). Pour tester les situations chargées sans attendre.
    */
   startDifficulty?: number;
+  /** Commence par le tutoriel. La vraie partie démarre quand il se termine. */
+  tutorial?: boolean;
 }

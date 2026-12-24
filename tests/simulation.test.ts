@@ -1,25 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_CONFIG, type GameConfig } from '@/config/gameConfig';
-import { loadContent } from '@/content/loadContent';
+import { GAME_CONFIG } from '@/config/gameConfig';
 import { Simulation } from '@/core/Simulation';
-import type { GameEvent, Gesture } from '@/core/types';
-
-const content = loadContent();
-const DT = GAME_CONFIG.fixedDt;
-
-/** Config sans apparitions automatiques : chaque test place ce dont il a besoin. */
-const QUIET: GameConfig = { ...GAME_CONFIG, firstObstacleAt: 1e9, firstNotificationAfter: 1e9 };
-
-function run(sim: Simulation, seconds: number): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let i = 0; i < Math.round(seconds / DT); i++) events.push(...sim.step(DT));
-  return events;
-}
-
-function raisePhone(sim: Simulation): void {
-  sim.handleGesture('swipeUp');
-  run(sim, GAME_CONFIG.phone.transitionSeconds + 0.05);
-}
+import type { Gesture } from '@/core/types';
+import { content, DT, QUIET, raisePhone, run } from './helpers';
 
 describe('Simulation : téléphone et couloirs', () => {
   it('change de couloir téléphone baissé', () => {

@@ -5,9 +5,12 @@ import type { CityDef, NotificationDef, ObstacleDef } from '@/content/schemas';
 import { Director } from './Director';
 import { difficultyAt } from './difficulty';
 import { Rng } from './rng';
+import { Tutorial, type TutorialStage } from './Tutorial';
 import type {
+  CodeEntry,
   GameEvent,
   GameState,
+  GameStats,
   Gesture,
   NotificationInstance,
   ObstacleInstance,
@@ -16,6 +19,18 @@ import type {
 
 /** Les obstacles dépassés sont gardés un instant pour l'animation, puis supprimés. */
 const OBSTACLE_CLEANUP_BEHIND = 6;
+const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
+
+const emptyStats = (): GameStats => ({
+  notificationsAnswered: 0,
+  notificationsWrong: 0,
+  notificationsMissed: 0,
+  collisions: 0,
+  collisionsByObstacle: {},
+  nearMisses: 0,
+  pickups: 0,
+  screenTime: 0,
+});
 
 /**
  * Toute la logique d'une partie, sans affichage.
@@ -26,11 +41,12 @@ const OBSTACLE_CLEANUP_BEHIND = 6;
  *   const events = sim.step(1 / 60);       // à chaque pas de temps fixe
  *   render(sim.state, events);
  */
-export class Simulation {
+export class Simulation implements TutorialStage {
   readonly state: GameState;
   readonly city: CityDef;
-  private readonly rng: Rng;
-  private readonly director: Director;
+  private rng: Rng;
+  private director: Director;
+  private tutorial: Tutorial | undefined;
   private readonly events: GameEvent[] = [];
   private nextUid = 1;
   private readonly startDifficulty: number;
@@ -46,16 +62,9 @@ export class Simulation {
     if (!city) throw new Error(`Ville inconnue : ${cityId}`);
     this.city = city;
     this.rng = new Rng(seed);
-    this.director = new Director(
-      content,
-      city,
-      this.rng,
-      config.lanes,
-      config.firstObstacleAt,
-      config.firstNotificationAfter,
-    );
+    this.director = this.createDirector(0);
     this.startDifficulty = Math.min(1, Math.max(0, options.startDifficulty ?? 0));
-    const difficulty = difficultyAt(city, 0, this.startDifficulty);
+    const difficulty = difficultyAt(city, 0, options.tutorial ? 0 : this.startDifficulty);
     this.state = {
       seed,
       cityId,
@@ -77,18 +86,17 @@ export class Simulation {
       score: 0,
       combo: 0,
       perfectStreak: 0,
-      stats: {
-        notificationsAnswered: 0,
-        notificationsWrong: 0,
-        notificationsMissed: 0,
-        collisions: 0,
-        collisionsByObstacle: {},
-        nearMisses: 0,
-        pickups: 0,
-        screenTime: 0,
-      },
+      stats: emptyStats(),
       over: false,
+      paused: false,
+      resumeIn: 0,
+      tutorial: null,
+      runStart: { time: 0, distance: 0 },
     };
+    if (options.tutorial && content.tutorial.length > 0) {
+      this.tutorial = new Tutorial(content.tutorial, config, this);
+      this.state.tutorial = this.tutorial.view(1);
+    }
   }
 
   // ---------------------------------------------------------------- gestes
@@ -100,7 +108,7 @@ export class Simulation {
    */
   handleGesture(gesture: Gesture): void {
     const s = this.state;
-    if (s.over) return;
+    if (!this.listensTo(gesture)) return;
 
     switch (s.phone.position) {
       case 'down':
@@ -111,8 +119,11 @@ export class Simulation {
         else if (gesture === 'tap') this.jump();
         break;
       case 'up':
-        if (gesture === 'swipeDown') this.setPhone('lowering');
-        else if (gesture !== 'swipeUp') this.answer(gesture);
+        if (gesture === 'swipeDown') {
+          // « Batterie faible » : ranger le téléphone est justement la bonne réponse.
+          if (s.notifications[0]?.def.expected === 'swipeDown') this.answer(gesture);
+          this.setPhone('lowering');
+        } else if (gesture !== 'swipeUp') this.answer(gesture);
         break;
       case 'raising':
         // Changer d'avis pendant l'animation est permis.
@@ -124,32 +135,102 @@ export class Simulation {
     }
   }
 
+  /**
+   * Touche du pavé affiché sous un code à recopier. Un chiffre juste reste acquis, même si on
+   * baisse le téléphone entre-temps. Un chiffre faux efface tout, casse le combo et stresse.
+   */
+  pressKey(key: string): void {
+    const s = this.state;
+    const top = s.notifications[0];
+    if (!this.listensTo('tap') || s.phone.position !== 'up' || !top?.code) return;
+    const { code } = top;
+    const correct = code.digits[code.typed] === key;
+    if (correct) {
+      code.typed += 1;
+    } else {
+      code.typed = 0;
+      this.penalize(top.def.stressOnWrong);
+    }
+    if (code.typed === code.digits.length) this.settle(top, 'tap', true);
+    else this.events.push({ type: 'answerProgress', notification: top, correct });
+    this.checkStress();
+  }
+
+  // ---------------------------------------------------------------- pause et tutoriel
+
+  /** Fige la partie : plus rien n'avance, et les gestes sont ignorés. */
+  pause(): void {
+    const s = this.state;
+    if (s.over) return;
+    s.paused = true;
+    s.resumeIn = 0;
+  }
+
+  /** Relance la partie, après un compte à rebours pour se remettre en position. */
+  resume(): void {
+    const s = this.state;
+    if (!s.paused) return;
+    s.paused = false;
+    s.resumeIn = this.config.pause.resumeSeconds;
+  }
+
+  /** Abandonne le tutoriel : la vraie partie commence tout de suite. */
+  skipTutorial(): void {
+    if (this.tutorial) this.beginRun(true);
+  }
+
+  /** Le joueur éviterait-il cet obstacle s'il l'atteignait maintenant ? */
+  avoids(obstacle: ObstacleInstance): boolean {
+    const s = this.state;
+    const inLane = this.occupies(obstacle, s.lane);
+    switch (obstacle.def.response) {
+      case 'duck':
+        return s.duckRemaining > 0;
+      case 'jump':
+        return s.jumpRemaining > 0 || !inLane;
+      default:
+        return !inLane;
+    }
+  }
+
   // ---------------------------------------------------------------- boucle
 
   /**
-   * Avance la partie de `dt` secondes. Renvoie les événements survenus depuis le pas
+   * Avance la partie de `elapsed` secondes. Renvoie les événements survenus depuis le pas
    * précédent (y compris ceux déclenchés par les gestes).
    */
-  step(dt: number): GameEvent[] {
+  step(elapsed: number): GameEvent[] {
     const s = this.state;
-    if (s.over) return this.flushEvents();
+    if (s.over || s.paused) return this.flushEvents();
+    if (s.resumeIn > 0) {
+      s.resumeIn = Math.max(0, s.resumeIn - elapsed);
+      return this.flushEvents();
+    }
 
-    const difficulty = difficultyAt(this.city, s.time, this.startDifficulty);
+    // Le tutoriel peut ralentir la rue. La main, elle, lève et baisse le téléphone à son rythme.
+    const pace = this.tutorial?.pace(elapsed) ?? 1;
+    const dt = elapsed * pace;
+    this.updatePhone(elapsed);
+
+    const difficulty = this.tutorial
+      ? difficultyAt(this.city, 0)
+      : difficultyAt(this.city, s.time - s.runStart.time, this.startDifficulty);
     s.time += dt;
     s.difficulty = difficulty.t;
     s.speed = difficulty.speed;
     s.distance += s.speed * dt;
     s.score += s.speed * dt * this.config.score.pointsPerUnit;
 
-    this.updatePhone(dt);
     s.duckRemaining = Math.max(0, s.duckRemaining - dt);
     s.jumpRemaining = Math.max(0, s.jumpRemaining - dt);
     s.invulnerableRemaining = Math.max(0, s.invulnerableRemaining - dt);
 
     // Obstacles : apparition, déplacement, passage à hauteur du joueur.
-    const horizon = s.distance + this.config.viewDistance;
-    for (const planned of this.director.planObstacles(horizon, difficulty, s.obstacles, s)) {
-      this.addObstacle(planned.def, planned.lane, planned.z);
+    if (!this.tutorial) {
+      const horizon = s.distance + this.config.viewDistance;
+      for (const planned of this.director.planObstacles(horizon, difficulty, s.obstacles, s)) {
+        this.addObstacle(planned.def, planned.lane, planned.z);
+      }
     }
     for (const obstacle of s.obstacles) {
       obstacle.z -= obstacle.def.speed * dt;
@@ -158,9 +239,11 @@ export class Simulation {
     s.obstacles = s.obstacles.filter((o) => o.z > s.distance - OBSTACLE_CLEANUP_BEHIND);
 
     // Notifications : arrivée, expiration, stress.
-    const incoming = this.director.tickNotifications(dt, difficulty);
+    const incoming = this.tutorial ? null : this.director.tickNotifications(dt, difficulty);
     if (incoming) this.pushNotification(incoming, difficulty.ttlScale);
     this.updateNotifications(dt);
+
+    if (this.tutorial) this.followTutorial(this.tutorial, pace);
 
     if (s.lives <= 0) {
       s.over = true;
@@ -201,6 +284,55 @@ export class Simulation {
     const out = [...this.events];
     this.events.length = 0;
     return out;
+  }
+
+  private createDirector(from: number): Director {
+    const { lanes, firstObstacleAt, firstNotificationAfter } = this.config;
+    return new Director(
+      this.content,
+      this.city,
+      this.rng,
+      lanes,
+      from + firstObstacleAt,
+      firstNotificationAfter,
+    );
+  }
+
+  /** Les gestes ne comptent que si la partie tourne, et que le tutoriel les attend. */
+  private listensTo(gesture: Gesture): boolean {
+    const { over, paused, resumeIn } = this.state;
+    return !over && !paused && resumeIn === 0 && (this.tutorial?.accepts(gesture) ?? true);
+  }
+
+  private followTutorial(tutorial: Tutorial, pace: number): void {
+    if (tutorial.achieved && tutorial.step) {
+      this.events.push({ type: 'tutorialStepDone', step: tutorial.step });
+      tutorial.next();
+      pace = tutorial.pace(0);
+    }
+    this.state.tutorial = tutorial.view(pace);
+    if (!tutorial.step) this.beginRun(false);
+  }
+
+  /**
+   * Fin du tutoriel. Tout repart de zéro sauf la position : même graine, avec ou sans tutoriel,
+   * même partie.
+   */
+  private beginRun(skipped: boolean): void {
+    const s = this.state;
+    this.tutorial = undefined;
+    s.tutorial = null;
+    s.obstacles = s.obstacles.filter((o) => o.resolved);
+    s.notifications = [];
+    s.stress = 0;
+    s.score = 0;
+    s.combo = 0;
+    s.perfectStreak = 0;
+    s.stats = emptyStats();
+    s.runStart = { time: s.time, distance: s.distance };
+    this.rng = new Rng(s.seed);
+    this.director = this.createDirector(s.distance);
+    this.events.push({ type: 'tutorialEnded', skipped });
   }
 
   private setPhone(position: 'raising' | 'lowering'): void {
@@ -256,9 +388,28 @@ export class Simulation {
 
   private answer(gesture: Gesture): void {
     const s = this.state;
-    const top = s.notifications.shift();
+    const top = s.notifications[0];
     if (!top) return;
-    const correct = top.def.expected === gesture;
+    const { expected } = top.def;
+    // Code à recopier : un tap à côté des touches, ou qui s'attarde, ne compte pas.
+    if (expected === 'code' && (gesture === 'tap' || gesture === 'longPress')) return;
+    if (expected === 'doubleTap' && gesture === 'tap') {
+      const quick = s.time - top.tappedAt <= this.config.answers.doubleTapSeconds;
+      if (quick) this.settle(top, gesture, true);
+      else {
+        // Le premier des deux taps, ou un second trop tardif : on attend la suite.
+        top.tappedAt = s.time;
+        this.events.push({ type: 'answerProgress', notification: top, correct: true });
+      }
+      return;
+    }
+    this.settle(top, gesture, expected === gesture);
+  }
+
+  /** La notification du dessus est réglée, bien ou mal. */
+  private settle(top: NotificationInstance, gesture: Gesture, correct: boolean): void {
+    const s = this.state;
+    s.notifications.shift();
     let points = 0;
     if (correct) {
       s.combo += 1;
@@ -269,13 +420,19 @@ export class Simulation {
       const healEvery = this.config.healEveryPerfectNotifications;
       if (s.perfectStreak % healEvery === 0) this.gainLife();
     } else {
-      s.stress += top.def.stressOnWrong;
-      s.combo = 0;
-      s.perfectStreak = 0;
+      this.penalize(top.def.stressOnWrong);
       s.stats.notificationsWrong += 1;
     }
     this.events.push({ type: 'notificationAnswered', notification: top, gesture, correct, points });
     this.checkStress();
+  }
+
+  /** Une erreur : du stress, et le combo repart de zéro. */
+  private penalize(stress: number): void {
+    const s = this.state;
+    s.stress += stress;
+    s.combo = 0;
+    s.perfectStreak = 0;
   }
 
   private addObstacle(def: ObstacleDef, lane: number, z: number): ObstacleInstance {
@@ -297,15 +454,7 @@ export class Simulation {
       if (this.occupies(obstacle, s.lane)) this.collect(obstacle);
       return;
     }
-
-    const inLane = this.occupies(obstacle, s.lane);
-    const avoided =
-      def.response === 'duck'
-        ? s.duckRemaining > 0
-        : def.response === 'jump'
-          ? s.jumpRemaining > 0 || !inLane
-          : !inLane;
-    if (!avoided) {
+    if (!this.avoids(obstacle)) {
       this.hit(obstacle);
       return;
     }
@@ -372,10 +521,19 @@ export class Simulation {
       text: this.rng.pick(def.texts),
       ttl,
       remaining: ttl,
+      tappedAt: -Infinity,
+      ...(def.expected === 'code' ? { code: this.drawCode() } : {}),
     };
     s.notifications.push(notification);
     this.events.push({ type: 'notificationArrived', notification });
     return notification;
+  }
+
+  /** Un code au hasard, et un pavé qui contient ses chiffres et quelques intrus. */
+  private drawCode(): CodeEntry {
+    const { codeDigits, codeKeys } = this.config.answers;
+    const keys = this.rng.shuffle(DIGITS).slice(0, codeKeys);
+    return { digits: this.rng.shuffle(keys).slice(0, codeDigits), keys, typed: 0 };
   }
 
   private updateNotifications(dt: number): void {
@@ -385,9 +543,7 @@ export class Simulation {
     if (expired.length > 0) {
       s.notifications = s.notifications.filter((n) => n.remaining > 0);
       for (const n of expired) {
-        s.stress += n.def.stressOnExpire;
-        s.combo = 0;
-        s.perfectStreak = 0;
+        this.penalize(n.def.stressOnExpire);
         s.stats.notificationsMissed += 1;
         this.events.push({ type: 'notificationExpired', notification: n });
       }

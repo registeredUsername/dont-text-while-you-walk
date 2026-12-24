@@ -104,11 +104,12 @@
     "id": "friend-photo",
     "category": "social",
     "sender": "Lou",
-    "texts": ["A publié une photo de son brunch", "T'a identifié·e sur une photo de 2009"],
-    "expected": "tap",
-    "hint": "tap : liker",
-    "ttl": 6,
-    "points": 15,
+    "texts": ["Mon café du matin. Encore.", "Latte art, jour 214", "Café > tout le reste"],
+    "image": "photo.coffee",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
     "difficulty": 2
   },
   {
@@ -133,5 +134,137 @@
     "points": 25,
     "difficulty": 3,
     "stressOnExpire": 2
+  },
+  {
+    "id": "friend-dog",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Monsieur Saucisse, photo n° 412", "Qui est le plus beau ? C'est lui."],
+    "image": "photo.dog",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "granny-photo",
+    "category": "family",
+    "sender": "Mamie",
+    "texts": ["J'AI RÉUSSI À ENVOYER UNE PHOTO", "C'EST MOI SUR LA PHOTO ?"],
+    "image": "photo.granny",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 25,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "login-code",
+    "category": "system",
+    "sender": "Code de sécurité",
+    "texts": [
+      "Recopie-le pour prouver que c'est toi",
+      "Connexion depuis un grille-pain. C'est toi ?",
+      "Pour lire ton message, prouve que tu existes"
+    ],
+    "expected": "code",
+    "hint": "recopie le code",
+    "ttl": 10,
+    "points": 40,
+    "difficulty": 3,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "battery-low",
+    "category": "system",
+    "sender": "Batterie faible",
+    "texts": ["5 %. Range ce téléphone !", "3 %. Mode éco : regarde devant toi."],
+    "expected": "swipeDown",
+    "hint": "↓ ranger",
+    "ttl": 6,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ex-message",
+    "category": "dating",
+    "sender": "L'ex",
+    "texts": ["Coucou, ça va ? 😊", "J'ai retrouvé ton pull", "On peut parler ?"],
+    "expected": "swipeLeft",
+    "hint": "← ignorer",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "voice-message",
+    "category": "social",
+    "sender": "Lou",
+    "texts": ["Message vocal (6 min 42)", "Message vocal (11 min 08) : « bref »"],
+    "expected": "longPress",
+    "hint": "appui long : écouter",
+    "ttl": 7,
+    "points": 25,
+    "difficulty": 3
+  },
+  {
+    "id": "step-goal",
+    "category": "system",
+    "sender": "Appli Santé",
+    "texts": [
+      "10 000 pas, dont 9 000 sans regarder devant toi",
+      "Bravo, tu marches ! Continue de marcher."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 15,
+    "difficulty": 2
+  },
+  {
+    "id": "survey",
+    "category": "spam",
+    "sender": "Votre avis compte",
+    "texts": ["Notez votre trottoir de 1 à 5", "Que pensez-vous de notre dernier sondage ?"],
+    "expected": "swipeLeft",
+    "hint": "← jamais",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "fondue-night",
+    "category": "social",
+    "sender": "Groupe Fondue",
+    "texts": ["Fondue samedi, tu viens ?", "On est cinq, il manque le pain. Et toi."],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "rooftop-party",
+    "category": "social",
+    "sender": "Groupe Rooftop",
+    "texts": ["Ce soir, 38e étage, tu viens ?", "L'ascenseur est en panne. Tu viens quand même ?"],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "tutorial-mom",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Tu viens dimanche ? Glisse à droite pour me dire oui !"],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 30,
+    "points": 10,
+    "difficulty": 1
   }
 ]

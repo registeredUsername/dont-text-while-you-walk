@@ -33,4 +33,12 @@ describe('Rng', () => {
       if (rng.weighted(['a', 'b'], (x) => (x === 'a' ? 9 : 1)) === 'a') heavy++;
     expect(heavy).toBeGreaterThan(800);
   });
+
+  it('mélange sans perdre ni toucher la liste', () => {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8];
+    const shuffled = new Rng(5).shuffle(items);
+    expect(shuffled).not.toEqual(items);
+    expect([...shuffled].sort()).toEqual(items);
+    expect(items).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
 });
