@@ -39,6 +39,6 @@ export default defineConfig({
   plugins: [qrcode()],
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 2000, // Phaser pèse ~1,5 Mo, c'est normal.
+    chunkSizeWarningLimit: 2500, // Phaser pèse ~1,5 Mo et three.js ~0,6 Mo, c'est normal.
   },
 });

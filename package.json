@@ -29,12 +29,14 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.2",
     "phaser": "^4.2.1",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.2",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
+    "@types/three": "^0.187.0",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",

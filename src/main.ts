@@ -9,7 +9,8 @@ import './style.css';
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#1d1f24',
+  // La rue est dessinée par three.js sous ce canvas (voir src/render/street3d/Stage.ts).
+  transparent: true,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

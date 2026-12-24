@@ -3,11 +3,11 @@
   "name": "New York",
   "description": "Avenues bondées, food trucks et touristes. Ça va vite.",
   "colors": {
-    "sky": "#d9c8a0",
-    "skyline": "#3b3f4a",
-    "sidewalk": "#9a9590",
-    "road": "#4a4c50",
-    "laneLine": "#e8c547"
+    "sky": "#f8dcae",
+    "skyline": "#d9a58f",
+    "sidewalk": "#cfc6b9",
+    "road": "#74777f",
+    "laneLine": "#fff0b8"
   },
   "curve": {
     "rampSeconds": 120,

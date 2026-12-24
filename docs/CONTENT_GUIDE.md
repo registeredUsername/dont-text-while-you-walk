@@ -63,19 +63,21 @@ Dans `obstacles.json` :
 }
 ```
 
-| Champ      | Valeurs                                                                                                             | Rôle                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `kind`     | `hazard` ou `pickup`                                                                                                | à éviter ou à ramasser                                                             |
-| `response` | `dodge` (changer de couloir), `duck` (se baisser), `jump` (sauter, ou contourner si largeur < 3), `collect` (bonus) |                                                                                    |
-| `width`    | 1 ou 2 pour `dodge`, 3 pour `duck`, 1 à 3 pour `jump`                                                               | couloirs occupés                                                                   |
-| `speed`    | u/s, 0 = immobile                                                                                                   | vitesse propre vers le joueur                                                      |
-| `assetKey` | clé                                                                                                                 | doit exister dans `src/render/assetManifest.ts` (couleur et taille du placeholder) |
-| `warning`  | texte (optionnel)                                                                                                   | alerte affichée quand on a le téléphone levé                                       |
-| `damage`   | entier (défaut 1)                                                                                                   | vies perdues                                                                       |
-| `effect`   | `{ "heal": 1, "stress": -5, "score": 50 }`                                                                          | effet d'un bonus                                                                   |
+| Champ      | Valeurs                                                                                                             | Rôle                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `kind`     | `hazard` ou `pickup`                                                                                                | à éviter ou à ramasser                                                     |
+| `response` | `dodge` (changer de couloir), `duck` (se baisser), `jump` (sauter, ou contourner si largeur < 3), `collect` (bonus) |                                                                            |
+| `width`    | 1 ou 2 pour `dodge`, 3 pour `duck`, 1 à 3 pour `jump`                                                               | couloirs occupés                                                           |
+| `speed`    | u/s, 0 = immobile                                                                                                   | vitesse propre vers le joueur                                              |
+| `assetKey` | clé                                                                                                                 | doit exister dans `src/render/assetManifest.ts` (placeholder ou modèle 3D) |
+| `warning`  | texte (optionnel)                                                                                                   | alerte affichée quand on a le téléphone levé                               |
+| `damage`   | entier (défaut 1)                                                                                                   | vies perdues                                                               |
+| `effect`   | `{ "heal": 1, "stress": -5, "score": 50 }`                                                                          | effet d'un bonus                                                           |
 
 Ajouter l'entrée correspondante dans `src/render/assetManifest.ts` (une ligne : couleur, largeur,
-hauteur), puis utiliser l'obstacle dans un pattern.
+hauteur), puis utiliser l'obstacle dans un pattern. Il apparaît comme une boîte de couleur avec son
+nom, et s'envole en tournoyant si on le percute. Pour lui donner un vrai modèle :
+[assets/source/blender](../assets/source/blender/README.md).
 
 ## Un pattern (séquence d'obstacles)
 
@@ -105,4 +107,6 @@ Dans une ville, `patterns` :
 ## Une ville
 
 Copier `cities/geneva.json`, changer `id`, `name`, couleurs, courbe et patterns, puis
-l'ajouter dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes).
+l'ajouter dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes). La rue prend ses
+couleurs, avec des blocs gris en guise d'immeubles tant que la ville n'a pas de décor dans
+`src/render/street3d/streetSets.ts`.

@@ -1,0 +1,225 @@
+import {
+  BoxGeometry,
+  BufferAttribute,
+  Color,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  type BufferGeometry,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { CityDef } from '@/content/schemas';
+import type { GameState } from '@/core/types';
+import { clamp, METERS_PER_UNIT } from '../layout';
+import { depthOf } from './camera';
+import { getModel, meshesOf, partName, TOY } from './models';
+import {
+  CHUNK_LENGTH,
+  FACADE_X,
+  PLAIN_GROUND,
+  STREET_SETS,
+  type StreetChunk,
+  type StreetSet,
+  type Vehicle,
+} from './streetSets';
+
+/** Tronçons affichés en même temps : la rue se perd dans la brume avant la fin. */
+const VISIBLE_CHUNKS = 8;
+/** Au-delà de ce nombre de tronçons, les petits détails (nœud `fine`) ne sont plus dessinés. */
+const DETAILED_CHUNKS = 3;
+const CHUNK_UNITS = CHUNK_LENGTH / METERS_PER_UNIT;
+/** La chaussée (m) : plus basse que les trottoirs, entre ses deux bordures. */
+const ROAD_Y = -0.12;
+const KERB_X = 2.8;
+const FAR_KERB_X = 9.35;
+/** Distance (u) entre la caméra et le joueur : ce qui est plus loin derrière ne se voit pas. */
+const CAMERA_BACK_UNITS = depthOf(0) / METERS_PER_UNIT;
+/** Le fond est peint une fois pour toutes, la brume ne s'y ajoute pas. */
+const BACKDROP = new MeshBasicMaterial({ vertexColors: true, fog: false });
+
+type Tints = Partial<Record<string, Color>>;
+
+/** Un modèle par type de tronçon, avec et sans les petits détails. */
+interface ChunkModels {
+  near: BufferGeometry[];
+  far: BufferGeometry[];
+}
+
+/** Tronçons déjà assemblés, par ville : « Rejouer » repart sans rien reconstruire. */
+const assembled = new Map<string, ChunkModels>();
+
+/** Le décor : façades, sol, mobilier et circulation. Il défile, la caméra reste sur place. */
+export class Scenery {
+  readonly root = new Group();
+  private readonly models: ChunkModels;
+  private readonly chunks: Mesh[] = [];
+  private readonly traffic: Array<{ vehicle: Vehicle; mesh: Mesh; depth: number }> = [];
+  private lastTime = 0;
+  private lastDistance = 0;
+
+  constructor(city: CityDef) {
+    const set = STREET_SETS[city.id];
+    this.models = assembled.get(city.id) ?? assemble(city, set);
+    assembled.set(city.id, this.models);
+    for (let i = 0; i < VISIBLE_CHUNKS; i++) {
+      const mesh = new Mesh(this.models.near[0], TOY);
+      this.chunks.push(mesh);
+      this.root.add(mesh);
+    }
+    if (set) this.addExtras(set);
+  }
+
+  update(state: GameState): void {
+    const first = Math.floor((state.distance - CAMERA_BACK_UNITS) / CHUNK_UNITS);
+    const farthest = (VISIBLE_CHUNKS - 1) * CHUNK_LENGTH;
+    this.chunks.forEach((mesh, i) => {
+      const index = first + i;
+      const depth = depthOf(index * CHUNK_UNITS - state.distance);
+      const types = i < DETAILED_CHUNKS ? this.models.near : this.models.far;
+      mesh.geometry = types[((index % types.length) + types.length) % types.length]!;
+      mesh.position.z = -depth;
+      // Au loin, les immeubles sortent du sol au lieu d'apparaître d'un coup.
+      mesh.scale.y = clamp((farthest - depth) / CHUNK_LENGTH, 0.001, 1);
+    });
+    this.updateTraffic(state);
+  }
+
+  private addExtras(set: StreetSet): void {
+    const backdrop = getModel(set.backdrop);
+    for (const { geometry } of backdrop ? meshesOf(backdrop) : []) {
+      this.root.add(new Mesh(geometry, BACKDROP));
+    }
+    for (const vehicle of set.traffic) {
+      const model = getModel(vehicle.model, vehicle.variant);
+      for (const { geometry } of model ? meshesOf(model) : []) {
+        const mesh = new Mesh(geometry, TOY);
+        mesh.position.set(vehicle.x, ROAD_Y, 0);
+        mesh.rotation.y = vehicle.heading === 1 ? 0 : Math.PI;
+        this.traffic.push({ vehicle, mesh, depth: vehicle.start });
+        this.root.add(mesh);
+      }
+    }
+  }
+
+  /** Les véhicules roulent au rythme de la simulation : ils s'arrêtent avec elle. */
+  private updateTraffic(state: GameState): void {
+    const dt = state.time - this.lastTime;
+    const walked = (state.distance - this.lastDistance) * METERS_PER_UNIT;
+    this.lastTime = state.time;
+    this.lastDistance = state.distance;
+    for (const item of this.traffic) {
+      const { heading, speed, every, length } = item.vehicle;
+      item.depth -= walked + heading * speed * dt;
+      if (heading === 1 && item.depth < -length) item.depth += every;
+      if (heading === -1 && item.depth > every - length) item.depth -= every;
+      item.mesh.position.z = -item.depth;
+    }
+  }
+}
+
+interface Placement {
+  variant?: number;
+  y?: number;
+  /** Rotation autour de la verticale. */
+  turn?: number;
+  /** Couleur de la ville par nom de pièce. */
+  tints?: Tints;
+  /** Pièces à laisser de côté. */
+  skip?: string[];
+}
+
+/** Copie les maillages d'un modèle à leur place dans le tronçon. */
+function place(url: string, x: number, z: number, options: Placement = {}): BufferGeometry[] {
+  const { variant = 0, y = 0, turn = 0, tints = {}, skip = [] } = options;
+  const model = getModel(url, variant);
+  if (!model) return [];
+  const at = new Matrix4().makeRotationY(turn).setPosition(x, y, -z);
+  return meshesOf(model)
+    .filter((mesh) => !skip.includes(partName(mesh)))
+    .map((mesh) => {
+      const geometry = mesh.geometry.clone().applyMatrix4(at.clone().multiply(mesh.matrixWorld));
+      const tint = tints[partName(mesh)];
+      if (tint) multiplyColors(geometry, tint);
+      return geometry;
+    });
+}
+
+function multiplyColors(geometry: BufferGeometry, tint: Color): void {
+  const colors = geometry.getAttribute('color');
+  for (let i = 0; i < colors.count; i++) {
+    colors.setXYZ(i, colors.getX(i) * tint.r, colors.getY(i) * tint.g, colors.getZ(i) * tint.b);
+  }
+}
+
+const groundTints = (city: CityDef): Tints => ({
+  sidewalk: new Color(city.colors.sidewalk),
+  road: new Color(city.colors.road),
+  line: new Color(city.colors.laneLine),
+});
+
+function assemble(city: CityDef, set: StreetSet | undefined): ChunkModels {
+  if (!set) {
+    const plain = [buildPlainChunk(city)];
+    return { near: plain, far: plain };
+  }
+  return {
+    near: set.chunks.map((chunk) => buildChunk(city, set, chunk, true)),
+    far: set.chunks.map((chunk) => buildChunk(city, set, chunk, false)),
+  };
+}
+
+/** Fusionne tout le décor fixe d'un tronçon : un seul appel de dessin. */
+function buildChunk(
+  city: CityDef,
+  set: StreetSet,
+  chunk: StreetChunk,
+  detailed: boolean,
+): BufferGeometry {
+  const variant = chunk.crosswalk ? 1 : 0;
+  const parts = place(set.ground, 0, 0, { variant, tints: groundTints(city) });
+  const skip = detailed ? [] : ['fine'];
+  for (const side of ['left', 'right'] as const) {
+    const turn = side === 'left' ? Math.PI / 2 : -Math.PI / 2;
+    let z = 0;
+    for (const name of chunk[side]) {
+      const facade = set.facades[name];
+      if (!facade) throw new Error(`Façade inconnue : ${name}`);
+      parts.push(...place(facade.model, FACADE_X[side], z + facade.width / 2, { turn, skip }));
+      z += facade.width;
+    }
+  }
+  for (const { model, x, z, variant } of chunk.props) {
+    // Au-delà de la bordure, on est garé sur la chaussée, plus basse que le trottoir.
+    const y = x > KERB_X && x < FAR_KERB_X ? ROAD_Y : 0;
+    parts.push(...place(model, x, z, { variant, y }));
+  }
+  return mergeGeometries(parts);
+}
+
+/** Ville sans décor : le sol à ses couleurs et des blocs gris en guise d'immeubles. */
+function buildPlainChunk(city: CityDef): BufferGeometry {
+  const parts = place(PLAIN_GROUND, 0, 0, { tints: groundTints(city), skip: ['rails'] });
+  const heights = [13, 19, 15, 22, 11, 17];
+  heights.forEach((height, i) => {
+    const left = i < heights.length / 2;
+    const x = left ? FACADE_X.left - 3 : FACADE_X.right + 3;
+    const z = ((i % 3) + 0.5) * (CHUNK_LENGTH / 3);
+    const shade = new Color(city.colors.skyline).multiplyScalar(0.85 + 0.15 * (i % 3));
+    parts.push(paintedBox(6, height, CHUNK_LENGTH / 3 - 0.15, shade).translate(x, height / 2, -z));
+  });
+  return mergeGeometries(parts);
+}
+
+/** Un pavé avec les mêmes attributs que les modèles exportés par Blender. */
+export function paintedBox(w: number, h: number, d: number, color: Color): BufferGeometry {
+  const geometry = new BoxGeometry(w, h, d);
+  geometry.deleteAttribute('normal').deleteAttribute('uv');
+  const colors = new BufferAttribute(
+    new Uint16Array(geometry.attributes.position!.count * 4),
+    4,
+    true,
+  );
+  for (let i = 0; i < colors.count; i++) colors.setXYZW(i, color.r, color.g, color.b, 1);
+  return geometry.setAttribute('color', colors);
+}

@@ -18,6 +18,8 @@ import { REGISTRY, SCENES, type GameOverData, type GameSceneData } from './keys'
 
 /** Pas de rattrapage au-delà de ce délai (onglet en arrière-plan, gros ralentissement). */
 const MAX_FRAME_MS = 100;
+/** Le temps de tomber et de tendre la main vers le téléphone, avant l'écran de fin. */
+const FALL_MS = 1700;
 
 /**
  * La scène de jeu fait le lien entre les trois mondes :
@@ -192,6 +194,7 @@ export class GameScene extends Phaser.Scene {
           playSfx('jump');
           break;
         case 'gameOver':
+          playSfx('fall');
           break;
       }
     }
@@ -210,6 +213,6 @@ export class GameScene extends Phaser.Scene {
       time: s.time,
       stats: s.stats,
     };
-    this.time.delayedCall(1000, () => this.scene.start(SCENES.gameOver, data));
+    this.time.delayedCall(FALL_MS, () => this.scene.start(SCENES.gameOver, data));
   }
 }

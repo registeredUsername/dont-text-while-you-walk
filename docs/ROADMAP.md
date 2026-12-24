@@ -16,7 +16,9 @@ Premier objectif : savoir si le dilemme écran/rue est amusant, avec des carrés
 - [ ] Régler les seuils de swipe sur 3 téléphones différents
 - [ ] Tester la variante « esquive possible téléphone levé, à l'aveugle »
 - [ ] Tutoriel des 30 premières secondes (un geste à la fois)
-- [ ] Indicateur de couloir et silhouette des mains tenant le téléphone
+- [ ] Indicateur de couloir
+- [x] Mains tenant le téléphone
+- [x] Chutes : obstacles percutés, faux pas, chute finale
 - [ ] Écran de pause (et pause auto quand l'app passe en arrière-plan)
 - [ ] Notification « code 2FA » (séquence de taps) et « photo à liker » (double tap)
 - [x] Sauter (tap téléphone baissé) : laisse de chien, barrière basse, flaque

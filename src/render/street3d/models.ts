@@ -1,0 +1,54 @@
+import { Mesh, MeshLambertMaterial, type Object3D } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/**
+ * Les modèles .glb n'ont ni texture ni matériau, seulement une couleur par face. Toute la rue
+ * partage donc ces quelques matériaux, ce qui limite le nombre d'appels de dessin.
+ */
+const toyMaterial = { vertexColors: true, flatShading: true };
+export const TOY = new MeshLambertMaterial(toyMaterial);
+export const TOY_HIT = new MeshLambertMaterial({ ...toyMaterial, emissive: 0xd01808 });
+export const GLASS = new MeshLambertMaterial({
+  ...toyMaterial,
+  transparent: true,
+  opacity: 0.45,
+  depthWrite: false,
+});
+
+/** URL → variantes du modèle (les nœuds racines du .glb). */
+const loaded = new Map<string, Object3D[]>();
+
+/** Charge les modèles manquants. Un échec est signalé, puis remplacé par un placeholder. */
+export async function loadModels(urls: Iterable<string>): Promise<void> {
+  const loader = new GLTFLoader();
+  const missing = [...new Set(urls)].filter((url) => !loaded.has(url));
+  await Promise.all(
+    missing.map(async (url) => {
+      try {
+        const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + url);
+        scene.updateMatrixWorld(true);
+        loaded.set(url, scene.children);
+      } catch (error) {
+        console.error(`Modèle 3D introuvable ou illisible : ${url}`, error);
+      }
+    }),
+  );
+}
+
+/** Une variante du modèle, choisie par `pick` (uid de l'obstacle...), ou undefined s'il manque. */
+export function getModel(url: string, pick = 0): Object3D | undefined {
+  const variants = loaded.get(url);
+  return variants?.[pick % variants.length];
+}
+
+/** Nom d'une pièce sans le numéro de variante : `leg_l-2` → `leg_l`. */
+export const partName = (node: Object3D): string => node.name.split('-')[0] ?? '';
+
+/** Les maillages d'un objet, dans l'ordre du fichier. */
+export function meshesOf(object: Object3D): Mesh[] {
+  const meshes: Mesh[] = [];
+  object.traverse((node) => {
+    if (node instanceof Mesh) meshes.push(node);
+  });
+  return meshes;
+}

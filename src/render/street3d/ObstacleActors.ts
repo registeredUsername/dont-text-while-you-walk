@@ -1,0 +1,283 @@
+import {
+  Box3,
+  CanvasTexture,
+  CircleGeometry,
+  Color,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  Vector3,
+  type Object3D,
+} from 'three';
+import { GAME_CONFIG } from '@/config/gameConfig';
+import type { ObstacleDef } from '@/content/schemas';
+import type { GameState, ObstacleInstance } from '@/core/types';
+import { ASSET_MANIFEST, FALLBACK_ASSET, FALLBACK_COLOR } from '../assetManifest';
+import { clamp, METERS_PER_UNIT, type Projection } from '../layout';
+import { depthOf } from './camera';
+import { Debris } from './Debris';
+import { Falling, fallOf } from './falls';
+import { getModel, GLASS, meshesOf, partName, TOY, TOY_HIT } from './models';
+import { paintedBox } from './Scenery';
+
+const FLASH_MS = 320;
+/** Distance (u) sur laquelle un obstacle surgit à l'horizon, puis s'écarte une fois dépassé. */
+const APPEAR_UNITS = 8;
+const LEAVE_UNITS = 2;
+/** Bas de la vitre et de l'échafaudage (m) : au-dessus de cette hauteur, la caméra les toucherait. */
+const DUCK_CLEARANCE = 1.1;
+
+const SHADOW_SHAPE = new CircleGeometry(1, 18).rotateX(-Math.PI / 2);
+const SHADOW = new MeshBasicMaterial({
+  color: 0x1c2333,
+  transparent: true,
+  opacity: 0.2,
+  depthWrite: false,
+});
+
+interface Actor {
+  def: ObstacleDef;
+  root: Group;
+  body: Object3D;
+  /** Pièces opaques, à faire clignoter. */
+  meshes: Mesh[];
+  /** Jambes et bras (nœuds `leg_*` et `arm_*` du modèle). */
+  limbs: Array<{ node: Object3D; phase: number; amplitude: number }>;
+  /** Bouffées de vapeur (nœuds `puff-*`), et la hauteur d'où elles sortent. */
+  puffs: Array<{ node: Object3D; from: number }>;
+  /** Côté vers lequel il s'écarte s'il passe tout près de la caméra. */
+  side: 1 | -1;
+  hitTimer: number;
+}
+
+/** Les obstacles et bonus de la partie : un modèle posé dans la rue par `ObstacleInstance`. */
+export class ObstacleActors {
+  readonly root = new Group();
+  private readonly actors = new Map<number, Actor>();
+  /** Obstacles percutés : ils tombent, et ne reprennent plus leur place. */
+  private readonly fallen = new Set<number>();
+  private falls: Array<{ falling: Falling; actor: Actor }> = [];
+  private readonly debris = new Debris();
+  private lastDistance = 0;
+  /** Allure du joueur (m/s). */
+  private speed = 0;
+
+  constructor() {
+    this.root.add(this.debris.mesh);
+  }
+
+  update(state: GameState, proj: Projection, deltaMs: number): void {
+    const walked = (state.distance - this.lastDistance) * METERS_PER_UNIT;
+    this.lastDistance = state.distance;
+    this.speed = state.speed * METERS_PER_UNIT;
+    this.updateFalls(deltaMs / 1000, walked, deltaMs);
+
+    const seen = new Set<number>();
+    for (const obstacle of state.obstacles) {
+      const d = obstacle.z - state.distance;
+      if (d > GAME_CONFIG.viewDistance + 1 || this.fallen.has(obstacle.uid)) continue;
+      seen.add(obstacle.uid);
+      const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle);
+      placeActor(actor, obstacle, d, proj);
+      animate(actor, obstacle, state.time);
+      puff(actor, state.time);
+    }
+    for (const [uid, actor] of this.actors) {
+      if (seen.has(uid)) continue;
+      this.root.remove(actor.root);
+      this.actors.delete(uid);
+    }
+  }
+
+  /**
+   * L'obstacle percuté clignote et tombe, vers le milieu du trottoir. Renvoie comment il fallait
+   * l'éviter, et le côté où il part.
+   */
+  knock(uid: number): { response: ObstacleDef['response']; side: number } | undefined {
+    const actor = this.actors.get(uid);
+    if (!actor) return undefined;
+    const { def, root, body } = actor;
+    this.actors.delete(uid);
+    this.fallen.add(uid);
+    this.root.remove(root);
+    body.position.set(0, 0, 0);
+    body.rotation.set(0, 0, 0);
+
+    const fall = fallOf(def.assetKey);
+    const side = -Math.sign(root.position.x) || actor.side;
+    const falling = new Falling(body, fall, root.position, side, this.speed);
+    this.falls.push({ falling, actor });
+    this.root.add(falling.root);
+    actor.hitTimer = FLASH_MS;
+    if (fall.debris) {
+      const { colors, count, size } = fall.debris;
+      const { elevation = 0, height } = ASSET_MANIFEST[def.assetKey] ?? FALLBACK_ASSET;
+      const from = root.position.clone().setY(elevation + Math.min(height, 1.8) / 2);
+      this.debris.burst(from, def.width * 0.4, colors, count, size, this.speed + 2);
+    }
+    return { response: def.response, side };
+  }
+
+  /** Rend la mémoire graphique propre à cette partie. */
+  dispose(): void {
+    this.debris.mesh.dispose();
+  }
+
+  private updateFalls(dt: number, walked: number, deltaMs: number): void {
+    this.falls = this.falls.filter(({ falling, actor }) => {
+      blink(actor, deltaMs);
+      if (falling.update(dt, walked)) return true;
+      this.root.remove(falling.root);
+      return false;
+    });
+    this.debris.update(dt, walked);
+  }
+
+  private spawn(obstacle: ObstacleInstance): Actor {
+    const { def, uid } = obstacle;
+    const entry = ASSET_MANIFEST[def.assetKey] ?? FALLBACK_ASSET;
+    const model = entry.type === 'model' ? getModel(entry.url, uid) : undefined;
+    const body = (model ?? getPlaceholder(def)).clone();
+    const meshes = meshesOf(body).filter((mesh) => {
+      const glass = partName(mesh) === 'glass';
+      mesh.material = glass ? GLASS : TOY;
+      return !glass;
+    });
+    const limbs = body.children.flatMap((node) => {
+      const [kind, side] = partName(node).split('_');
+      if (kind !== 'leg' && kind !== 'arm') return [];
+      // Bras et jambes opposés avancent ensemble.
+      const phase = (side === 'l') === (kind === 'leg') ? 0 : Math.PI;
+      return [{ node, phase, amplitude: kind === 'leg' ? 1 : 0.7 }];
+    });
+    const puffs = body.children
+      .filter((node) => partName(node) === 'puff')
+      .map((node) => ({ node, from: node.position.y }));
+    const shadow = layShadow(meshes);
+    // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
+    shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
+    const root = new Group().add(body, shadow);
+    const side = uid % 2 === 0 ? 1 : -1;
+    const actor: Actor = { def, root, body, meshes, limbs, puffs, side, hitTimer: 0 };
+    this.actors.set(uid, actor);
+    this.root.add(root);
+    return actor;
+  }
+}
+
+function placeActor(actor: Actor, obstacle: ObstacleInstance, d: number, proj: Projection): void {
+  const { def } = obstacle;
+  const center = obstacle.lane + def.width / 2 - GAME_CONFIG.lanes / 2;
+  let x = center;
+  let y = 0;
+  let scale = clamp((GAME_CONFIG.viewDistance - d) / APPEAR_UNITS, 0.001, 1);
+  let tilt = 0;
+
+  // Une fois dépassé, l'obstacle s'écarte : la caméra ne doit pas passer au travers.
+  const past = clamp(-d / LEAVE_UNITS, 0, 1);
+  if (past > 0) {
+    const reach = def.width / 2 + 0.5;
+    const offset = center - proj.cameraLane;
+    const overlap = clamp((reach - Math.abs(offset)) / 0.4, 0, 1) * past;
+    if (def.response === 'duck') {
+      y = past * Math.max(0, proj.eye - DUCK_CLEARANCE);
+    } else if (def.response === 'collect') {
+      scale = Math.max(0.001, 1 - overlap);
+    } else if (def.response === 'dodge') {
+      const side = Math.abs(offset) > 0.1 ? Math.sign(offset) : actor.side;
+      x += side * overlap * reach;
+      tilt = -side * overlap * 0.5;
+    }
+  }
+  actor.root.position.set(x, 0, -depthOf(d));
+  actor.root.scale.setScalar(scale);
+  actor.body.position.y = y;
+  actor.body.rotation.z = tilt;
+}
+
+/** Démarche de jouet : jambes et bras battent, le corps se dandine. Les bonus flottent. */
+function animate(actor: Actor, obstacle: ObstacleInstance, time: number): void {
+  const { def, uid } = obstacle;
+  if (def.kind === 'pickup') {
+    actor.body.position.y += 0.06 * Math.sin(time * 3 + uid);
+    actor.body.rotation.y = 0.6 * Math.sin(time * 2 + uid);
+  } else if (def.speed > 0) {
+    const phase = time * (5 + def.speed) + uid;
+    const swing = Math.min(0.55, 0.15 + def.speed * 0.1);
+    for (const limb of actor.limbs) {
+      limb.node.rotation.x = Math.sin(phase + limb.phase) * swing * limb.amplitude;
+    }
+    actor.body.rotation.z += 0.04 * Math.sin(phase);
+    actor.body.position.y += 0.025 * Math.abs(Math.cos(phase));
+  }
+}
+
+/** La vapeur sort par bouffées, qui montent, gonflent puis s'effacent. */
+function puff({ puffs }: Actor, time: number): void {
+  puffs.forEach(({ node, from }, i) => {
+    const rise = (time * 0.55 + i / puffs.length) % 1;
+    node.position.y = from + rise * 0.95;
+    node.position.x = 0.12 * Math.sin(rise * 5 + i);
+    node.scale.setScalar(0.35 + 0.8 * Math.sin(Math.PI * Math.min(1, rise * 1.05)) ** 0.7);
+  });
+}
+
+function blink(actor: Actor, deltaMs: number): void {
+  if (actor.hitTimer <= 0) return;
+  actor.hitTimer -= deltaMs;
+  const red = actor.hitTimer > 0 && Math.floor(actor.hitTimer / 80) % 2 === 0;
+  for (const mesh of actor.meshes) mesh.material = red ? TOY_HIT : TOY;
+}
+
+/** Un rond sombre sous l'objet, à la taille de son emprise au sol. */
+function layShadow(meshes: Mesh[]): Mesh {
+  const box = new Box3();
+  for (const mesh of meshes) box.expandByObject(mesh);
+  const size = box.getSize(new Vector3());
+  const shadow = new Mesh(SHADOW_SHAPE, SHADOW);
+  box.getCenter(shadow.position).setY(0.015);
+  shadow.scale.set(size.x * 0.55, 1, size.z * 0.6);
+  return shadow;
+}
+
+const placeholders = new Map<string, Group>();
+
+/** Boîte d'un obstacle sans modèle, construite une fois puis copiée. */
+function getPlaceholder(def: ObstacleDef): Group {
+  const box = placeholders.get(def.id) ?? buildPlaceholder(def);
+  placeholders.set(def.id, box);
+  return box;
+}
+
+/** Une boîte de couleur avec le nom de l'obstacle dessus. */
+function buildPlaceholder(def: ObstacleDef): Group {
+  const entry = ASSET_MANIFEST[def.assetKey] ?? FALLBACK_ASSET;
+  const { width, height, elevation = 0 } = entry;
+  const color = new Color(entry.type === 'placeholder' ? entry.color : FALLBACK_COLOR);
+  const depth = Math.min(width, 0.4);
+  const box = new Mesh(paintedBox(width, height, depth, color));
+  box.position.set(0, elevation + height / 2, -depth / 2);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.font = 'bold 56px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 10;
+    ctx.strokeText(def.label, 256, 48, 500);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(def.label, 256, 48, 500);
+  }
+  const map = new CanvasTexture(canvas);
+  map.colorSpace = SRGBColorSpace;
+  const label = new Sprite(new SpriteMaterial({ map }));
+  label.scale.set(1.6, 0.3, 1);
+  label.position.set(0, elevation + height / 2, 0.1);
+  return new Group().add(box, label);
+}

@@ -1,0 +1,30 @@
+"""Génère les modèles 3D du jeu : `python build.py` (tout) ou `python build.py granny tram`."""
+
+import logging
+import sys
+from pathlib import Path
+
+from toykit import export  # avant les modèles : charge Blender
+
+import geneva
+import hands
+import newyork
+import obstacles
+
+OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
+MODELS = {**obstacles.MODELS, **hands.MODELS, **geneva.MODELS, **newyork.MODELS}
+
+
+def main(filters):
+    logging.disable(logging.INFO)  # l'exporteur glTF est bavard
+    for name, make in MODELS.items():
+        if filters and not any(f in name for f in filters):
+            continue
+        path = OUT / f"{name}.glb"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        export(path, make())
+        print(f"{name}.glb  {path.stat().st_size / 1024:.0f} Ko")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

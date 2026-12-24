@@ -3,6 +3,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { NotificationDef } from '@/content/schemas';
 import type { GameState, Gesture, NotificationInstance } from '@/core/types';
 import { lerp, PHONE, VIEW } from './layout';
+import { PhoneHands } from './PhoneHands';
 
 const CATEGORY_COLORS: Record<NotificationDef['category'], number> = {
   family: 0xe76f51,
@@ -35,13 +36,18 @@ interface CardView {
  */
 export class PhoneView {
   private readonly container: Phaser.GameObjects.Container;
+  /** Le téléphone sans les mains : il leur échappe en fin de partie. */
+  private readonly device: Phaser.GameObjects.Container;
   private readonly cardLayer: Phaser.GameObjects.Container;
   private readonly stressOverlay: Phaser.GameObjects.Rectangle;
   private readonly counter: Phaser.GameObjects.Text;
   private readonly clock: Phaser.GameObjects.Text;
   private readonly cards = new Map<number, CardView>();
+  private readonly hands: PhoneHands;
   /** Décalage vertical lissé quand on se baisse ou qu'on saute. */
   private bodyOffset = 0;
+  /** Temps écoulé depuis la fin de la partie (s). */
+  private lostFor = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     const body = scene.add.graphics();
@@ -84,15 +90,21 @@ export class PhoneView {
       )
       .setOrigin(0);
     this.cardLayer = scene.add.container(0, 0);
+    this.device = scene.add.container(0, 0, [
+      body,
+      this.stressOverlay,
+      this.clock,
+      status,
+      this.counter,
+      this.cardLayer,
+    ]);
+    this.hands = new PhoneHands(scene);
 
     this.container = scene.add
       .container((VIEW.width - PHONE.width) / 2, PHONE.downTop, [
-        body,
-        this.stressOverlay,
-        this.clock,
-        status,
-        this.counter,
-        this.cardLayer,
+        ...this.hands.behind,
+        this.device,
+        ...this.hands.front,
       ])
       .setDepth(2000);
   }
@@ -111,6 +123,8 @@ export class PhoneView {
     this.container.y =
       lerp(PHONE.downTop, PHONE.upTop, easeOut(state.phone.progress)) + sway + this.bodyOffset;
     this.container.x = (VIEW.width - PHONE.width) / 2 + Math.cos(state.distance * 0.45) * 6;
+    this.hands.update(easeOut(state.phone.progress));
+    if (state.over) this.letGo(deltaMs / 1000);
 
     const minutes = 41 + Math.floor(state.time / 60);
     this.clock.setText(`9:${String(minutes % 60).padStart(2, '0')}`);
@@ -136,8 +150,17 @@ export class PhoneView {
     });
   }
 
+  /** Partie finie : le téléphone échappe au joueur (il réapparaît dans la rue, voir PlayerFall). */
+  private letGo(dt: number): void {
+    this.lostFor += dt;
+    const drop = 1400 * (this.lostFor / 0.28) ** 2;
+    this.device.setPosition(0, drop).setRotation(-0.9 * this.lostFor);
+    this.hands.reachOut(this.lostFor, drop, this.container);
+  }
+
   /** Animation quand le joueur répond à la notification du dessus. */
   answered(notification: NotificationInstance, gesture: Gesture, correct: boolean): void {
+    this.hands.play(gesture);
     const card = this.cards.get(notification.uid);
     if (!card) return;
     const direction =

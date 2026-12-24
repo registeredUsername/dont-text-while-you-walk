@@ -13,7 +13,7 @@ describe('contenu livré', () => {
     expect(() => loadContent()).not.toThrow();
   });
 
-  it('a un visuel (placeholder ou image) pour chaque obstacle', () => {
+  it('a un visuel (placeholder ou modèle 3D) pour chaque obstacle', () => {
     const content = loadContent();
     for (const def of content.obstacles.values()) {
       expect(ASSET_MANIFEST[def.assetKey], `assetKey manquante : ${def.assetKey}`).toBeDefined();

@@ -13,6 +13,7 @@ export type SfxName =
   | 'wrong'
   | 'expired'
   | 'collision'
+  | 'fall'
   | 'nearMiss'
   | 'pickup'
   | 'phone'
@@ -20,7 +21,8 @@ export type SfxName =
   | 'jump'
   | 'duck';
 
-type Note = [frequency: number, duration: number, type?: OscillatorType];
+/** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
+type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
 
 const SOUNDS: Record<SfxName, Note[]> = {
   'notif.family': [
@@ -51,7 +53,15 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [300, 0.12, 'triangle'],
     [220, 0.15, 'triangle'],
   ],
-  collision: [[90, 0.25, 'sawtooth']],
+  collision: [
+    [90, 0.12, 'sawtooth'],
+    [180, 0.14, 'triangle', 620],
+    [620, 0.16, 'triangle', 260],
+  ],
+  fall: [
+    [1250, 0.68, 'sine', 170],
+    [75, 0.2, 'sawtooth'],
+  ],
   nearMiss: [
     [1200, 0.04],
     [1600, 0.05],
@@ -93,11 +103,12 @@ export function unlockAudio(): void {
 export function playSfx(name: SfxName, volume = 0.15): void {
   if (muted || !ctx || ctx.state !== 'running') return;
   let t = ctx.currentTime;
-  for (const [frequency, duration, type = 'sine'] of SOUNDS[name]) {
+  for (const [frequency, duration, type = 'sine', slideTo = frequency] of SOUNDS[name]) {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.value = frequency;
+    osc.frequency.setValueAtTime(frequency, t);
+    osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
     gain.gain.setValueAtTime(volume, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain).connect(ctx.destination);
