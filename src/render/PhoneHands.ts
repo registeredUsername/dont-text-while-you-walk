@@ -31,12 +31,18 @@ const textureKey = (part: string): string => `hands.${part}`;
 
 /**
  * Photographie les mains 3D sur fond transparent, avec la lumière de la rue, et en fait des images
- * Phaser. Appelé une fois au démarrage. Sans modèle, le jeu se passe simplement de mains.
+ * Phaser. Appelé une fois au démarrage. En cas d'échec, le jeu se passe simplement de mains.
  */
 export function photographHands(textures: Phaser.Textures.TextureManager): void {
   const model = getModel(HANDS_MODEL);
   if (!model) return;
-  const renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  } catch (error) {
+    console.error('Les mains ne peuvent pas être dessinées sur cet appareil', error);
+    return;
+  }
   for (const mesh of meshesOf(model)) {
     const key = textureKey(partName(mesh));
     if (textures.exists(key)) continue;

@@ -198,7 +198,7 @@ function placeActor(actor: Actor, obstacle: ObstacleInstance, d: number, proj: P
   actor.body.rotation.z = tilt;
 }
 
-/** Démarche de jouet : jambes et bras battent, le corps se dandine. Bonus et vapeur montent. */
+/** Démarche de jouet : jambes et bras battent, le corps se dandine. Les bonus flottent. */
 function animate(actor: Actor, obstacle: ObstacleInstance, time: number): void {
   const { def, uid } = obstacle;
   if (def.kind === 'pickup') {
@@ -215,6 +215,7 @@ function animate(actor: Actor, obstacle: ObstacleInstance, time: number): void {
   }
 }
 
+/** La vapeur sort par bouffées, qui montent, gonflent puis s'effacent. */
 function puff({ puffs }: Actor, time: number): void {
   puffs.forEach(({ node, from }, i) => {
     const rise = (time * 0.55 + i / puffs.length) % 1;

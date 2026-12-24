@@ -15,10 +15,11 @@ import {
   projectY,
   VIEW,
 } from '@/render/layout';
+import { HANDS_MODEL } from '@/render/PhoneHands';
 import { aimCamera, createCamera, depthOf } from '@/render/street3d/camera';
 import { fallOf } from '@/render/street3d/falls';
 import { partName } from '@/render/street3d/models';
-import { PlayerFall } from '@/render/street3d/PlayerFall';
+import { LOST_PHONE_MODEL, PlayerFall } from '@/render/street3d/PlayerFall';
 import { CHUNK_LENGTH, sceneryModels, STREET_SETS } from '@/render/street3d/streetSets';
 
 /** Lit un vrai .glb de public/ et renvoie ses variantes. */
@@ -88,7 +89,9 @@ describe('modèles 3D', () => {
   const withResponse = (response: ObstacleDef['response']) =>
     modelled.filter(({ def }) => def.response === response);
 
-  it.each([...obstacleModels(), ...new Set(sceneryModels())])('%s se charge', async (url) => {
+  const all = new Set([...obstacleModels(), ...sceneryModels(), HANDS_MODEL, LOST_PHONE_MODEL]);
+
+  it.each([...all])('%s se charge', async (url) => {
     const variants = await readModel(url);
     expect(variants.length).toBeGreaterThan(0);
     for (const variant of variants) {

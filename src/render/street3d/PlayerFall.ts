@@ -45,7 +45,7 @@ export class PlayerFall {
     return t * t;
   }
 
-  /** Le joueur percute un obstacle situé de ce côté (-1 = gauche). */
+  /** Le joueur percute un obstacle, qui part de ce côté (-1 = gauche) : lui recule de l'autre. */
   hit(response: ObstacleDef['response'], side: number): void {
     this.stumble = { response, side, t: 0 };
     this.side = side;
