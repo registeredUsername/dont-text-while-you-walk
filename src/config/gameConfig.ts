@@ -66,6 +66,59 @@ export const GAME_CONFIG = {
   /** Une vie regagnée toutes les N notifs parfaites d'affilée. */
   healEveryPerfectNotifications: 10,
 
+  /**
+   * Les boosts, ramassés dans la rue. Chacun coupe un des deux mondes, ou ralentit le tout. `stars` :
+   * étoiles à gagner pour qu'il apparaisse. `seconds` : durée de l'effet.
+   */
+  boosts: {
+    /** Mode avion : plus aucun message n'arrive, et ceux qui attendent n'expirent plus. */
+    airplane: { stars: 2, seconds: 8 },
+    /** Double expresso : la rue passe au ralenti, pas toi. */
+    espresso: { stars: 5, seconds: 6, pace: 0.5 },
+    /** Trottinette : vite, et rien ne t'arrête. */
+    scooter: { stars: 8, seconds: 6, speed: 1.6 },
+  },
+  /** Temps entre deux boosts (s), et place libre autour (u). */
+  boostEvery: { min: 24, max: 38, clearance: 9 },
+
+  /** Les passages secrets et leur niveau bonus. */
+  passages: {
+    /** Où se cache celui d'un niveau, en part du trajet. */
+    along: [0.35, 0.58],
+    /** En mode infini : distance avant le premier, puis entre deux (u). */
+    first: [420, 700],
+    every: [1300, 1800],
+    /** La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. */
+    clear: [20, 26],
+    /** Distances (u) où le réseau perd une barre. */
+    signal: [320, 210, 110],
+    /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */
+    bounce: { seconds: 1.15, height: 2 },
+    /** Longueur de rue où l'on peut se glisser dans un passage du bord (u avant, u après). */
+    edge: [7, 9],
+  },
+  /** Le niveau bonus : on ne risque rien, on ramasse. */
+  bonus: {
+    speed: 15,
+    /** Objets par file, écart entre eux, et entre deux files (u). */
+    row: 6,
+    gap: 4.5,
+    between: 11,
+    /** Une file sur trois se ramasse en sautant. */
+    highEvery: 3,
+    /** Récompense si l'on a tout pris. */
+    perfect: 200,
+    /** Répit au retour dans la rue (s), et distance libre (u). */
+    grace: 2,
+    clearDistance: 45,
+  },
+
+  /** Fin d'un niveau : la voie est libre sur les derniers mètres (u), puis on freine (u/s²). */
+  arrival: {
+    clearDistance: 26,
+    braking: 11,
+  },
+
   /** Compte à rebours avant de repartir (« 3, 2, 1 »), le temps de se remettre en position. */
   pause: {
     beats: 3,

@@ -1,4 +1,4 @@
-import { Mesh, MeshLambertMaterial, type Object3D } from 'three';
+import { Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  */
 const toyMaterial = { vertexColors: true, flatShading: true };
 export const TOY = new MeshLambertMaterial(toyMaterial);
+/** Ce qui éclaire au lieu d'être éclairé : fenêtres, vitrines et enseignes le soir. */
+export const LIT = new MeshBasicMaterial({ vertexColors: true });
 export const TOY_HIT = new MeshLambertMaterial({ ...toyMaterial, emissive: 0xd01808 });
 export const GLASS = new MeshLambertMaterial({
   ...toyMaterial,
@@ -18,19 +20,29 @@ export const GLASS = new MeshLambertMaterial({
 /** URL → variantes du modèle (les nœuds racines du .glb). */
 const loaded = new Map<string, Object3D[]>();
 
-/** Charge les modèles manquants. Un échec est signalé, puis remplacé par un placeholder. */
-export async function loadModels(urls: Iterable<string>): Promise<void> {
+/**
+ * Charge les modèles manquants. Un échec est signalé, puis remplacé par un placeholder. `onProgress`
+ * reçoit la part déjà prête, de 0 à 1.
+ */
+export async function loadModels(
+  urls: Iterable<string>,
+  onProgress?: (part: number) => void,
+): Promise<void> {
   const loader = new GLTFLoader();
   const missing = [...new Set(urls)].filter((url) => !loaded.has(url));
+  let ready = 0;
   await Promise.all(
     missing.map(async (url) => {
       try {
-        const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + url);
+        const { scene } = await loader.loadAsync(
+          `${import.meta.env.BASE_URL}${url}?v=${__COMMIT__}`,
+        );
         scene.updateMatrixWorld(true);
         loaded.set(url, scene.children);
       } catch (error) {
         console.error(`Modèle 3D introuvable ou illisible : ${url}`, error);
       }
+      onProgress?.(++ready / missing.length);
     }),
   );
 }

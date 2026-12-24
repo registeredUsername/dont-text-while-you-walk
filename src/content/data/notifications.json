@@ -3,17 +3,26 @@
     "id": "mom-dinner",
     "category": "family",
     "sender": "Maman",
-    "texts": [
-      "Tu viens dîner dimanche ?",
-      "Tu as bien mangé ?",
-      "Tu as pensé à rappeler ta grand-mère ?"
-    ],
+    "texts": ["Tu viens dîner dimanche ?", "Je fais un gratin ce soir. Tu viens ?"],
     "expected": "swipeRight",
     "hint": "→ oui",
     "ttl": 8,
     "points": 10,
     "difficulty": 1,
-    "stressOnExpire": 2
+    "stressOnExpire": 2,
+    "tag": "evening",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mom-dessert",
+        "after": 7
+      },
+      {
+        "on": "missed",
+        "send": "mom-missed",
+        "after": 4
+      }
+    ]
   },
   {
     "id": "spam-prize",
@@ -28,7 +37,8 @@
     "hint": "← supprimer",
     "ttl": 8,
     "points": 10,
-    "difficulty": 1
+    "difficulty": 1,
+    "tag": "spam"
   },
   {
     "id": "family-group",
@@ -43,7 +53,14 @@
     "hint": "← sourdine",
     "ttl": 9,
     "points": 10,
-    "difficulty": 1
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "missed",
+        "send": "family-group-2",
+        "after": 5
+      }
+    ]
   },
   {
     "id": "boss-call",
@@ -55,7 +72,14 @@
     "ttl": 6,
     "points": 20,
     "difficulty": 2,
-    "stressOnExpire": 2
+    "stressOnExpire": 2,
+    "followUps": [
+      {
+        "on": "missed",
+        "send": "boss-seen",
+        "after": 4
+      }
+    ]
   },
   {
     "id": "dating-yes",
@@ -63,13 +87,22 @@
     "sender": "Match",
     "texts": [
       "Léa, 29 ans : rando, chats et fondue",
-      "Sam, 31 ans : cuisine, jeux de société, aime les grand-mères"
+      "Sam, 31 ans : cuisine, jeux de société, aime les grand-mères",
+      "Nour, 33 ans : sait faire une mayonnaise",
+      "Alex, 30 ans : a lu les conditions d'utilisation"
     ],
     "expected": "swipeRight",
     "hint": "→ like",
     "ttl": 7,
     "points": 15,
-    "difficulty": 2
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "dating-chat",
+        "after": 5
+      }
+    ]
   },
   {
     "id": "dating-no",
@@ -78,7 +111,9 @@
     "texts": [
       "Kevin, 34 ans : « entrepreneur crypto, pas de drama »",
       "Bryan, 27 ans : photo dans une voiture de sport louée",
-      "Jess, 30 ans : « réponds pas si t'es pas sérieux »"
+      "Jess, 30 ans : « réponds pas si t'es pas sérieux »",
+      "Maxime, 36 ans : 14 photos, toutes du même poisson",
+      "Eliott, 29 ans : « je teste l'appli pour un ami »"
     ],
     "expected": "swipeLeft",
     "hint": "← nope",
@@ -98,7 +133,14 @@
     "hint": "← plus tard",
     "ttl": 6,
     "points": 15,
-    "difficulty": 2
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "os-update-2",
+        "after": 9
+      }
+    ]
   },
   {
     "id": "friend-photo",
@@ -110,7 +152,8 @@
     "hint": "tap tap : liker",
     "ttl": 7,
     "points": 20,
-    "difficulty": 2
+    "difficulty": 2,
+    "tag": "like"
   },
   {
     "id": "bank-call",
@@ -145,7 +188,8 @@
     "hint": "tap tap : liker",
     "ttl": 7,
     "points": 20,
-    "difficulty": 2
+    "difficulty": 2,
+    "tag": "like"
   },
   {
     "id": "granny-photo",
@@ -158,7 +202,8 @@
     "ttl": 7,
     "points": 25,
     "difficulty": 2,
-    "stressOnExpire": 2
+    "stressOnExpire": 2,
+    "tag": "like"
   },
   {
     "id": "login-code",
@@ -196,7 +241,14 @@
     "hint": "← ignorer",
     "ttl": 7,
     "points": 20,
-    "difficulty": 2
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "wrong",
+        "send": "ex-message-2",
+        "after": 5
+      }
+    ]
   },
   {
     "id": "voice-message",
@@ -232,6 +284,860 @@
     "hint": "← jamais",
     "ttl": 8,
     "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "mom-coat",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Il fait froid. Tu as une veste ?",
+      "Tu as bien mangé ?",
+      "Tu as rappelé ta grand-mère ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mom-coat-2",
+        "after": 6
+      },
+      {
+        "on": "missed",
+        "send": "mom-missed",
+        "after": 4
+      }
+    ]
+  },
+  {
+    "id": "granny-caps",
+    "category": "family",
+    "sender": "Mamie",
+    "texts": [
+      "COMMENT ON ENLÈVE LES MAJUSCULES",
+      "C'EST QUOI LE WIFI",
+      "LE CHAT A MARCHÉ SUR LE CLAVHJGF"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ l'aider",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "dad-gps",
+    "category": "family",
+    "sender": "Papa",
+    "texts": [
+      "Je suis sur l'autoroute. Laquelle ?",
+      "Le GPS dit de tourner. Dans le lac.",
+      "J'ai mis de l'essence. C'est un diesel ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ l'aider",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "sister-sitting",
+    "category": "family",
+    "sender": "Ta sœur",
+    "texts": ["Tu gardes les petits samedi ?", "Tu peux garder les petits ? Cinq minutes."],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "sister-six",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "cousin-loan",
+    "category": "family",
+    "sender": "Ton cousin",
+    "texts": [
+      "Tu me prêtes ta voiture ?",
+      "Tu me prêtes 50 balles ? Comme la dernière fois.",
+      "J'ai une idée de start-up."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "boss-slides",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "Tu peux refaire les 80 slides ? En bleu.",
+      "C'est urgent, mais prends ton temps. Pour midi."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "boss-slides-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "mail-all",
+    "category": "work",
+    "sender": "Répondre à tous",
+    "texts": ["Merci à tous ! (à 340 personnes)", "Bien reçu, merci. (à 340 personnes)"],
+    "expected": "swipeLeft",
+    "hint": "← ignorer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mail-all-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "camera-on",
+    "category": "work",
+    "sender": "Visioconférence",
+    "texts": [
+      "La réunion a commencé. Ta caméra est allumée.",
+      "Tu n'es pas en sourdine. On entend tout."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← couper",
+    "ttl": 5,
+    "points": 25,
+    "difficulty": 3,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "hr-training",
+    "category": "work",
+    "sender": "Les RH",
+    "texts": [
+      "Formation « Déconnexion », ce soir à 22 h",
+      "Atelier bien-être obligatoire, dimanche 7 h"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← décliner",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "printer",
+    "category": "work",
+    "sender": "L'imprimante du 3e",
+    "texts": [
+      "Bourrage papier. Je voulais que tu le saches.",
+      "Il me manque du jaune. Pour du noir et blanc."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "prince",
+    "category": "spam",
+    "sender": "Un prince",
+    "texts": [
+      "J'ai 4 millions pour vous, cher ami inconnu",
+      "Mon oncle est mort. Il pensait à vous."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "medium",
+    "category": "spam",
+    "sender": "Grand voyant",
+    "texts": ["Je vois un lampadaire dans votre avenir", "Vous allez rater ce message"],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "medium-2",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "cookies",
+    "category": "spam",
+    "sender": "Cookies",
+    "texts": [
+      "Ce trottoir utilise des cookies. Accepter ?",
+      "Nous et nos 847 partenaires tenons à votre vie privée"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← refuser",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "cloud-full",
+    "category": "system",
+    "sender": "Stockage plein",
+    "texts": [
+      "12 000 photos floues. On garde tout ?",
+      "Plus de place. Payer 2,99 par mois, à vie ?"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← plus tard",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "lamppost-insurance",
+    "category": "spam",
+    "sender": "Assurance Piéton",
+    "texts": ["Êtes-vous couvert contre les lampadaires ?", "Votre nez est-il bien assuré ?"],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "still-there",
+    "category": "system",
+    "sender": "Vidéos",
+    "texts": [
+      "Tu regardes toujours ? Tu marches, là ?",
+      "Épisode suivant dans 5 secondes. Tu es là ?"
+    ],
+    "expected": "tap",
+    "hint": "tap : oui",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "neighbour-noise",
+    "category": "social",
+    "sender": "La voisine du dessous",
+    "texts": ["Vous marchez fort.", "Vos pantoufles font du bruit."],
+    "expected": "tap",
+    "hint": "tap : pardon",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "neighbour-party",
+    "category": "social",
+    "sender": "Le voisin",
+    "texts": ["Petite fête ce soir, tu passes ?", "On a mis la musique. Autant venir."],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "evening"
+  },
+  {
+    "id": "friend-lost",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Je suis devant le truc. Tu arrives ?", "Ça y est, je te vois ! Ah non."],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "friend-lost-2",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "friend-secret",
+    "category": "social",
+    "sender": "Lou",
+    "texts": ["J'ai un truc à te dire", "Il faut que je te dise un truc"],
+    "expected": "swipeRight",
+    "hint": "→ « dis ! »",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "friend-secret-2",
+        "after": 5
+      }
+    ]
+  },
+  {
+    "id": "split-coffee",
+    "category": "social",
+    "sender": "Appli Comptes",
+    "texts": ["Lou te demande 85 centimes pour un café de mars", "Tu dois 1/7 de pizza à Sam"],
+    "expected": "swipeRight",
+    "hint": "→ payer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "holiday-group",
+    "category": "social",
+    "sender": "Groupe Vacances (214)",
+    "texts": ["Sondage : mer, montagne, ou rien ?", "On n'a toujours rien réservé"],
+    "expected": "swipeLeft",
+    "hint": "← sourdine",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "friend-selfie",
+    "category": "social",
+    "sender": "Jo",
+    "texts": ["Moi, devant un truc", "Moi, devant le même truc, de l'autre côté"],
+    "image": "photo.selfie",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "friend-boat",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["J'ai pris le bateau", "Croisière, jour 1"],
+    "image": "photo.boat",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "birthday",
+    "category": "social",
+    "sender": "Rappel",
+    "texts": [
+      "C'est l'anniversaire de Paul. Qui est Paul ?",
+      "Souhaite un joyeux anniversaire à ton dentiste"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ « bon anniv ! »",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "birthday-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "social-seen",
+    "category": "social",
+    "sender": "Réseau social",
+    "texts": ["3 personnes ont vu que tu as vu", "Ton post a 2 likes, dont ta mère"],
+    "expected": "swipeLeft",
+    "hint": "← ignorer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "weather",
+    "category": "system",
+    "sender": "Météo",
+    "texts": [
+      "Risque d'averses. Et de lampadaires.",
+      "Beau temps. Dommage que tu regardes ton écran."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "screen-time",
+    "category": "system",
+    "sender": "Temps d'écran",
+    "texts": ["7 h 42 hier. C'est un record.", "Tu as déverrouillé ton téléphone 312 fois"],
+    "expected": "tap",
+    "hint": "tap : et alors",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "look-up",
+    "category": "system",
+    "sender": "Itinéraire",
+    "texts": ["Dans 3 mètres, levez la tête", "Vous êtes sur un trottoir. Regardez-le."],
+    "expected": "swipeDown",
+    "hint": "↓ ranger",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "robot-check",
+    "category": "system",
+    "sender": "Vérification",
+    "texts": ["Prouve que tu n'es pas un robot", "Mot de passe trop court. Trop long. Déjà pris."],
+    "expected": "code",
+    "hint": "recopie le code",
+    "ttl": 10,
+    "points": 40,
+    "difficulty": 3,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "bank-code",
+    "category": "system",
+    "sender": "La banque",
+    "texts": [
+      "Confirme ton achat : 3 cafés, 27 francs",
+      "Paiement inhabituel : des légumes. C'est toi ?"
+    ],
+    "expected": "code",
+    "hint": "recopie le code",
+    "ttl": 10,
+    "points": 40,
+    "difficulty": 3,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "reminder",
+    "category": "system",
+    "sender": "Rappel",
+    "texts": ["Boire de l'eau", "Respirer", "Cligner des yeux"],
+    "expected": "tap",
+    "hint": "tap : fait",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "wifi-ask",
+    "category": "system",
+    "sender": "Réseaux trouvés",
+    "texts": ["« WiFi de Gérard ». Se connecter ?", "« NeVolezPasMonWifi2 ». Se connecter ?"],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "call-veranda",
+    "category": "system",
+    "sender": "Appel : inconnu",
+    "texts": ["C'est au sujet de votre véranda", "Vous avez une véranda ? Vous en voulez une ?"],
+    "expected": "longPress",
+    "hint": "appui long : refuser",
+    "ttl": 6,
+    "points": 25,
+    "difficulty": 3
+  },
+  {
+    "id": "call-pocket",
+    "category": "family",
+    "sender": "Appel : Papa",
+    "texts": ["Il t'appelle avec sa poche. Encore.", "On entend des clés, et la radio"],
+    "expected": "longPress",
+    "hint": "appui long : refuser",
+    "ttl": 6,
+    "points": 25,
+    "difficulty": 3
+  },
+  {
+    "id": "granny-voice",
+    "category": "family",
+    "sender": "Mamie",
+    "texts": ["Message vocal (0 min 03) : « ALLÔ ? »", "Message vocal (4 min) : la télé de Mamie"],
+    "expected": "longPress",
+    "hint": "appui long : écouter",
+    "ttl": 6,
+    "points": 25,
+    "difficulty": 3
+  },
+  {
+    "id": "mom-dessert",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Super ! Tu amènes le dessert ?"],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mom-dessert-2",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "mom-dessert-2",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Sans sucre. Sans gluten. Et pour douze."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "mom-missed",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["TU ES VIVANT ?", "J'appelle les hôpitaux."],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 7,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 3
+  },
+  {
+    "id": "mom-coat-2",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Je ne te crois pas. Envoie une photo."],
+    "expected": "swipeLeft",
+    "hint": "← esquiver",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "mom-guilt",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Ah. Bon. Ta mère mangera seule.", "Le gratin sera froid. Comme ton cœur."],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive !",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 1,
+    "stressOnExpire": 3
+  },
+  {
+    "id": "sister-six",
+    "category": "family",
+    "sender": "Ta sœur",
+    "texts": ["Parfait. Ils sont six. Et ils ont mangé du sucre."],
+    "expected": "tap",
+    "hint": "tap : courage",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "family-group-2",
+    "category": "social",
+    "sender": "Groupe Famille (112)",
+    "texts": ["Tonton a ajouté tout le village", "Tata a renommé le groupe « FAMILE »"],
+    "expected": "swipeLeft",
+    "hint": "← sourdine",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "boss-seen",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": ["Je vois que tu as vu."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 3
+  },
+  {
+    "id": "boss-slides-2",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": ["Finalement, en vert."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "boss-slides-3",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "boss-slides-3",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": ["Finalement, pas de slides."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 40,
+    "difficulty": 2
+  },
+  {
+    "id": "mail-all-2",
+    "category": "work",
+    "sender": "Répondre à tous",
+    "texts": ["Merci de ne pas répondre à tous (à tous)"],
+    "expected": "swipeLeft",
+    "hint": "← ignorer",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "medium-2",
+    "category": "spam",
+    "sender": "Grand voyant",
+    "texts": ["Je savais que tu allais supprimer."],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "dating-chat",
+    "category": "dating",
+    "sender": "Match",
+    "texts": ["C'est réciproque ! « Salut :) »"],
+    "expected": "swipeRight",
+    "hint": "→ « salut ! »",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "dating-date",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "dating-date",
+    "category": "dating",
+    "sender": "Match",
+    "texts": ["« On dîne ce soir ? »"],
+    "expected": "swipeRight",
+    "hint": "→ oui !",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 2,
+    "tag": "evening"
+  },
+  {
+    "id": "ex-message-2",
+    "category": "dating",
+    "sender": "L'ex",
+    "texts": ["Je savais que tu répondrais."],
+    "expected": "swipeLeft",
+    "hint": "← ignorer",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "os-update-2",
+    "category": "system",
+    "sender": "Mise à jour",
+    "texts": ["Toujours plus tard ? Tu as dit ça hier.", "Elle ne partira pas toute seule."],
+    "expected": "swipeLeft",
+    "hint": "← plus tard",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "friend-lost-2",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Non, l'autre truc"],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "friend-lost-3",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "friend-lost-3",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Laisse tomber, je suis rentré"],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 30,
+    "difficulty": 1
+  },
+  {
+    "id": "friend-secret-2",
+    "category": "social",
+    "sender": "Lou",
+    "texts": ["Non, rien"],
+    "expected": "swipeRight",
+    "hint": "→ « DIS ! »",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "friend-secret-3",
+        "after": 6
+      }
+    ]
+  },
+  {
+    "id": "friend-secret-3",
+    "category": "social",
+    "sender": "Lou",
+    "texts": ["Ton pull est à l'envers"],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 40,
+    "difficulty": 2
+  },
+  {
+    "id": "birthday-2",
+    "category": "social",
+    "sender": "Paul",
+    "texts": ["Merci ! C'est qui ?"],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 20,
+    "difficulty": 1
+  },
+  {
+    "id": "agenda-conflict",
+    "category": "system",
+    "sender": "Agenda",
+    "texts": ["Conflit : trois dîners ce soir à 19 h", "Tu dînes à trois endroits. Bon appétit."],
+    "expected": "swipeLeft",
+    "hint": "← tout annuler",
+    "ttl": 7,
+    "points": 50,
+    "difficulty": 2,
+    "trigger": {
+      "tag": "evening",
+      "count": 3
+    },
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mom-guilt",
+        "after": 5
+      }
+    ]
+  },
+  {
+    "id": "spam-misses-you",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": ["Tu supprimes beaucoup. On a fait quelque chose ?"],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 30,
+    "difficulty": 1,
+    "trigger": {
+      "tag": "spam",
+      "count": 5
+    }
+  },
+  {
+    "id": "likes-everything",
+    "category": "social",
+    "sender": "Réseau social",
+    "texts": ["Tu likes tout. Ça va, en ce moment ?"],
+    "expected": "tap",
+    "hint": "tap : ça va",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 2,
+    "trigger": {
+      "tag": "like",
+      "count": 4
+    }
+  },
+  {
+    "id": "pa-cafe-2",
+    "category": "social",
+    "sender": "Café de la Gare",
+    "texts": ["Non."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 30,
     "difficulty": 1
   },
   {
@@ -243,7 +1149,80 @@
     "hint": "→ j'arrive",
     "ttl": 8,
     "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "ge-tram",
+    "category": "system",
+    "sender": "Tram 14",
+    "texts": [
+      "2 minutes de retard. Toutes nos excuses.",
+      "30 secondes d'avance. Le chauffeur est sanctionné."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "ge-regie",
+    "category": "system",
+    "sender": "La régie",
+    "texts": ["Votre loyer augmente. Motif : la vue.", "Visite de votre studio : 214 candidats"],
+    "expected": "swipeLeft",
+    "hint": "← contester",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ge-lake",
+    "category": "social",
+    "sender": "Groupe Bains",
+    "texts": ["Baignade demain à 7 h. Eau : 5 degrés.", "L'eau est bonne ! (6 degrés)"],
+    "expected": "swipeLeft",
+    "hint": "← jamais",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ge-recycling",
+    "category": "system",
+    "sender": "La commune",
+    "texts": ["Un bouchon a été vu dans le mauvais bac", "Votre sac n'était pas taxé. On sait."],
+    "expected": "tap",
+    "hint": "tap : pardon",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ge-marmite",
+    "category": "social",
+    "sender": "Groupe Escalade",
+    "texts": ["Qui amène la marmite en chocolat ?", "Qui casse la marmite ? Tu viens ?"],
+    "expected": "swipeRight",
+    "hint": "→ moi",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "ge-tram-photo",
+    "category": "social",
+    "sender": "Mamie",
+    "texts": ["J'AI PRIS LE TRAM (EN PHOTO)"],
+    "image": "photo.tram",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
   },
   {
     "id": "rooftop-party",
@@ -254,7 +1233,263 @@
     "hint": "→ j'arrive",
     "ttl": 8,
     "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "ny-studio",
+    "category": "spam",
+    "sender": "Immobilier",
+    "texts": [
+      "Studio, 9 m², vue sur un frigo : 3400 $",
+      "Placard lumineux, proche métro. Très proche."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ny-bagel",
+    "category": "social",
+    "sender": "Bagel Club",
+    "texts": [
+      "Votre 10e bagel est offert. Vous en êtes à 3.",
+      "Un bagel vous attend. Il refroidit."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ miam",
+    "ttl": 8,
+    "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "ny-subway",
+    "category": "system",
+    "sender": "Métro",
+    "texts": [
+      "Ligne L : suspendue. Ligne M : aussi. Marchez.",
+      "Prochain train : 2 min. Depuis 25 min."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ny-show",
+    "category": "social",
+    "sender": "Groupe Broadway",
+    "texts": [
+      "Comédie musicale sur les impôts, tu viens ?",
+      "J'ai deux places. Derrière un poteau. Tu viens ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "ny-taxi",
+    "category": "system",
+    "sender": "Taxi",
+    "texts": [
+      "Votre chauffeur a tourné en rond 6 fois. Annuler ?",
+      "Course : 4 rues, 38 $. Annuler ?"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← annuler",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ny-hotdog",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Ceci est un hot-dog à 14 dollars"],
+    "image": "photo.hotdog",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "ny-timezone",
+    "category": "family",
+    "sender": "Maman",
+    "texts": ["Il est quelle heure chez toi ? Tu dors ?", "Ici il fait nuit. Tu as mangé ?"],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "pa-cafe",
+    "category": "social",
+    "sender": "Café de la Gare",
+    "texts": ["Bonjour D'ABORD.", "Vous avez réservé ?"],
+    "expected": "swipeRight",
+    "hint": "→ « bonjour »",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "followUps": [
+      {
+        "on": "right",
+        "send": "pa-cafe-2",
+        "after": 5
+      }
+    ]
+  },
+  {
+    "id": "pa-strike",
+    "category": "system",
+    "sender": "Transports",
+    "texts": ["Grève. Le prochain métro est jeudi.", "Ligne 6 : trafic ralenti, comme vous."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-bread",
+    "category": "family",
+    "sender": "Ton coloc",
+    "texts": ["Tu prends du pain ?", "Il reste le quignon. Tu en reprends ?"],
+    "expected": "swipeRight",
+    "hint": "→ oui",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-apero",
+    "category": "social",
+    "sender": "Groupe Apéro",
+    "texts": [
+      "On est en terrasse. Depuis midi. Tu viens ?",
+      "Apéro chez Lou, 6e étage sans ascenseur"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "pa-syndic",
+    "category": "system",
+    "sender": "Le syndic",
+    "texts": ["Fuite au 3e. Au 2e aussi, du coup.", "Travaux dans la cour : de 2019 à 2031"],
+    "expected": "swipeLeft",
+    "hint": "← soupirer",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "pa-rent",
+    "category": "spam",
+    "sender": "Immobilier",
+    "texts": [
+      "Chambre de bonne, 7 m², charme fou, pas de porte",
+      "Studio atypique : la douche est dans la cuisine"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← non",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "spam"
+  },
+  {
+    "id": "pa-tower",
+    "category": "social",
+    "sender": "Jo",
+    "texts": [
+      "Elle est plus petite que sur les photos",
+      "J'ai fait la queue 3 heures. Pour l'ascenseur."
+    ],
+    "image": "photo.tower",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "pa-loaves",
+    "category": "social",
+    "sender": "Mamie",
+    "texts": ["J'EN AI PRIS DEUX"],
+    "image": "photo.bread",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "pa-scooter",
+    "category": "system",
+    "sender": "Trottinettes",
+    "texts": ["Garée au milieu du trottoir. Bravo.", "Course terminée : 340 mètres, 9 euros"],
+    "expected": "tap",
+    "hint": "tap : pardon",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-tourist",
+    "category": "social",
+    "sender": "Numéro inconnu",
+    "texts": ["La tour, c'est par où ?", "Je suis devant un grand truc en fer. Je suis où ?"],
+    "expected": "swipeRight",
+    "hint": "→ l'aider",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "pa-beret",
+    "category": "spam",
+    "sender": "Grand concours",
+    "texts": ["Gagnez un béret ! Frais de port : 89 euros"],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "pa-bridge",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "Tu fais le pont ? Moi oui. Bon courage.",
+      "Réunion à 18 h 30. C'est l'après-midi, à Paris."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
   },
   {
     "id": "tutorial-mom",

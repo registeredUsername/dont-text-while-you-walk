@@ -1,18 +1,20 @@
 import Phaser from 'phaser';
-import { ContentError, loadContent } from '@/content/loadContent';
+import { ContentError, loadContent, type GameContent } from '@/content/loadContent';
 import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
-import { obstacleModels, photoModels } from '@/render/assetManifest';
+import { arrivalModels, obstacleModels, photoModels } from '@/render/assetManifest';
 import { VIEW } from '@/render/layout';
+import { takePlacePictures } from '@/render/placePictures';
 import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
 import { takePhotos } from '@/render/photos';
 import { PhotoStudio } from '@/render/PhotoStudio';
 import { LOST_PHONE_MODEL } from '@/render/street3d/PlayerFall';
 import { loadModels } from '@/render/street3d/models';
+import { HANDLEBAR_MODEL } from '@/render/street3d/Ride';
 import { getStage } from '@/render/street3d/Stage';
 import { sceneryModels } from '@/render/street3d/streetSets';
-import { UI_FONT } from '@/render/ui';
+import { GAME_FONT, loadGameFont, UI_FONT } from '@/render/ui';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
 
 /**
@@ -31,7 +33,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set(REGISTRY.debug, params);
     setMuted(params.mute);
 
-    let content;
+    let content: GameContent;
     try {
       content = loadContent();
     } catch (error) {
@@ -40,7 +42,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
     this.registry.set(REGISTRY.content, content);
-    const city = params.city && content.cities.has(params.city) ? params.city : null;
+    const direct = directStart(content, params);
 
     try {
       getStage(this.scale);
@@ -50,32 +52,38 @@ export class BootScene extends Phaser.Scene {
     }
     this.add
       .text(VIEW.width / 2, VIEW.height / 2, STRINGS.loading, {
-        fontFamily: UI_FONT,
+        fontFamily: GAME_FONT,
         fontSize: '30px',
         color: '#aeaeb2',
       })
       .setOrigin(0.5);
-    const player = [HANDS_MODEL, LOST_PHONE_MODEL];
-    const models = [...obstacleModels(), ...photoModels(), ...sceneryModels(), ...player];
-    void loadModels(models).then(() => {
-      this.photograph();
-      if (city) this.startIn(city, params);
+    const player = [HANDS_MODEL, LOST_PHONE_MODEL, HANDLEBAR_MODEL];
+    const street = [...obstacleModels(), ...arrivalModels(), ...sceneryModels()];
+    const models = [...street, ...photoModels(), ...player];
+    const bar = this.progressBar();
+    void Promise.all([loadModels(models, bar), loadGameFont()]).then(() => {
+      this.photograph(content);
+      if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });
   }
 
-  /** Démarrage direct dans une ville (?city=...), pour tester : sans tutoriel, sauf demande. */
-  private startIn(cityId: string, { seed, tutorial }: DebugParams): void {
-    const data: GameSceneData = { cityId, seed: seed ?? undefined, tutorial: tutorial ?? false };
-    this.scene.start(SCENES.game, data);
+  /** Une barre sous le texte de chargement. Renvoie de quoi la remplir, de 0 à 1. */
+  private progressBar(): (part: number) => void {
+    const { width, height } = { width: 320, height: 12 };
+    const [x, y] = [VIEW.width / 2 - width / 2, VIEW.height / 2 + 44];
+    this.add.rectangle(x, y, width, height, 0x3a3d45).setOrigin(0).setRounded(6);
+    const fill = this.add.rectangle(x, y, height, height, 0xffc93c).setOrigin(0).setRounded(6);
+    return (part) => void (fill.width = Math.max(height, width * part));
   }
 
-  /** Les mains et les photos des amis. Si c'est impossible, le jeu s'en passe. */
-  private photograph(): void {
+  /** Les mains, les photos des amis et les vues des lieux. Si c'est impossible, le jeu s'en passe. */
+  private photograph(content: GameContent): void {
     try {
       const studio = new PhotoStudio();
       photographHands(this.textures, studio);
       takePhotos(this.textures, studio);
+      takePlacePictures(this.textures, studio, content.cities.values());
       studio.close();
     } catch (error) {
       console.error(
@@ -94,4 +102,16 @@ export class BootScene extends Phaser.Scene {
       wordWrap: { width: VIEW.width - 48 },
     });
   }
+}
+
+/** Démarrage direct dans une ville ou un niveau, pour tester : sans tutoriel, sauf demande. */
+function directStart(content: GameContent, params: DebugParams): GameSceneData | undefined {
+  const { city, level, seed, tutorial } = params;
+  const inLevel = content.cityOrder.find((id) =>
+    content.cities.get(id)?.levels.some((one) => one.id === level),
+  );
+  const cityId = inLevel ?? (city && content.cities.has(city) ? city : undefined);
+  if (!cityId) return undefined;
+  const levelId = inLevel && level ? level : undefined;
+  return { cityId, levelId, seed: seed ?? undefined, tutorial: tutorial ?? false };
 }

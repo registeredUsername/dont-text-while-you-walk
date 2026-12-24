@@ -1,8 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#1d1f24"/>
-  <rect x="156" y="96" width="200" height="320" rx="32" fill="#f2f2f5"/>
-  <rect x="180" y="150" width="152" height="40" rx="10" fill="#e76f51"/>
-  <rect x="180" y="204" width="152" height="40" rx="10" fill="#2a9d8f"/>
-  <rect x="180" y="258" width="152" height="40" rx="10" fill="#e63977"/>
-  <text x="256" y="470" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="#ff3b30" text-anchor="middle">!</text>
+  <rect width="512" height="512" fill="#ffc93c"/>
+  <ellipse cx="256" cy="436" rx="132" ry="14" fill="#2b2f3a" opacity=".18"/>
+  <!-- La bulle marche : jambe arrière, jambe avant, puis le corps par-dessus. -->
+  <g fill="none" stroke="#2b2f3a" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M226 286 L190 344 L134 372"/>
+    <path d="M288 286 L330 342 L318 410"/>
+  </g>
+  <path d="M146 354 l-30 -13 q-14 -5 -20 8 l-9 21 q-6 14 6 22 l34 25 q12 8 20 -4 l14 -34 q5 -17 -15 -25 z" fill="#e2483d"/>
+  <path d="M93 388 l34 25 q12 8 20 -4" fill="none" stroke="#fbf8f1" stroke-width="13" stroke-linecap="round"/>
+  <path d="M300 398 h38 q14 0 22 9 l26 8 q18 6 18 22 h-104 q-16 0 -16 -14 v-11 q0 -14 16 -14 z" fill="#e2483d"/>
+  <path d="M292 435 h108" stroke="#fbf8f1" stroke-width="13" stroke-linecap="round"/>
+  <g transform="rotate(5 256 190)">
+    <path d="M168 84 h176 a68 68 0 0 1 68 68 v72 a68 68 0 0 1 -68 68 h-132 l-62 44 q-14 8 -12 -10 l6 -42 a68 68 0 0 1 -44 -60 v-72 a68 68 0 0 1 68 -68 z" fill="#3b78c4"/>
+    <g fill="#fbf8f1">
+      <circle cx="186" cy="188" r="23"/>
+      <circle cx="256" cy="188" r="23"/>
+      <circle cx="326" cy="188" r="23"/>
+    </g>
+  </g>
 </svg>

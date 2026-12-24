@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { NotificationDef } from '@/content/schemas';
 import type { NotificationInstance } from '@/core/types';
+import { typeset } from '@/i18n/typography';
 import { PHONE } from './layout';
 import { PHOTO } from './photos';
 import { UI_FONT } from './ui';
@@ -72,7 +73,9 @@ export class NotificationCard {
     this.icon = scene.add.circle(0, 44, 24, this.color);
     this.initial = write(def.sender.charAt(0).toUpperCase(), 26, '#fff', true).setOrigin(0.5);
     this.sender = write(def.sender, 26, '#111', true);
-    const body = write(text, 25, '#222').setPosition(PADDING, 76).setWordWrapWidth(INNER_WIDTH);
+    const body = write(typeset(text), 25, '#222')
+      .setPosition(PADDING, 76)
+      .setWordWrapWidth(INNER_WIDTH);
     let bottom = body.y + body.height;
 
     if (def.image && scene.textures.exists(def.image)) {

@@ -7,6 +7,7 @@ import {
   RAW_CONTENT,
 } from '@/content/loadContent';
 import { ASSET_MANIFEST, obstacleModels, PHOTO_MANIFEST } from '@/render/assetManifest';
+import { sceneryModels } from '@/render/street3d/streetSets';
 
 describe('contenu livré', () => {
   it('est valide', () => {
@@ -25,7 +26,7 @@ describe('contenu livré', () => {
       if (image) expect(PHOTO_MANIFEST[image], `${id} : photo manquante`).toBeDefined();
     }
     for (const { model } of Object.values(PHOTO_MANIFEST)) {
-      expect(obstacleModels()).toContain(model);
+      expect([...obstacleModels(), ...sceneryModels()]).toContain(model);
     }
   });
 

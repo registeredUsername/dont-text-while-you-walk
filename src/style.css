@@ -25,10 +25,10 @@ body {
 }
 
 /* La rue 3D passe sous le canvas transparent de Phaser. */
-#game canvas {
+#game > canvas {
   position: relative;
 }
 
-#game canvas.street {
+#game > canvas.street {
   position: absolute;
 }

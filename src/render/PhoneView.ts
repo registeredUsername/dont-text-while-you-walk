@@ -10,6 +10,8 @@ import { UI_FONT } from './ui';
 const SCREEN_INSET = 18;
 const CARDS_TOP = 104;
 const CARD_GAP = 14;
+/** Le réseau selon le nombre de barres. */
+const NETWORKS = ['0G ▯▯▯', 'E ▮▯▯', '4G ▮▮▯', '5G ▮▮▮'];
 
 /**
  * Le téléphone tenu en main : un cadre, une barre d'état, la pile de notifications et le pavé pour
@@ -23,6 +25,7 @@ export class PhoneView {
   private readonly stressOverlay: Phaser.GameObjects.Rectangle;
   private readonly counter: Phaser.GameObjects.Text;
   private readonly clock: Phaser.GameObjects.Text;
+  private readonly status: Phaser.GameObjects.Text;
   private readonly cards = new Map<number, NotificationCard>();
   private readonly pad: CodePad;
   private readonly hands: PhoneHands;
@@ -54,12 +57,8 @@ export class PhoneView {
       fontStyle: 'bold',
       color: '#111',
     });
-    const status = scene.add
-      .text(PHONE.width - 52, 30, '5G ▮▮▮ 87%', {
-        fontFamily: UI_FONT,
-        fontSize: '22px',
-        color: '#111',
-      })
+    this.status = scene.add
+      .text(PHONE.width - 52, 30, '', { fontFamily: UI_FONT, fontSize: '22px', color: '#111' })
       .setOrigin(1, 0);
     this.counter = scene.add
       .text(PHONE.width / 2, 74, '', { fontFamily: UI_FONT, fontSize: '20px', color: '#666' })
@@ -80,7 +79,7 @@ export class PhoneView {
       body,
       this.stressOverlay,
       this.clock,
-      status,
+      this.status,
       this.counter,
       this.cardLayer,
       this.pad.container,
@@ -94,6 +93,11 @@ export class PhoneView {
         this.hands.front,
       ])
       .setDepth(2000);
+  }
+
+  /** Teinte des mains selon l'heure et le temps qu'il fait. */
+  setTint(tint: number): void {
+    this.hands.setTint(tint);
   }
 
   /** Réglages du joueur, appliqués au début de la partie et en sortant de la pause. */
@@ -112,8 +116,8 @@ export class PhoneView {
     let target = 0;
     if (state.duckRemaining > 0) target = 110;
     if (state.jumpRemaining > 0) {
-      const t = 1 - state.jumpRemaining / GAME_CONFIG.player.jumpSeconds;
-      target = Math.sin(Math.PI * t) * 90;
+      const { seconds, height } = state.leap;
+      target = Math.sin(Math.PI * (1 - state.jumpRemaining / seconds)) * 90 * height;
     }
     this.bodyOffset += (target - this.bodyOffset) * Math.min(1, deltaMs / 40);
     this.container.y =
@@ -123,13 +127,27 @@ export class PhoneView {
     this.hands.update(easeOut(state.phone.progress));
     if (state.over) this.letGo(deltaMs / 1000);
 
-    const minutes = 41 + Math.floor(state.time / 60);
-    this.clock.setText(`9:${String(minutes % 60).padStart(2, '0')}`);
+    this.clock.setText(clockAt(state.trip?.level.clock ?? '9:41', state.time));
+    this.showNetwork(state);
     const n = state.notifications.length;
     this.counter.setText(n === 0 ? 'Aucune notification' : `${n} notification${n > 1 ? 's' : ''}`);
     this.stressOverlay.setFillStyle(0xff0000, (state.stress / GAME_CONFIG.stress.max) * 0.3);
     this.stackCards(state.notifications);
     this.pad.update(state.phone.progress > 0.5 ? state.notifications[0]?.code : undefined, deltaMs);
+  }
+
+  /**
+   * Le réseau, en haut de l'écran. Quand il faiblit, un passage secret est tout près : le texte
+   * grossit un peu et vire à l'orange, pour qu'on le remarque du coin de l'œil.
+   */
+  private showNetwork({ signal, boost, time }: GameState): void {
+    const plane = boost?.id === 'airplane';
+    const weak = !plane && signal < 3;
+    this.status
+      .setText(plane ? '✈ 87%' : `${NETWORKS[signal] ?? ''} 87%`)
+      .setColor(plane ? '#f58634' : weak ? '#d9480f' : '#111')
+      .setFontStyle(plane || weak ? 'bold' : 'normal')
+      .setScale(weak ? 1.12 + 0.06 * Math.sin(time * 6) : 1);
   }
 
   /** La touche du pavé sous ce point de l'écran, s'il y en a une. */
@@ -201,6 +219,13 @@ export class PhoneView {
   private tapPoint(card: NotificationCard): { x: number; y: number } {
     return { x: CARD.x + card.tapAt.x, y: card.y + card.tapAt.y };
   }
+}
+
+/** L'heure affichée : celle du départ, plus le temps de jeu. */
+function clockAt(start: string, seconds: number): string {
+  const [hours = 0, minutes = 0] = start.split(':').map(Number);
+  const total = hours * 60 + minutes + Math.floor(seconds / 60);
+  return `${Math.floor(total / 60) % 24}:${String(total % 60).padStart(2, '0')}`;
 }
 
 function easeOut(t: number): number {

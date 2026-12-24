@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import newYork from './data/cities/new-york.json';
 import geneva from './data/cities/geneva.json';
+import newYork from './data/cities/new-york.json';
+import paris from './data/cities/paris.json';
 import notifications from './data/notifications.json';
 import obstacles from './data/obstacles.json';
 import tutorial from './data/tutorial.json';
@@ -11,6 +12,7 @@ import {
   tutorialStepSchema,
   type CityDef,
   type Gesture,
+  type LevelDef,
   type NotificationDef,
   type ObstacleDef,
   type PatternDef,
@@ -31,8 +33,10 @@ export interface GameContent {
   obstacles: ReadonlyMap<string, ObstacleDef>;
   notifications: ReadonlyMap<string, NotificationDef>;
   cities: ReadonlyMap<string, CityDef>;
-  /** Ordre d'affichage des villes dans le menu. */
+  /** Ordre des villes : chacune débloque la suivante. */
   cityOrder: readonly string[];
+  /** Tous les niveaux, dans l'ordre où on les joue. */
+  levels: ReadonlyMap<string, LevelDef>;
   /** Étapes du tutoriel, dans l'ordre. */
   tutorial: readonly TutorialStepDef[];
 }
@@ -149,6 +153,41 @@ export function checkTutorialPlayable(
   return problems;
 }
 
+/**
+ * Vérifie les suites et les déclencheurs des messages : ils existent, ils ne sortent pas au hasard, et
+ * aucune conversation ne tourne en rond. Renvoie la liste des problèmes (vide si tout va bien).
+ */
+export function checkConversations(
+  notificationDefs: ReadonlyMap<string, NotificationDef>,
+  cities: readonly CityDef[],
+): string[] {
+  const problems: string[] = [];
+  const defs = [...notificationDefs.values()];
+  const tags = new Set(defs.flatMap(({ tag }) => tag ?? []));
+  const inCities = new Set(cities.flatMap((city) => city.notifications));
+  const replies = new Set(defs.flatMap((def) => def.followUps.map(({ send }) => send)));
+  for (const def of defs) {
+    const where = `notification « ${def.id} »`;
+    for (const { send } of def.followUps) {
+      if (!notificationDefs.has(send)) problems.push(`${where} : suite inconnue « ${send} »`);
+    }
+    if (def.trigger && !tags.has(def.trigger.tag)) {
+      problems.push(`${where} : aucun message n'a le tag « ${def.trigger.tag} »`);
+    }
+    if (inCities.has(def.id) && (replies.has(def.id) || def.trigger)) {
+      problems.push(`${where} : c'est une suite, à retirer de la liste des villes`);
+    }
+    const seen = new Set<string>();
+    const visit = (id: string): boolean => {
+      if (seen.has(id)) return id === def.id;
+      seen.add(id);
+      return (notificationDefs.get(id)?.followUps ?? []).some(({ send }) => visit(send));
+    };
+    if (visit(def.id)) problems.push(`${where} : la conversation tourne en rond`);
+  }
+  return problems;
+}
+
 /** Les gestes sans lesquels on ne peut pas atteindre l'objectif. */
 function gesturesFor(
   goal: TutorialStepDef['goal'],
@@ -200,8 +239,14 @@ export function parseContent(raw: RawContent): GameContent {
   const obstacleMap = indexById('obstacles.json', obstaclesResult.data ?? [], problems);
   const notificationMap = indexById('notifications.json', notificationsResult.data ?? [], problems);
   const cityMap = indexById('cities', cityList, problems);
+  const levelMap = indexById(
+    'niveaux',
+    cityList.flatMap((city) => city.levels),
+    problems,
+  );
   const tutorialSteps = tutorialResult.data ?? [];
   problems.push(...checkTutorialPlayable(tutorialSteps, obstacleMap, notificationMap));
+  problems.push(...checkConversations(notificationMap, cityList));
 
   for (const city of cityList) {
     for (const notifId of city.notifications) {
@@ -217,7 +262,18 @@ export function parseContent(raw: RawContent): GameContent {
     if (city.curve.speedMax < city.curve.speedStart) {
       problems.push(`ville « ${city.id} » : speedMax doit être ≥ speedStart`);
     }
-    for (const pattern of city.patterns) {
+    const { passage } = city;
+    if (passage) {
+      const { door, item, highItem } = passage;
+      const expected = { [door]: 'passage', [item]: 'pickup', [highItem]: 'pickup' };
+      for (const [obstacleId, kind] of Object.entries(expected)) {
+        if (obstacleMap.get(obstacleId)?.kind !== kind) {
+          problems.push(`ville « ${city.id} », passage : « ${obstacleId} » doit être un ${kind}`);
+        }
+      }
+    }
+    const finales = city.levels.flatMap((level) => level.finale?.patterns ?? []);
+    for (const pattern of [...city.patterns, ...finales]) {
       for (const spawn of pattern.spawns) {
         if (!obstacleMap.has(spawn.obstacle)) {
           problems.push(
@@ -238,6 +294,7 @@ export function parseContent(raw: RawContent): GameContent {
     notifications: notificationMap,
     cities: cityMap,
     cityOrder: cityList.map((c) => c.id),
+    levels: levelMap,
     tutorial: tutorialSteps,
   };
 }
@@ -246,7 +303,7 @@ export function parseContent(raw: RawContent): GameContent {
 export const RAW_CONTENT: RawContent = {
   obstacles,
   notifications,
-  cities: [geneva, newYork],
+  cities: [geneva, newYork, paris],
   tutorial,
 };
 

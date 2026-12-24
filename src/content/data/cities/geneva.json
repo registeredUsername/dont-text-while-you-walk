@@ -220,6 +220,191 @@
     "voice-message",
     "step-goal",
     "survey",
-    "fondue-night"
-  ]
+    "mom-coat",
+    "granny-caps",
+    "dad-gps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "friend-boat",
+    "birthday",
+    "social-seen",
+    "weather",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "fondue-night",
+    "ge-tram",
+    "ge-regie",
+    "ge-lake",
+    "ge-recycling",
+    "ge-marmite",
+    "ge-tram-photo"
+  ],
+  "levels": [
+    {
+      "id": "geneva-1",
+      "title": "Le boulot",
+      "brief": "9 h 05. La réunion a commencé à 9 h.",
+      "length": 850,
+      "from": 0,
+      "to": 0.5,
+      "light": "day",
+      "clock": "9:05",
+      "arrival": "office",
+      "replies": 0.85
+    },
+    {
+      "id": "geneva-2",
+      "title": "Chez Maman",
+      "brief": "Le gratin est au four. La pluie aussi est à l'heure.",
+      "length": 1250,
+      "from": 0.2,
+      "to": 0.65,
+      "light": "rain",
+      "clock": "18:47",
+      "arrival": "mom",
+      "replies": 0.8
+    },
+    {
+      "id": "geneva-3",
+      "title": "L'aéroport",
+      "brief": "L'avion pour New York n'attendra pas.",
+      "length": 1650,
+      "from": 0.3,
+      "to": 0.8,
+      "light": "night",
+      "clock": "20:12",
+      "arrival": "airport",
+      "replies": 0.75,
+      "finale": {
+        "name": "L'Escalade",
+        "text": "Tout Genève défile. À contresens.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "parade-gap",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "escalade-guard",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": 2,
+                "dz": 0
+              },
+              {
+                "obstacle": "escalade-drummer",
+                "lane": "random",
+                "dz": 18
+              }
+            ]
+          },
+          {
+            "id": "parade-zigzag",
+            "spawns": [
+              {
+                "obstacle": "escalade-guard",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": 1,
+                "dz": 0
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": 1,
+                "dz": 18
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": 2,
+                "dz": 18
+              }
+            ]
+          },
+          {
+            "id": "parade-file",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "escalade-drummer",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": "random",
+                "dz": 12
+              },
+              {
+                "obstacle": "escalade-guard",
+                "lane": "random",
+                "dz": 24
+              }
+            ]
+          },
+          {
+            "id": "marmite",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "marmite",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "soup",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "soup",
+                "lane": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "bubbling-puddle",
+    "enter": "bounce",
+    "name": "Le Cloud",
+    "text": "Toutes tes photos floues sont là.",
+    "hint": "Une flaque qui bouillonne, ça se saute. Et puis ça se saute encore.",
+    "world": "cloud",
+    "item": "cloud-file",
+    "highItem": "cloud-file-high",
+    "seconds": 20
+  }
 }

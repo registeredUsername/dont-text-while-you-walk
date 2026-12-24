@@ -41,6 +41,8 @@ Dans `notifications.json`, ajouter un objet :
 | `points`                          | entier                                                 | points d'une bonne réponse (avant combo)                        |
 | `difficulty`                      | 1, 2 ou 3                                              | à partir de quand elle peut apparaître                          |
 | `stressOnExpire`, `stressOnWrong` | nombre (défaut 1)                                      | stress si ignorée / mauvaise réponse                            |
+| `followUps`                       | liste (optionnel)                                      | les suites, voir plus bas                                       |
+| `tag`, `trigger`                  | famille (optionnel)                                    | un message qui réagit à une habitude, voir plus bas             |
 
 | `expected`                | Ce que fait le joueur                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -54,8 +56,24 @@ Dans `notifications.json`, ajouter un objet :
 Puis ajouter son `id` dans la liste `notifications` de chaque ville concernée (`cities/*.json`).
 
 **Une photo** (`image`) est une clé de `PHOTO_MANIFEST`, dans `src/render/assetManifest.ts` : un
-modèle 3D de la rue, l'endroit d'où un ami le photographie, et deux couleurs de fond. Les photos
-actuelles : `photo.coffee`, `photo.dog`, `photo.granny`.
+modèle 3D de la rue, l'endroit d'où un ami le photographie, et deux couleurs de fond.
+
+**Une suite** (`followUps`) est un autre message, envoyé selon la réponse du joueur :
+
+```json
+"followUps": [
+  { "on": "right", "send": "mom-dessert", "after": 7 },
+  { "on": "missed", "send": "mom-missed", "after": 4 }
+]
+```
+
+`on` vaut `right` (bien traité), `wrong` (mauvaise réponse) ou `missed` (ignoré), `after` est le délai en
+secondes. Une suite peut avoir des suites, mais ne tourne jamais en rond. Elle ne figure dans la liste
+d'aucune ville : elle n'arrive qu'en réponse.
+
+**Un message qui réagit à une habitude** : donner un même `tag` à plusieurs messages (`evening`, `spam`,
+`like`), puis écrire `"trigger": { "tag": "evening", "count": 3 }` sur celui qui doit arriver une fois
+trois d'entre eux bien traités. Exemple : trois dîners acceptés le même soir, et l'agenda proteste.
 
 **Règle d'or** : le joueur doit pouvoir deviner la bonne réponse en une seconde, à partir de
 l'expéditeur et du texte.
@@ -77,16 +95,17 @@ Dans `obstacles.json` :
 }
 ```
 
-| Champ      | Valeurs                                                                                                             | Rôle                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `kind`     | `hazard` ou `pickup`                                                                                                | à éviter ou à ramasser                                                     |
-| `response` | `dodge` (changer de couloir), `duck` (se baisser), `jump` (sauter, ou contourner si largeur < 3), `collect` (bonus) |                                                                            |
-| `width`    | 1 ou 2 pour `dodge`, 3 pour `duck`, 1 à 3 pour `jump`                                                               | couloirs occupés                                                           |
-| `speed`    | u/s, 0 = immobile                                                                                                   | vitesse propre vers le joueur                                              |
-| `assetKey` | clé                                                                                                                 | doit exister dans `src/render/assetManifest.ts` (placeholder ou modèle 3D) |
-| `warning`  | texte (optionnel)                                                                                                   | alerte affichée quand on a le téléphone levé                               |
-| `damage`   | entier (défaut 1)                                                                                                   | vies perdues                                                               |
-| `effect`   | `{ "heal": 1, "stress": -5, "score": 50 }`                                                                          | effet d'un bonus                                                           |
+| Champ      | Valeurs                                                                                                                                | Rôle                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `kind`     | `hazard`, `pickup` ou `passage`                                                                                                        | à éviter, à ramasser, ou l'entrée d'un passage secret                      |
+| `response` | `dodge` (changer de couloir), `duck` (se baisser), `jump` (sauter, ou contourner si largeur < 3), `collect` (bonus), `enter` (passage) |                                                                            |
+| `width`    | 1 ou 2 pour `dodge`, 3 pour `duck`, 1 à 3 pour `jump`                                                                                  | couloirs occupés                                                           |
+| `speed`    | u/s, 0 = immobile                                                                                                                      | vitesse propre vers le joueur                                              |
+| `assetKey` | clé                                                                                                                                    | doit exister dans `src/render/assetManifest.ts` (placeholder ou modèle 3D) |
+| `warning`  | texte (optionnel)                                                                                                                      | alerte affichée quand on a le téléphone levé                               |
+| `damage`   | entier (défaut 1)                                                                                                                      | vies perdues                                                               |
+| `effect`   | `{ "heal": 1, "stress": -5, "score": 50, "boost": "scooter" }`                                                                         | effet d'un bonus                                                           |
+| `high`     | `true` (optionnel)                                                                                                                     | bonus en l'air : il faut sauter pour l'attraper                            |
 
 Ajouter l'entrée correspondante dans `src/render/assetManifest.ts` (une ligne : couleur, largeur,
 hauteur), puis utiliser l'obstacle dans un pattern. Il apparaît comme une boîte de couleur avec son
@@ -118,13 +137,74 @@ Dans une ville, `patterns` :
 - Hauteurs dans `assetManifest.ts` (en mètres, 1 couloir ≈ 1 m, yeux à 1,6) : un obstacle
   « duck » doit être à hauteur de tête (`elevation` ≈ 1,4), un « jump » au ras du sol.
 
+## Un niveau
+
+Dans une ville, `levels`, dans l'ordre où on les joue :
+
+```json
+{
+  "id": "paris-2",
+  "title": "Le rendez-vous",
+  "brief": "Sacha t'attend en terrasse. Ton match t'écrit.",
+  "length": 1650,
+  "from": 0.12,
+  "to": 0.5,
+  "light": "dusk",
+  "clock": "19:58",
+  "arrival": "cafe",
+  "replies": 0.8
+}
+```
+
+| Champ            | Valeurs                        | Rôle                                                   |
+| ---------------- | ------------------------------ | ------------------------------------------------------ |
+| `title`, `brief` | 18 et 60 caractères au plus    | l'annonce au départ et la fiche du niveau              |
+| `length`         | u                              | compter 10 à 20 u par seconde : 1200 u ≈ 1 min 20      |
+| `from`, `to`     | 0 à 1                          | portion de la courbe de difficulté de la ville         |
+| `light`          | `day`, `rain`, `dusk`, `night` | l'heure et le temps qu'il fait                         |
+| `clock`          | `"19:58"`                      | l'heure affichée au départ                             |
+| `arrival`        | clé de `ARRIVALS`              | le portique de l'arrivée                               |
+| `replies`        | 0 à 1                          | part des messages à traiter pour l'étoile du téléphone |
+| `finale`         | optionnel                      | le grand final, voir plus bas                          |
+
+`npm test` fait jouer chaque niveau à deux joueurs automatiques, un bon et un moyen, et refuse un niveau
+où ils arrivent trop rarement.
+
+**Un grand final** remplace les patterns de la ville sur la fin du trajet :
+
+```json
+"finale": { "name": "La manif", "text": "Ils arrivent en face.", "from": 0.7, "patterns": [] }
+```
+
+`from` est la part du trajet où il commence. Ses `patterns` s'écrivent comme ceux de la ville.
+
+## Un passage secret
+
+Un par ville, dans `passage` :
+
+| Champ                  | Rôle                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `door`                 | l'entrée qu'on voit dans la rue : un obstacle de `kind` `passage`                                                                                                        |
+| `enter`                | le geste : `bounce` (sauter dessus, puis encore pendant le rebond), `edge` (pousser plus loin que le bord gauche), `duck` (se baisser au-dessus). Chaque ville a le sien |
+| `name`, `text`, `hint` | le nom du lieu, sa légende dans l'album, et l'indice avant de l'avoir trouvé                                                                                             |
+| `world`                | le décor : une clé de `WORLDS` dans `streetSets.ts`                                                                                                                      |
+| `item`, `highItem`     | ce qu'on y ramasse, au sol et en l'air                                                                                                                                   |
+| `seconds`              | durée de la visite                                                                                                                                                       |
+
+Le jeu choisit où le cacher, vide la rue autour et fait baisser le réseau à l'approche.
+
 ## Une ville
 
-Copier `cities/geneva.json`, changer `id`, `name`, couleurs, courbe et patterns, puis
-l'ajouter dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes). La rue prend ses
-couleurs, avec des blocs gris en guise d'immeubles tant que la ville n'a pas de décor dans
-`src/render/street3d/streetSets.ts`. Elle joue l'air de Genève tant qu'elle n'a pas le sien dans
-`src/music/tunes.ts`.
+Copier `cities/geneva.json`, changer `id`, `name`, couleurs, courbe, patterns et niveaux, puis l'ajouter
+dans `RAW_CONTENT` en bas de `src/content/loadContent.ts` (deux lignes, l'ordre est celui du jeu : finir
+une ville ouvre la suivante). Elle est déjà jouable, avec des blocs gris en guise d'immeubles et l'air de
+Genève. Pour la finir :
+
+- un décor dans `src/render/street3d/streetSets.ts` ;
+- un air dans `src/music/tunes.ts` ;
+- trois arrivées dans `ARRIVALS` (`src/render/assetManifest.ts`) ;
+- quelques obstacles et messages à elle ;
+- un passage secret et un grand final.
 
 ## Le tutoriel
 

@@ -79,6 +79,14 @@ describe('ambiance', () => {
     expect(moodOf(state({ difficulty: 1 }), 1).pace).toBe(1);
   });
 
+  it("l'expresso ralentit aussi l'orchestre, la trottinette le presse", () => {
+    const boost = (id: 'espresso' | 'scooter') => ({ id, remaining: 3, total: 6 });
+    const at = (change: Partial<GameState>): number =>
+      moodOf(state({ difficulty: 0.5, ...change }), 1).pace;
+    expect(at({ boost: boost('espresso') })).toBeLessThan(0);
+    expect(at({ boost: boost('scooter') })).toBeGreaterThan(at({}));
+  });
+
   it("téléphone levé, la rue s'étouffe et la mélodie passe au téléphone", () => {
     const mood = moodOf(state({ phone: { position: 'up', progress: 1 } }), 1);
     expect(mood.muffle).toBeGreaterThan(0.5);

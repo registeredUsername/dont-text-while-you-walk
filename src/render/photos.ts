@@ -39,7 +39,7 @@ function takePhoto(studio: PhotoStudio, entry: PhotoEntry): HTMLCanvasElement {
   const model = getModel(entry.model)?.clone();
   if (model) {
     for (const mesh of meshesOf(model)) mesh.material = TOY;
-    const camera = new PerspectiveCamera(entry.fov, width / height, 0.05, 50);
+    const camera = new PerspectiveCamera(entry.fov, width / height, 0.05, 600);
     camera.position.set(...entry.from);
     camera.lookAt(...entry.at);
     camera.rotateZ(roll);

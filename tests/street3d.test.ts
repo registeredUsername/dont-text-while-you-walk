@@ -20,7 +20,8 @@ import { aimCamera, createCamera, depthOf } from '@/render/street3d/camera';
 import { fallOf } from '@/render/street3d/falls';
 import { partName } from '@/render/street3d/models';
 import { LOST_PHONE_MODEL, PlayerFall } from '@/render/street3d/PlayerFall';
-import { CHUNK_LENGTH, sceneryModels, STREET_SETS } from '@/render/street3d/streetSets';
+import { WORLD_AMBIENCES } from '@/render/street3d/ambiences';
+import { CHUNK_LENGTH, sceneryModels, STREET_SETS, WORLDS } from '@/render/street3d/streetSets';
 
 /** Lit un vrai .glb de public/ et renvoie ses variantes. */
 async function readModel(url: string): Promise<Object3D[]> {
@@ -166,15 +167,22 @@ describe('chute du joueur', () => {
 });
 
 describe('décor', () => {
-  it.each(Object.entries(STREET_SETS))(
-    '%s : les façades remplissent exactement chaque tronçon',
-    (_, set) => {
-      for (const chunk of set.chunks) {
-        for (const names of [chunk.left, chunk.right]) {
-          const length = names.reduce((sum, name) => sum + (set.facades[name]?.width ?? NaN), 0);
-          expect(length).toBeCloseTo(CHUNK_LENGTH);
-        }
+  const streets = Object.entries(STREET_SETS).filter(([id]) => !(id in WORLDS));
+  it.each(streets)('%s : les façades remplissent exactement chaque tronçon', (_, set) => {
+    for (const chunk of set.chunks) {
+      for (const names of [chunk.left, chunk.right]) {
+        const length = names.reduce((sum, name) => sum + (set.facades[name]?.width ?? NaN), 0);
+        expect(length).toBeCloseTo(CHUNK_LENGTH);
       }
-    },
-  );
+    }
+  });
+
+  it('chaque passage secret mène à un monde qui a son décor et sa lumière', () => {
+    for (const { passage } of loadContent().cities.values()) {
+      if (!passage) continue;
+      expect(WORLDS[passage.world], passage.world).toBeDefined();
+      expect(WORLD_AMBIENCES[passage.world], passage.world).toBeDefined();
+      expect(STREET_SETS[passage.world], passage.world).toBeDefined();
+    }
+  });
 });

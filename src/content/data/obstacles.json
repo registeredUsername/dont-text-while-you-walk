@@ -141,5 +141,305 @@
       "stress": -5,
       "score": 30
     }
+  },
+  {
+    "id": "escalade-guard",
+    "label": "Hallebardier",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.escalade-guard",
+    "warning": "Place au cortège !"
+  },
+  {
+    "id": "escalade-drummer",
+    "label": "Tambour",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.escalade-drummer",
+    "warning": "Boum boum boum !"
+  },
+  {
+    "id": "marmite",
+    "label": "Marmite en chocolat",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.marmite",
+    "warning": "La marmite !"
+  },
+  {
+    "id": "soup",
+    "label": "Soupe de la Mère Royaume",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.soup",
+    "warning": "Attention, soupe !"
+  },
+  {
+    "id": "runner",
+    "label": "Marathonien",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 8,
+    "assetKey": "obstacle.runner",
+    "warning": "Coureur !"
+  },
+  {
+    "id": "marathon-banner",
+    "label": "Banderole",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.marathon-banner",
+    "warning": "Kilomètre 41 !"
+  },
+  {
+    "id": "water-cups",
+    "label": "Gobelets",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.water-cups",
+    "warning": "Ravitaillement !"
+  },
+  {
+    "id": "airplane",
+    "label": "Mode avion",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.airplane",
+    "damage": 0,
+    "effect": {
+      "boost": "airplane"
+    }
+  },
+  {
+    "id": "espresso",
+    "label": "Double expresso",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.espresso",
+    "damage": 0,
+    "effect": {
+      "boost": "espresso"
+    }
+  },
+  {
+    "id": "scooter",
+    "label": "Trottinette",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.scooter",
+    "damage": 0,
+    "effect": {
+      "boost": "scooter"
+    }
+  },
+  {
+    "id": "bubbling-puddle",
+    "label": "Flaque qui bouillonne",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.bubbling-puddle",
+    "damage": 0
+  },
+  {
+    "id": "subway-door",
+    "label": "Bouche de métro",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.subway-door",
+    "damage": 0
+  },
+  {
+    "id": "cloud-file",
+    "label": "Fichier",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.cloud-file",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "cloud-file-high",
+    "label": "Fichier",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.cloud-file",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "subway-token",
+    "label": "Jeton",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.subway-token",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "subway-token-high",
+    "label": "Jeton",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.subway-token",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "kick-rider",
+    "label": "Trottineur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 9,
+    "assetKey": "obstacle.kick-rider",
+    "warning": "Trottinette !"
+  },
+  {
+    "id": "waiter",
+    "label": "Serveur",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.waiter",
+    "warning": "Chaud devant !"
+  },
+  {
+    "id": "baguette-man",
+    "label": "Monsieur aux baguettes",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.baguette-man",
+    "warning": "Attention, pain !"
+  },
+  {
+    "id": "terrace",
+    "label": "Terrasse",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.terrace",
+    "warning": "Terrasse !"
+  },
+  {
+    "id": "dog-mess",
+    "label": "Crotte de chien",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.dog-mess",
+    "warning": "Regarde tes pieds !"
+  },
+  {
+    "id": "pigeons",
+    "label": "Pigeons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.pigeons",
+    "warning": "Pigeons !"
+  },
+  {
+    "id": "protester",
+    "label": "Manifestant",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.protester",
+    "warning": "Une pancarte !"
+  },
+  {
+    "id": "flare",
+    "label": "Fumigène",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.flare",
+    "warning": "Fumigène !"
+  },
+  {
+    "id": "protest-banner",
+    "label": "Banderole de tête",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "speed": 2,
+    "assetKey": "obstacle.protest-banner",
+    "warning": "Banderole !"
+  },
+  {
+    "id": "pallets",
+    "label": "Barricade",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.pallets",
+    "warning": "Barricade !"
+  },
+  {
+    "id": "manhole",
+    "label": "Plaque d'égout mal fermée",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.manhole",
+    "damage": 0
+  },
+  {
+    "id": "old-phone",
+    "label": "Vieux portable",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.old-phone",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "old-phone-high",
+    "label": "Vieux portable",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.old-phone",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]

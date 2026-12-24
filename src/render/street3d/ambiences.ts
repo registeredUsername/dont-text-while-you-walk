@@ -1,0 +1,105 @@
+import type { Light } from '@/content/schemas';
+
+/** L'heure et le temps qu'il fait : ciel, brume, lumières. Les modèles, eux, ne changent pas. */
+export interface Ambience {
+  sky: string;
+  /** Où la brume commence et où elle cache tout (m). */
+  fog: [near: number, far: number];
+  sun: { color: number; intensity: number; from: [x: number, y: number, z: number] };
+  /** Lumière diffuse : celle du ciel, et celle que renvoie le sol. */
+  air: { above: number; below: number; intensity: number };
+  /** Un lampadaire au-dessus du joueur (0 = éteint) : la nuit, on doit voir les obstacles. */
+  lamp: number;
+  /** Teinte du fond peint. */
+  tint: number;
+  /** Teinte des mains du joueur, que l'écran du téléphone éclaire aussi. */
+  hands: number;
+  /** Vitrines, fenêtres et enseignes allumées. */
+  glow: boolean;
+  rain: boolean;
+}
+
+/** Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés. */
+export const DAY: Omit<Ambience, 'sky'> = {
+  fog: [30, 260],
+  sun: { color: 0xfff3dc, intensity: 2, from: [3, 6, 5] },
+  air: { above: 0xffffff, below: 0xd8cbb8, intensity: 2 },
+  lamp: 0,
+  tint: 0xffffff,
+  hands: 0xffffff,
+  glow: false,
+  rain: false,
+};
+
+const AMBIENCES: Readonly<Record<Exclude<Light, 'day'>, Ambience>> = {
+  rain: {
+    sky: '#93a5b3',
+    fog: [12, 150],
+    sun: { color: 0xdfeaf2, intensity: 0.7, from: [2, 6, 3] },
+    air: { above: 0xd5e1ea, below: 0x8d8f98, intensity: 2.3 },
+    lamp: 0,
+    tint: 0xb9c7d2,
+    hands: 0xdde5ec,
+    glow: true,
+    rain: true,
+  },
+  dusk: {
+    sky: '#f4ab86',
+    fog: [24, 230],
+    sun: { color: 0xffa266, intensity: 2.3, from: [5, 2.4, 3] },
+    air: { above: 0xffdcc8, below: 0x9a7f98, intensity: 1.7 },
+    lamp: 0,
+    tint: 0xffcdb4,
+    hands: 0xffdcc6,
+    glow: true,
+    rain: false,
+  },
+  night: {
+    sky: '#212d52',
+    fog: [16, 170],
+    sun: { color: 0xc4cfff, intensity: 1.25, from: [-1.5, 3.5, 5] },
+    air: { above: 0x7d90cc, below: 0x3a3d58, intensity: 1.6 },
+    lamp: 18,
+    tint: 0x5d6da6,
+    hands: 0xa9b4de,
+    glow: true,
+    rain: false,
+  },
+};
+
+/** De jour, chaque ville a son ciel. */
+export const ambienceOf = (light: Light, citySky: string): Ambience =>
+  light === 'day' ? { ...DAY, sky: citySky } : AMBIENCES[light];
+
+/** Les mondes des passages secrets ont chacun leur lumière, quelle que soit l'heure en ville. */
+export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
+  cloud: {
+    ...DAY,
+    sky: '#8fcdf4',
+    fog: [34, 230],
+    sun: { color: 0xfff1d6, intensity: 1.55, from: [4, 5, 4] },
+    air: { above: 0xf4faff, below: 0x9cc8ec, intensity: 2.05 },
+  },
+  subway: {
+    sky: '#1b1c22',
+    fog: [14, 95],
+    sun: { color: 0xffe3b0, intensity: 0.9, from: [1, 6, 4] },
+    air: { above: 0xf3dfba, below: 0x54483c, intensity: 1.35 },
+    lamp: 18,
+    tint: 0xffffff,
+    hands: 0xd9c09a,
+    glow: true,
+    rain: false,
+  },
+  catacombs: {
+    sky: '#1e1813',
+    fog: [10, 70],
+    sun: { color: 0xffc476, intensity: 1.1, from: [1, 5, 4] },
+    air: { above: 0xf0c48c, below: 0x5a3f28, intensity: 1.25 },
+    lamp: 22,
+    tint: 0xffffff,
+    hands: 0xe0b483,
+    glow: true,
+    rain: false,
+  },
+};

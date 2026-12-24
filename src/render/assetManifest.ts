@@ -28,9 +28,9 @@ export const FALLBACK_ASSET: AssetEntry = {
   height: 1,
 };
 
-const model = (name: string, size: AssetSize): AssetEntry => ({
+const model = (name: string, size: AssetSize, folder = 'obstacles'): AssetEntry => ({
   type: 'model',
-  url: `assets/models/obstacles/${name}.glb`,
+  url: `assets/models/${folder}/${name}.glb`,
   ...size,
 });
 
@@ -50,8 +50,64 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.tourist-selfie': model('tourist-selfie', { width: 0.8, height: 2.1 }),
   'obstacle.steam-vent': model('steam-vent', { width: 0.8, height: 2 }),
   'obstacle.food-cart': model('food-cart', { width: 1.7, height: 2.5 }),
+  // Paris et sa manif (assets/source/blender/parisians.py).
+  'obstacle.kick-rider': model('kick-rider', { width: 0.6, height: 1.9 }),
+  'obstacle.waiter': model('waiter', { width: 0.75, height: 1.75 }),
+  'obstacle.baguette-man': model('baguette-man', { width: 1.95, height: 1.75 }),
+  'obstacle.terrace': model('terrace', { width: 1.9, height: 2.3 }),
+  'obstacle.dog-mess': model('dog-mess', { width: 0.7, height: 0.4 }),
+  'obstacle.pigeons': model('pigeons', { width: 1.9, height: 0.4 }),
+  'obstacle.protester': model('protester', { width: 0.75, height: 2.35 }),
+  'obstacle.flare': model('flare', { width: 0.85, height: 2 }),
+  'obstacle.protest-banner': model('protest-banner', { width: 3, height: 0.7, elevation: 1.42 }),
+  'obstacle.pallets': model('pallets', { width: 2.9, height: 0.55 }),
+  // Les grands finals (assets/source/blender/finals.py).
+  'obstacle.escalade-guard': model('escalade-guard', { width: 0.6, height: 2.3 }),
+  'obstacle.escalade-drummer': model('escalade-drummer', { width: 0.75, height: 2 }),
+  'obstacle.marmite': model('marmite', { width: 1.9, height: 0.66 }),
+  'obstacle.soup': model('soup', { width: 3, height: 1.1, elevation: 1.42 }),
+  'obstacle.runner': model('runner', { width: 0.6, height: 1.75 }),
+  'obstacle.marathon-banner': model('marathon-banner', { width: 3, height: 0.72, elevation: 1.4 }),
+  'obstacle.water-cups': model('water-cups', { width: 2.8, height: 0.56 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
+  'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
+  'pickup.espresso': model('espresso', { width: 0.64, height: 0.95, elevation: 0.86 }),
+  'pickup.scooter': model('scooter', { width: 0.6, height: 1.15, elevation: 0.15 }),
+  // Les passages secrets et ce qu'on y ramasse (assets/source/blender/passages.py).
+  'passage.bubbling-puddle': model('bubbling-puddle', { width: 0.95, height: 0.08 }, 'passages'),
+  'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
+  'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
+  'pickup.cloud-file': model(
+    'cloud-file',
+    { width: 0.57, height: 0.48, elevation: 0.8 },
+    'passages',
+  ),
+  'pickup.old-phone': model(
+    'old-phone',
+    { width: 0.36, height: 0.68, elevation: 0.74 },
+    'passages',
+  ),
+  'pickup.subway-token': model(
+    'subway-token',
+    { width: 0.54, height: 0.54, elevation: 0.78 },
+    'passages',
+  ),
+};
+
+const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
+
+/** Les arrivées des niveaux (champ `arrival` des villes), voir assets/source/blender/arrivals.py. */
+export const ARRIVALS: Readonly<Record<string, string>> = {
+  'arrival.office': arrival('office'),
+  'arrival.mom': arrival('mom'),
+  'arrival.airport': arrival('airport'),
+  'arrival.hotel': arrival('hotel'),
+  'arrival.tower': arrival('tower'),
+  'arrival.jfk': arrival('jfk'),
+  'arrival.bakery': arrival('bakery'),
+  'arrival.cafe': arrival('cafe'),
+  'arrival.metro': arrival('metro'),
 };
 
 /**
@@ -103,11 +159,72 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     floor: '#c98fb5',
     horizon: 0.86,
   },
+  'photo.selfie': {
+    model: 'assets/models/obstacles/tourist-selfie.glb',
+    from: [0.25, 2.05, 1.25],
+    at: [0.02, 1.55, 0],
+    fov: 38,
+    roll: -0.12,
+    wall: '#a8dcd9',
+    floor: '#f2c57c',
+    horizon: 0.72,
+  },
+  'photo.boat': {
+    model: 'assets/models/obstacles/puddle.glb',
+    from: [0.15, 0.42, 1.0],
+    at: [0.02, 0.12, -0.5],
+    fov: 34,
+    wall: '#cfe8f4',
+    floor: '#d9cdb8',
+    horizon: 0.3,
+  },
+  'photo.tower': {
+    model: 'assets/models/paris/backdrop.glb',
+    from: [10, 30, 0],
+    at: [22, 82, -300],
+    fov: 33,
+    roll: 0.1,
+    wall: '#24305c',
+    floor: '#1a2140',
+    horizon: 0.95,
+  },
+  'photo.bread': {
+    model: 'assets/models/obstacles/baguette-man.glb',
+    from: [0.1, 1.42, 1.35],
+    at: [-0.02, 1.16, 0],
+    fov: 42,
+    roll: -0.08,
+    wall: '#f4d9a6',
+    floor: '#b98a5b',
+    horizon: 0.8,
+  },
+  'photo.tram': {
+    model: 'assets/models/geneva/tram.glb',
+    from: [3.4, 1.9, 5.2],
+    at: [0.2, 1.7, -2.5],
+    fov: 40,
+    roll: 0.16,
+    wall: '#bfe0f2',
+    floor: '#8d93a0',
+    horizon: 0.72,
+  },
+  'photo.hotdog': {
+    model: 'assets/models/obstacles/food-cart.glb',
+    from: [0.7, 1.75, 2.5],
+    at: [0, 1.35, 0],
+    fov: 40,
+    wall: '#ffd9a8',
+    floor: '#c98f6b',
+    horizon: 0.76,
+  },
 };
 
 /** Les modèles d'obstacles et de bonus, à charger au démarrage. */
 export const obstacleModels = (): string[] =>
   Object.values(ASSET_MANIFEST).flatMap((entry) => (entry.type === 'model' ? [entry.url] : []));
+
+/** Les modèles des arrivées. */
+export const arrivalModels = (): string[] => Object.values(ARRIVALS);
 
 /** Les modèles à photographier. */
 export const photoModels = (): string[] => Object.values(PHOTO_MANIFEST).map(({ model }) => model);

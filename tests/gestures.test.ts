@@ -43,9 +43,27 @@ describe('GestureRecognizer', () => {
     const r = make();
     r.pointerDown(1, 0, 0, 0);
     expect(r.update(200)).toBeNull();
-    expect(r.update(GAME_CONFIG.gestures.longPressDuration + 1)).toBe('longPress');
+    const { longPressDuration } = GAME_CONFIG.gestures;
+    expect(r.update(longPressDuration + 1)).toBeNull();
+    expect(r.update(longPressDuration + 17)).toBe('longPress');
     expect(r.update(1000)).toBeNull();
     expect(r.pointerUp(1, 0, 0, 1100)).toBeNull();
+  });
+
+  it('reconnaît un appui long relâché entre deux images', () => {
+    const r = make();
+    r.pointerDown(1, 0, 0, 0);
+    expect(r.update(GAME_CONFIG.gestures.longPressDuration + 1)).toBeNull();
+    expect(r.pointerUp(1, 2, 0, GAME_CONFIG.gestures.longPressDuration + 5)).toBe('longPress');
+  });
+
+  it('après une image très lente, un glissement reste un glissement', () => {
+    const r = make();
+    r.pointerDown(1, 0, 0, 0);
+    // Le jeu a ramé une demi-seconde : le doigt a glissé entre-temps, on ne l'apprend qu'après.
+    expect(r.update(520)).toBeNull();
+    expect(r.pointerMove(1, -90, 0, 70)).toBe('swipeLeft');
+    expect(r.update(540)).toBeNull();
   });
 
   it("pas d'appui long si le doigt a bougé", () => {

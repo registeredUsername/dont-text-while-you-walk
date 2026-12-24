@@ -1,8 +1,30 @@
 /**
- * Géométrie de l'écran et de la perspective. Le jeu est conçu en 720 × 1280 (portrait)
- * puis mis à l'échelle de l'écran du téléphone (Phaser.Scale.FIT).
+ * Géométrie de l'écran et de la perspective. Le jeu fait 720 de large, en portrait, et sa hauteur
+ * suit la forme de l'écran : 1280 pour un écran 16/9, davantage sur un téléphone tout en longueur,
+ * pour le remplir sans bandes noires. Le tout est ensuite mis à l'échelle (Phaser.Scale.FIT).
  */
-export const VIEW = { width: 720, height: 1280 } as const;
+export const VIEW = { width: 720, height: viewHeight() } as const;
+
+/** Hauteur du jeu, décidée une fois au démarrage. */
+function viewHeight(): number {
+  const [min, max] = [1280, 1600];
+  if (typeof document === 'undefined') return min; // tests
+  const { width, height } = availableSpace();
+  return width > 0 ? Math.round(Math.min(max, Math.max(min, (720 * height) / width))) : min;
+}
+
+/** La place laissée au jeu, hors encoche et barre d'accueil (marges de #game dans style.css). */
+function availableSpace(): { width: number; height: number } {
+  const box = document.getElementById('game');
+  if (!box?.clientHeight) return { width: window.innerWidth, height: window.innerHeight };
+  const style = getComputedStyle(box);
+  const margin = (side: string): number =>
+    parseFloat(style.getPropertyValue(`padding-${side}`)) || 0;
+  return {
+    width: box.clientWidth - margin('left') - margin('right'),
+    height: box.clientHeight - margin('top') - margin('bottom'),
+  };
+}
 
 export const PERSPECTIVE = {
   /** Plus c'est grand, plus les objets lointains restent gros. */
@@ -13,7 +35,8 @@ export const PERSPECTIVE = {
 
 export const PHONE = {
   width: 560,
-  height: 1100,
+  /** Assez long pour que son bas ne se voie jamais. */
+  height: VIEW.height * 0.86,
   /** Haut du téléphone quand il est baissé : on n'en voit qu'un bout en bas. */
   downTop: VIEW.height * 0.82,
   /** Haut du téléphone quand il est levé : il reste une fine bande de rue en haut. */

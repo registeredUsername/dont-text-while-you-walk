@@ -41,18 +41,23 @@ export const answerGestureSchema = z.enum([
   'code',
 ]);
 
+/** Les boosts, voir GAME_CONFIG.boosts. */
+export const boostSchema = z.enum(['airplane', 'espresso', 'scooter']);
+
 export const obstacleSchema = z
   .object({
     id,
     /** Nom affiché sur le placeholder et dans les stats. */
     label: z.string().min(1),
-    /** hazard = à éviter, pickup = à ramasser. */
-    kind: z.enum(['hazard', 'pickup']),
+    /** hazard = à éviter, pickup = à ramasser, passage = l'entrée d'un passage secret. */
+    kind: z.enum(['hazard', 'pickup', 'passage']),
     /**
      * dodge = changer de couloir, duck = se baisser, jump = sauter (ou contourner s'il
-     * reste un couloir libre), collect = passer dessus.
+     * reste un couloir libre), collect = passer dessus, enter = sans danger, mais il y a un truc.
      */
-    response: z.enum(['dodge', 'duck', 'jump', 'collect']),
+    response: z.enum(['dodge', 'duck', 'jump', 'collect', 'enter']),
+    /** Bonus en hauteur : il faut sauter pour l'attraper. */
+    high: z.boolean().optional(),
     /** Nombre de couloirs occupés (1 à 3). */
     width: z.number().int().min(1).max(3),
     /** Vitesse propre vers le joueur (u/s). 0 = immobile. */
@@ -69,6 +74,7 @@ export const obstacleSchema = z
         heal: z.number().int().min(0).optional(),
         stress: z.number().optional(),
         score: z.number().int().optional(),
+        boost: boostSchema.optional(),
       })
       .optional(),
   })
@@ -94,6 +100,13 @@ export const obstacleSchema = z
         message: 'kind « pickup » va avec response « collect », et seulement lui',
       });
     }
+    if ((o.kind === 'passage') !== (o.response === 'enter')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['response'],
+        message: 'kind « passage » va avec response « enter », et seulement lui',
+      });
+    }
   });
 
 export const notificationSchema = z.object({
@@ -115,6 +128,22 @@ export const notificationSchema = z.object({
   difficulty: z.number().int().min(1).max(3),
   stressOnExpire: z.number().min(0).default(1),
   stressOnWrong: z.number().min(0).default(1),
+  /** Les suites : un autre message, qui dépend de la réponse du joueur. */
+  followUps: z
+    .array(
+      z.object({
+        /** right = bien traité, wrong = mauvaise réponse, missed = ignoré. */
+        on: z.enum(['right', 'wrong', 'missed']),
+        send: id,
+        /** Délai avant la suite (s). */
+        after: z.number().positive(),
+      }),
+    )
+    .default([]),
+  /** Famille de messages, comptée au fil de la partie : `evening`, `spam`, `like`. */
+  tag: id.optional(),
+  /** Arrive quand le joueur a bien traité `count` messages de cette famille. */
+  trigger: z.object({ tag: id, count: z.number().int().min(2) }).optional(),
 });
 
 export const laneSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal('random')]);
@@ -135,6 +164,68 @@ export const patternSchema = z.object({
       }),
     )
     .min(1),
+});
+
+/** L'heure et le temps qu'il fait, voir src/render/street3d/ambiences.ts. */
+export const lightSchema = z.enum(['day', 'rain', 'dusk', 'night']);
+
+/** Un niveau : un trajet avec une arrivée, au lieu du mode infini. */
+export const levelSchema = z
+  .object({
+    id,
+    title: z.string().min(1),
+    /** La situation, en une phrase. */
+    brief: z.string().min(1),
+    /** Distance jusqu'à l'arrivée (u). Compter 10 à 20 u par seconde. */
+    length: z.number().min(200),
+    /** Difficulté au départ et à l'arrivée, sur la courbe de la ville (0 à 1). */
+    from: z.number().min(0).max(1),
+    to: z.number().min(0).max(1),
+    light: lightSchema.default('day'),
+    /** L'heure du départ, sur le téléphone du joueur. */
+    clock: z
+      .string()
+      .regex(/^\d{1,2}:\d{2}$/, 'une heure comme 9:05')
+      .default('9:41'),
+    /** Où l'on arrive : une clé `arrival.*` de src/render/assetManifest.ts. */
+    arrival: id,
+    /** Part des messages à traiter pour l'étoile du téléphone (0 à 1). */
+    replies: z.number().min(0).max(1),
+    /** Le grand final : la rue change de foule sur la fin du trajet. */
+    finale: z
+      .object({
+        name: z.string().min(1),
+        text: z.string().min(1),
+        /** Où il commence, en part du trajet. */
+        from: z.number().min(0.3).max(0.95),
+        patterns: z.array(patternSchema).min(1),
+      })
+      .optional(),
+  })
+  .refine(({ from, to }) => to >= from, {
+    path: ['to'],
+    message: 'un niveau ne devient pas plus facile en route (to ≥ from)',
+  });
+
+/** Un passage secret, et le niveau bonus où il mène. Un par ville, un geste par ville. */
+export const passageSchema = z.object({
+  /** Ce qu'on en voit dans la rue : un obstacle de `kind` « passage ». */
+  door: id,
+  /**
+   * bounce = sauter dessus, puis sauter encore pendant le rebond ; edge = pousser plus loin que le
+   * bord du trottoir ; duck = se baisser juste au-dessus.
+   */
+  enter: z.enum(['bounce', 'edge', 'duck']),
+  /** Le nom de l'endroit, ce qu'on en dit dans l'album, et l'indice avant de l'avoir trouvé. */
+  name: z.string().min(1),
+  text: z.string().min(1),
+  hint: z.string().min(1),
+  /** Décor du niveau bonus, voir src/render/street3d/streetSets.ts. */
+  world: id,
+  /** Ce qu'on y ramasse, au sol et en l'air. */
+  item: id,
+  highItem: id,
+  seconds: z.number().positive(),
 });
 
 export const citySchema = z.object({
@@ -165,6 +256,9 @@ export const citySchema = z.object({
   patterns: z.array(patternSchema).min(1),
   /** Identifiants des notifications possibles dans cette ville. */
   notifications: z.array(id).min(1),
+  /** Les trajets de la ville, dans l'ordre. Le dernier débloque la ville suivante. */
+  levels: z.array(levelSchema).min(1),
+  passage: passageSchema.optional(),
 });
 
 /** Une étape du tutoriel : quelque chose arrive, le joueur apprend le geste qui va avec. */
@@ -187,5 +281,9 @@ export type ObstacleDef = z.infer<typeof obstacleSchema>;
 export type NotificationDef = z.infer<typeof notificationSchema>;
 export type PatternDef = z.infer<typeof patternSchema>;
 export type CityDef = z.infer<typeof citySchema>;
+export type LevelDef = z.infer<typeof levelSchema>;
+export type Light = z.infer<typeof lightSchema>;
+export type PassageDef = z.infer<typeof passageSchema>;
+export type BoostId = z.infer<typeof boostSchema>;
 export type Lane = z.infer<typeof laneSchema>;
 export type TutorialStepDef = z.infer<typeof tutorialStepSchema>;

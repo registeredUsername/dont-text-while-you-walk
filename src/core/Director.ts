@@ -1,6 +1,7 @@
 import type { GameContent } from '@/content/loadContent';
 import { SIMULTANEOUS_DZ } from '@/content/schemas';
 import type { CityDef, NotificationDef, ObstacleDef, PatternDef } from '@/content/schemas';
+import type { Conversations } from './Conversations';
 import type { DifficultySnapshot } from './difficulty';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
@@ -26,24 +27,35 @@ export class Director {
     private readonly content: GameContent,
     private readonly city: CityDef,
     private readonly rng: Rng,
+    private readonly conversations: Conversations,
     private readonly lanes: number,
     firstObstacleAt: number,
     firstNotificationAfter: number,
+    /** Le grand final d'un niveau : à partir d'ici (u), ces patterns remplacent ceux de la ville. */
+    private readonly finale?: { z: number; patterns: readonly PatternDef[] },
   ) {
     this.nextPatternZ = firstObstacleAt;
     this.notificationTimer = firstNotificationAfter;
   }
 
+  /** Le joueur s'est absenté (niveau bonus) : la rue reprend `walked` plus loin, libre au début. */
+  shift(walked: number, resumeAt: number): void {
+    this.nextPatternZ = Math.max(this.nextPatternZ + walked, resumeAt);
+    if (this.finale) this.finale.z += walked;
+  }
+
   /**
    * Patterns à faire apparaître pour remplir la rue jusqu'à `horizonZ`.
    * Les obstacles déjà présents sont pris en compte : un piéton qui marche vers le joueur
-   * ne doit pas former un mur avec un lampadaire placé plus loin.
+   * ne doit pas former un mur avec un lampadaire placé plus loin. `keepClear` : les endroits où rien
+   * ne doit croiser le joueur.
    */
   planObstacles(
     horizonZ: number,
     difficulty: DifficultySnapshot,
     existing: readonly ObstacleInstance[],
     player: PlayerMotion,
+    keepClear: (z: number) => boolean = () => false,
   ): PlannedObstacle[] {
     const planned: PlannedObstacle[] = [];
     while (this.nextPatternZ <= horizonZ) {
@@ -63,7 +75,19 @@ export class Director {
       const length = Math.max(0, ...pattern.spawns.map((s) => s.dz));
       this.nextPatternZ += length + difficulty.patternGap * this.rng.range(0.85, 1.25);
     }
-    return planned;
+    return planned.filter((o) => !keepClear(meetingPoint(o, player)));
+  }
+
+  /**
+   * Un couloir où poser un bonus à cet endroit, sans rien d'autre à côté. undefined s'il n'y en a pas.
+   */
+  freeLaneAt(z: number, clearance: number, existing: readonly Placed[]): number | undefined {
+    const lanes = Array.from({ length: this.lanes }, (_, lane) => lane).filter((lane) =>
+      existing.every(
+        (o) => lane < o.lane || lane >= o.lane + o.def.width || Math.abs(o.z - z) > clearance,
+      ),
+    );
+    return lanes.length > 0 ? this.rng.pick(lanes) : undefined;
   }
 
   /** Avance le minuteur des notifications. Renvoie une notification à envoyer, ou null. */
@@ -74,11 +98,18 @@ export class Director {
     const eligible = this.city.notifications
       .map((id) => this.content.notifications.get(id))
       .filter((n): n is NotificationDef => !!n && n.difficulty <= difficulty.level);
-    return eligible.length > 0 ? this.rng.pick(eligible) : null;
+    return eligible.length > 0 ? this.conversations.pick(eligible) : null;
+  }
+
+  /** Une suite vient d'arriver : elle prend la place du prochain message au hasard. */
+  skipNotification(difficulty: DifficultySnapshot): void {
+    this.notificationTimer = Math.max(this.notificationTimer, difficulty.notificationInterval);
   }
 
   private pickPattern(t: number): PatternDef {
-    const eligible = this.city.patterns.filter((p) => p.minDifficulty <= t);
+    const { finale } = this;
+    const patterns = finale && this.nextPatternZ >= finale.z ? finale.patterns : this.city.patterns;
+    const eligible = patterns.filter((p) => p.minDifficulty <= t);
     return this.rng.weighted(eligible, (p) => p.weight);
   }
 
@@ -139,6 +170,10 @@ const PLACEMENT_SHIFT = 6;
 function arrivalTime(o: Placed, player: PlayerMotion): number {
   return (o.z - player.distance) / (player.speed + o.def.speed);
 }
+
+/** Où le joueur croisera l'obstacle, qui marche peut-être vers lui (u). */
+const meetingPoint = (o: Placed, player: PlayerMotion): number =>
+  player.distance + player.speed * arrivalTime(o, player);
 
 /**
  * Vrai si, à un moment, les obstacles « dodge » qui arrivent ensemble bouchent tous les couloirs.

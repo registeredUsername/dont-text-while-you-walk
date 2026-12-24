@@ -38,7 +38,8 @@ Sur Godot : [export web, documentation officielle](https://docs.godotengine.org/
 - Poids : environ 160 Ko de JavaScript en plus (compressé) et 1,5 Mo de modèles pour deux villes.
 - Un modèle se relit en PR comme du code, et se régénère à l'identique. Un `.glb` dessiné à la main
   dans Blender marche aussi, s'il n'a que des couleurs de sommets.
-- Budget actuel d'une scène chargée : une trentaine d'appels de dessin, 130 000 triangles. La
-  fluidité n'a pas encore été mesurée sur de vrais téléphones, surtout de vieux Android.
+- Budget d'une scène chargée : une trentaine d'appels de dessin, 130 000 triangles à Genève et à New
+  York, 160 000 à Paris. Mesuré le 24 décembre 2026 sur un Fairphone 4 (milieu de gamme de 2021), avant
+  Paris : jamais sous 59 images par seconde.
 - À revoir si le jeu a besoin de personnages à squelette, de physique ou d'ombres dynamiques, ou si
   un téléphone de milieu de gamme ne tient pas 60 images par seconde une fois le décor allégé.

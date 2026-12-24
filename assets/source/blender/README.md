@@ -7,11 +7,17 @@ modèle.
 | Fichier        | Contenu                                                        |
 | -------------- | -------------------------------------------------------------- |
 | `build.py`     | lance la génération                                            |
-| `obstacles.py` | obstacles et bonus                                             |
+| `obstacles.py` | obstacles et bonus de toutes les villes                        |
+| `parisians.py` | obstacles de Paris, et la manif de son grand final             |
+| `finals.py`    | grands finals de Genève et de New York                         |
+| `boosts.py`    | boosts à ramasser, guidon de la trottinette                    |
+| `passages.py`  | passages secrets : entrées, décors, objets                     |
+| `arrivals.py`  | arrivées des niveaux                                           |
 | `hands.py`     | mains du joueur, téléphone perdu                               |
 | `street.py`    | ce que les villes partagent : trottoir, vitrines, lettres...   |
 | `geneva.py`    | Genève : façades, lampadaire, tram, horizon                    |
 | `newyork.py`   | New York : façades, taxis, food truck, métro, horizon          |
+| `paris.py`     | Paris : immeubles, colonne Morris, kiosque, horizon            |
 | `palette.py`   | couleurs communes                                              |
 | `toykit.py`    | formes de base (boîte, cylindre, boule...) et export en `.glb` |
 
@@ -67,8 +73,10 @@ window.__game.scene.getScene('Game').sim.spawnObstacle('granny', 1, 30); // id, 
   calcule le choc, le modèle s'étend derrière (`y > 0`).
 - **Une couleur par face**, ni texture ni matériau. Les obstacles sont vifs, le décor est pastel.
 - **Noms de pièces** reconnus par le jeu : `leg_l`, `leg_r`, `arm_l`, `arm_r` (animées à la marche),
-  `glass` (translucide), `puff-*` (bouffées qui montent), `fine` (détails dessinés seulement de près),
-  `sidewalk`, `road`, `line` (prennent les couleurs de la ville). Un obstacle peut avoir d'autres
+  `glass` (translucide), `puff-*` (bouffées qui montent), `flame` (vacille et éclaire la nuit), `fine`
+  (détails dessinés seulement de près), `beacon` (dans un horizon : ne s'allume que le soir),
+  `sidewalk`, `road`, `line` (prennent les couleurs de la ville). La couleur `WARM` s'allume le soir :
+  vitrines, fenêtres, lanternes. Un obstacle peut avoir d'autres
   pièces à part (`walker`, `dog`, `umbrella`...), pour qu'elles s'envolent seules lors d'un choc : voir
   `FALLS` dans `src/render/street3d/falls.ts`.
 - **Variantes** : une fonction peut renvoyer plusieurs modèles, le jeu en choisit un par obstacle

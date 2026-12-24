@@ -4,6 +4,7 @@ import {
   CircleGeometry,
   Color,
   Group,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   Sprite,
@@ -20,7 +21,7 @@ import { clamp, METERS_PER_UNIT, type Projection } from '../layout';
 import { depthOf } from './camera';
 import { Debris } from './Debris';
 import { Falling, fallOf } from './falls';
-import { getModel, GLASS, meshesOf, partName, TOY, TOY_HIT } from './models';
+import { getModel, GLASS, LIT, meshesOf, partName, TOY, TOY_HIT } from './models';
 import { paintedBox } from './Scenery';
 
 const FLASH_MS = 320;
@@ -30,6 +31,13 @@ const LEAVE_UNITS = 2;
 /** Bas de la vitre et de l'échafaudage (m) : au-dessus de cette hauteur, la caméra les toucherait. */
 const DUCK_CLEARANCE = 1.1;
 
+/** Hauteur gagnée par un bonus qu'il faut attraper en sautant (m). */
+const HIGH = 0.95;
+
+const SPARKS = [0xffe08a, 0xfbf8f1, 0xffc93c];
+const WATER = [0x4fc3e8, 0xbff3ff, 0xfbf8f1];
+const CONFETTI = [0xe2483d, 0xffc93c, 0x3fa66b, 0x3b78c4, 0xf39bb0, 0xfbf8f1];
+
 const SHADOW_SHAPE = new CircleGeometry(1, 18).rotateX(-Math.PI / 2);
 const SHADOW = new MeshBasicMaterial({
   color: 0x1c2333,
@@ -37,6 +45,9 @@ const SHADOW = new MeshBasicMaterial({
   opacity: 0.2,
   depthWrite: false,
 });
+
+/** Les pièces qui ne réagissent pas à la lumière comme le reste. */
+const SPECIAL: Readonly<Record<string, Material>> = { glass: GLASS, flame: LIT };
 
 interface Actor {
   def: ObstacleDef;
@@ -48,6 +59,8 @@ interface Actor {
   limbs: Array<{ node: Object3D; phase: number; amplitude: number }>;
   /** Bouffées de vapeur (nœuds `puff-*`), et la hauteur d'où elles sortent. */
   puffs: Array<{ node: Object3D; from: number }>;
+  /** Flammes (nœuds `flame`) : elles vacillent, et éclairent même la nuit. */
+  flames: Object3D[];
   /** Côté vers lequel il s'écarte s'il passe tout près de la caméra. */
   side: 1 | -1;
   hitTimer: number;
@@ -84,6 +97,7 @@ export class ObstacleActors {
       placeActor(actor, obstacle, d, proj);
       animate(actor, obstacle, state.time);
       puff(actor, state.time);
+      flicker(actor, state.time);
     }
     for (const [uid, actor] of this.actors) {
       if (seen.has(uid)) continue;
@@ -121,6 +135,31 @@ export class ObstacleActors {
     return { response: def.response, side };
   }
 
+  /** Un bonus ramassé : il ne reste que des étincelles. */
+  collect(uid: number): void {
+    const actor = this.actors.get(uid);
+    if (!actor) return;
+    this.actors.delete(uid);
+    this.fallen.add(uid);
+    this.root.remove(actor.root);
+    const from = actor.root.position.clone().setY(actor.def.high ? 1 + HIGH : 1);
+    from.z = Math.min(from.z, -1.2);
+    this.debris.burst(from, 0.2, SPARKS, 7, 0.05, this.speed + 2);
+  }
+
+  /** Une gerbe d'eau devant le joueur. */
+  splash(): void {
+    this.debris.burst(new Vector3(0, 0.3, -1.6), 1, WATER, 60, 0.08, this.speed + 1);
+  }
+
+  /** Une pluie de confettis devant le joueur. */
+  confetti(): void {
+    for (const side of [-1, 1]) {
+      const from = new Vector3(side * 1.5, 1.5, -4.5);
+      this.debris.burst(from, 0.8, CONFETTI, 46, 0.07, this.speed + 1);
+    }
+  }
+
   /** Rend la mémoire graphique propre à cette partie. */
   dispose(): void {
     this.debris.mesh.dispose();
@@ -142,9 +181,9 @@ export class ObstacleActors {
     const model = entry.type === 'model' ? getModel(entry.url, uid) : undefined;
     const body = (model ?? getPlaceholder(def)).clone();
     const meshes = meshesOf(body).filter((mesh) => {
-      const glass = partName(mesh) === 'glass';
-      mesh.material = glass ? GLASS : TOY;
-      return !glass;
+      const special = SPECIAL[partName(mesh)];
+      mesh.material = special ?? TOY;
+      return !special;
     });
     const limbs = body.children.flatMap((node) => {
       const [kind, side] = partName(node).split('_');
@@ -156,12 +195,13 @@ export class ObstacleActors {
     const puffs = body.children
       .filter((node) => partName(node) === 'puff')
       .map((node) => ({ node, from: node.position.y }));
+    const flames = body.children.filter((node) => partName(node) === 'flame');
     const shadow = layShadow(meshes);
     // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
     const root = new Group().add(body, shadow);
     const side = uid % 2 === 0 ? 1 : -1;
-    const actor: Actor = { def, root, body, meshes, limbs, puffs, side, hitTimer: 0 };
+    const actor: Actor = { def, root, body, meshes, limbs, puffs, flames, side, hitTimer: 0 };
     this.actors.set(uid, actor);
     this.root.add(root);
     return actor;
@@ -172,7 +212,7 @@ function placeActor(actor: Actor, obstacle: ObstacleInstance, d: number, proj: P
   const { def } = obstacle;
   const center = obstacle.lane + def.width / 2 - GAME_CONFIG.lanes / 2;
   let x = center;
-  let y = 0;
+  let y = def.high ? HIGH : 0;
   let scale = clamp((GAME_CONFIG.viewDistance - d) / APPEAR_UNITS, 0.001, 1);
   let tilt = 0;
 
@@ -222,6 +262,12 @@ function puff({ puffs }: Actor, time: number): void {
     node.position.y = from + rise * 0.95;
     node.position.x = 0.12 * Math.sin(rise * 5 + i);
     node.scale.setScalar(0.35 + 0.8 * Math.sin(Math.PI * Math.min(1, rise * 1.05)) ** 0.7);
+  });
+}
+
+function flicker({ flames }: Actor, time: number): void {
+  flames.forEach((node, i) => {
+    node.scale.set(1, 1 + 0.16 * Math.sin(time * 19 + i) + 0.1 * Math.sin(time * 31), 1);
   });
 }
 

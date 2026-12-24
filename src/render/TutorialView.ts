@@ -3,7 +3,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameState, Gesture } from '@/core/types';
 import { STRINGS } from '@/i18n/fr';
 import { clamp, VIEW } from './layout';
-import { onTap, UI_FONT } from './ui';
+import { GAME_FONT, onTap } from './ui';
 
 const BLUE = 0x0a84ff;
 const DEPTH = 3150;
@@ -45,7 +45,7 @@ export class TutorialView {
   private clock = 0;
 
   constructor(scene: Phaser.Scene, onSkip: () => void) {
-    const text = { fontFamily: UI_FONT, fontStyle: 'bold', color: '#ffffff', align: 'center' };
+    const text = { fontFamily: GAME_FONT, fontStyle: 'bold', color: '#ffffff', align: 'center' };
     this.bubble = scene.add.rectangle(0, 0, 10, 10, BLUE).setRounded(26);
     this.words = scene.add
       .text(0, 0, '', { ...text, fontSize: '50px', wordWrap: { width: 600 } })
