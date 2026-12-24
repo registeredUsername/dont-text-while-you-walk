@@ -16,12 +16,14 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { ObstacleDef } from '@/content/schemas';
 import type { GameState, ObstacleInstance } from '@/core/types';
 import { ASSET_MANIFEST, FALLBACK_ASSET, FALLBACK_COLOR } from '../assetManifest';
-import { clamp, type Projection } from '../layout';
+import { clamp, METERS_PER_UNIT, type Projection } from '../layout';
 import { depthOf } from './camera';
+import { Debris } from './Debris';
+import { Falling, fallOf } from './falls';
 import { getModel, GLASS, meshesOf, partName, TOY, TOY_HIT } from './models';
 import { paintedBox } from './Scenery';
 
-const FLASH_MS = 400;
+const FLASH_MS = 320;
 /** Distance (u) sur laquelle un obstacle surgit à l'horizon, puis s'écarte une fois dépassé. */
 const APPEAR_UNITS = 8;
 const LEAVE_UNITS = 2;
@@ -37,6 +39,7 @@ const SHADOW = new MeshBasicMaterial({
 });
 
 interface Actor {
+  def: ObstacleDef;
   root: Group;
   body: Object3D;
   /** Pièces opaques, à faire clignoter. */
@@ -52,17 +55,32 @@ interface Actor {
 export class ObstacleActors {
   readonly root = new Group();
   private readonly actors = new Map<number, Actor>();
+  /** Obstacles percutés : ils tombent, et ne reprennent plus leur place. */
+  private readonly fallen = new Set<number>();
+  private falls: Array<{ falling: Falling; actor: Actor }> = [];
+  private readonly debris = new Debris();
+  private lastDistance = 0;
+  /** Allure du joueur (m/s). */
+  private speed = 0;
+
+  constructor() {
+    this.root.add(this.debris.mesh);
+  }
 
   update(state: GameState, proj: Projection, deltaMs: number): void {
+    const walked = (state.distance - this.lastDistance) * METERS_PER_UNIT;
+    this.lastDistance = state.distance;
+    this.speed = state.speed * METERS_PER_UNIT;
+    this.updateFalls(deltaMs / 1000, walked, deltaMs);
+
     const seen = new Set<number>();
     for (const obstacle of state.obstacles) {
       const d = obstacle.z - state.distance;
-      if (d > GAME_CONFIG.viewDistance + 1) continue;
+      if (d > GAME_CONFIG.viewDistance + 1 || this.fallen.has(obstacle.uid)) continue;
       seen.add(obstacle.uid);
       const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle);
       placeActor(actor, obstacle, d, proj);
       animate(actor, obstacle, state.time);
-      blink(actor, deltaMs);
     }
     for (const [uid, actor] of this.actors) {
       if (seen.has(uid)) continue;
@@ -71,9 +89,48 @@ export class ObstacleActors {
     }
   }
 
-  flash(uid: number): void {
+  /**
+   * L'obstacle percuté clignote et tombe, vers le milieu du trottoir. Renvoie comment il fallait
+   * l'éviter, et le côté où il part.
+   */
+  knock(uid: number): { response: ObstacleDef['response']; side: number } | undefined {
     const actor = this.actors.get(uid);
-    if (actor) actor.hitTimer = FLASH_MS;
+    if (!actor) return undefined;
+    const { def, root, body } = actor;
+    this.actors.delete(uid);
+    this.fallen.add(uid);
+    this.root.remove(root);
+    body.position.set(0, 0, 0);
+    body.rotation.set(0, 0, 0);
+
+    const fall = fallOf(def.assetKey);
+    const side = -Math.sign(root.position.x) || actor.side;
+    const falling = new Falling(body, fall, root.position, side, this.speed);
+    this.falls.push({ falling, actor });
+    this.root.add(falling.root);
+    actor.hitTimer = FLASH_MS;
+    if (fall.debris) {
+      const { colors, count, size } = fall.debris;
+      const { elevation = 0, height } = ASSET_MANIFEST[def.assetKey] ?? FALLBACK_ASSET;
+      const from = root.position.clone().setY(elevation + Math.min(height, 1.8) / 2);
+      this.debris.burst(from, def.width * 0.4, colors, count, size, this.speed + 2);
+    }
+    return { response: def.response, side };
+  }
+
+  /** Rend la mémoire graphique propre à cette partie. */
+  dispose(): void {
+    this.debris.mesh.dispose();
+  }
+
+  private updateFalls(dt: number, walked: number, deltaMs: number): void {
+    this.falls = this.falls.filter(({ falling, actor }) => {
+      blink(actor, deltaMs);
+      if (falling.update(dt, walked)) return true;
+      this.root.remove(falling.root);
+      return false;
+    });
+    this.debris.update(dt, walked);
   }
 
   private spawn(obstacle: ObstacleInstance): Actor {
@@ -98,7 +155,7 @@ export class ObstacleActors {
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
     const root = new Group().add(body, shadow);
     const side = uid % 2 === 0 ? 1 : -1;
-    const actor: Actor = { root, body, meshes, limbs, side, hitTimer: 0 };
+    const actor: Actor = { def, root, body, meshes, limbs, side, hitTimer: 0 };
     this.actors.set(uid, actor);
     this.root.add(root);
     return actor;

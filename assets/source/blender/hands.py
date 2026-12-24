@@ -49,7 +49,12 @@ def holding_hand():
     nail(thumb, 0.02, -0.36, 0.95, 0.27, turn=8)
 
     fingers = Part("fingers")
-    for z, reach, r in ((1.18, -0.1, 0.37), (0.4, -0.22, 0.4), (-0.4, -0.18, 0.39), (-1.16, -0.02, 0.34)):
+    for z, reach, r in (
+        (1.18, -0.1, 0.37),
+        (0.4, -0.22, 0.4),
+        (-0.4, -0.18, 0.39),
+        (-1.16, -0.02, 0.34),
+    ):
         finger(fingers, [(1.5, z - 0.16, 0.7), (0.62, z - 0.04, 0.2), (reach, z, 0)], r)
     return [arm, thumb, fingers]
 
@@ -60,11 +65,33 @@ def pointing_hand():
     finger(p, [(0.98, -2.1, 0.4), (0.74, -1.3, 0.1), (0.36, -0.6, -0.05), (0.05, -0.16, 0)], 0.3)
     nail(p, 0.07, -0.28, -0.16, 0.19, turn=-24)
     p.box(1.72, 0.9, 1.6, (1.6, 0.5, -3.5), HAND, bevel=0.4, rot=(0, -14, 0), top=(0.96, 0.9))
-    for x, z, y in ((1.45, -2.02, 0.32), (1.93, -2.12, 0.34), (2.32, -2.38, 0.38)):  # doigts repliés
+    for x, z, y in (
+        (1.45, -2.02, 0.32),
+        (1.93, -2.12, 0.34),
+        (2.32, -2.38, 0.38),
+    ):  # doigts repliés
         p.ball(0.35, (x, y, z), shade(HAND, 0.96), scale=(0.84, 1, 1), sub=2)
     finger(p, [(1.02, -3.1, 0.2), (0.66, -2.5, 0), (0.72, -1.95, 0.05)], 0.27)  # pouce
     sleeve(p, (1.75, -3.2), (3.9, -8.6), 0.95)
     return [p]
 
 
-MODELS = {"player/hands": lambda: [[*holding_hand(), *pointing_hand()]]}
+def lost_phone():
+    """Le téléphone qui échappe au joueur (en mètres, origine au centre), avec ses notifications."""
+    p = Part("body")
+    p.box(0.3, 0.05, 0.6, (0, 0, -0.3), 0x15171C, bevel=0.03)
+    p.front(0, -0.275, 0.268, 0.55, 0xF2F2F5, y=-0.026)
+    p.front(0, 0.225, 0.08, 0.022, 0x15171C, y=-0.028)
+    for z, color in ((0.105, 0xE76F51), (-0.015, 0x3C7FD6), (-0.135, 0x2A9D8F)):
+        p.front(0, z, 0.236, 0.1, 0xFFFFFF, y=-0.028)
+        p.front(-0.085, z + 0.028, 0.044, 0.044, color, y=-0.03)
+        p.front(0.03, z + 0.056, 0.13, 0.014, 0x3A3F4B, y=-0.03)
+        p.front(0.02, z + 0.026, 0.11, 0.012, 0xB9BECB, y=-0.03)
+    p.box(0.1, 0.012, 0.1, (-0.07, 0.03, 0.16), 0x2B2F3A, bevel=0.01)  # objectifs, au dos
+    return [p]
+
+
+MODELS = {
+    "player/hands": lambda: [[*holding_hand(), *pointing_hand()]],
+    "player/phone": lambda: [lost_phone()],
+}

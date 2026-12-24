@@ -27,15 +27,18 @@ export function depthOf(d: number): number {
 /**
  * Cale la caméra sur l'état du joueur. L'horizon est déplacé par décalage de l'image, sans
  * incliner la caméra : les façades restent verticales quand on lève le téléphone.
- * `shakeX` et `shakeY` (px) reprennent le tremblement de la caméra Phaser.
+ * `shakeX` et `shakeY` (px) reprennent le tremblement de la caméra Phaser, `roll` (rad) penche la
+ * tête du joueur quand il perd l'équilibre.
  */
 export function aimCamera(
   camera: PerspectiveCamera,
   proj: Projection,
   shakeX = 0,
   shakeY = 0,
+  roll = 0,
 ): void {
   const { width, height } = VIEW;
   camera.position.set(proj.cameraLane, proj.eye, 0);
+  camera.rotation.z = roll;
   camera.setViewOffset(width, height, shakeX, height / 2 - proj.horizon + shakeY, width, height);
 }

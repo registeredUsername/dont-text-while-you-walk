@@ -36,6 +36,8 @@ interface CardView {
  */
 export class PhoneView {
   private readonly container: Phaser.GameObjects.Container;
+  /** Le téléphone sans les mains : il leur échappe en fin de partie. */
+  private readonly device: Phaser.GameObjects.Container;
   private readonly cardLayer: Phaser.GameObjects.Container;
   private readonly stressOverlay: Phaser.GameObjects.Rectangle;
   private readonly counter: Phaser.GameObjects.Text;
@@ -44,6 +46,8 @@ export class PhoneView {
   private readonly hands: PhoneHands;
   /** Décalage vertical lissé quand on se baisse ou qu'on saute. */
   private bodyOffset = 0;
+  /** Temps écoulé depuis la fin de la partie (s). */
+  private lostFor = 0;
 
   constructor(private readonly scene: Phaser.Scene) {
     const body = scene.add.graphics();
@@ -86,17 +90,20 @@ export class PhoneView {
       )
       .setOrigin(0);
     this.cardLayer = scene.add.container(0, 0);
+    this.device = scene.add.container(0, 0, [
+      body,
+      this.stressOverlay,
+      this.clock,
+      status,
+      this.counter,
+      this.cardLayer,
+    ]);
     this.hands = new PhoneHands(scene);
 
     this.container = scene.add
       .container((VIEW.width - PHONE.width) / 2, PHONE.downTop, [
         ...this.hands.behind,
-        body,
-        this.stressOverlay,
-        this.clock,
-        status,
-        this.counter,
-        this.cardLayer,
+        this.device,
         ...this.hands.front,
       ])
       .setDepth(2000);
@@ -117,6 +124,7 @@ export class PhoneView {
       lerp(PHONE.downTop, PHONE.upTop, easeOut(state.phone.progress)) + sway + this.bodyOffset;
     this.container.x = (VIEW.width - PHONE.width) / 2 + Math.cos(state.distance * 0.45) * 6;
     this.hands.update(easeOut(state.phone.progress));
+    if (state.over) this.letGo(deltaMs / 1000);
 
     const minutes = 41 + Math.floor(state.time / 60);
     this.clock.setText(`9:${String(minutes % 60).padStart(2, '0')}`);
@@ -140,6 +148,14 @@ export class PhoneView {
       card.timer.setFillStyle(ratio < 0.3 ? 0xe74c3c : 0x34c759);
       this.drawFrame(card, notification, index === 0);
     });
+  }
+
+  /** Partie finie : le téléphone échappe au joueur (il réapparaît dans la rue, voir PlayerFall). */
+  private letGo(dt: number): void {
+    this.lostFor += dt;
+    const drop = 1400 * (this.lostFor / 0.4) ** 2;
+    this.device.setPosition(0, drop).setRotation(-0.9 * this.lostFor);
+    this.hands.reachOut(this.lostFor, drop, this.container);
   }
 
   /** Animation quand le joueur répond à la notification du dessus. */

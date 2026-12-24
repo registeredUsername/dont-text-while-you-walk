@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { Box3, OrthographicCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three';
 import type { Gesture } from '@/core/types';
-import { lerp, PHONE } from './layout';
+import { clamp, lerp, PHONE, VIEW } from './layout';
 import { getModel, meshesOf, partName, TOY } from './street3d/models';
 import { createLights } from './street3d/Stage';
 
@@ -23,6 +23,9 @@ const STROKES: Partial<Record<Gesture, { from: number; to: number; ms: number }>
   tap: { from: 430, to: 430, ms: 80 },
   longPress: { from: 430, to: 430, ms: 200 },
 };
+
+/** Fin de partie : l'index se tend vers le téléphone tombé, sans l'atteindre (px, s). */
+const REACH = { x: 330, y: 830, turn: -0.25, after: 0.8, seconds: 0.45 };
 
 const textureKey = (part: string): string => `hands.${part}`;
 
@@ -97,6 +100,20 @@ export class PhoneHands {
     this.pointer
       ?.setPosition(this.tip.x + (1 - progress) * 260, this.tip.y + (1 - progress) * 700)
       .setScale(this.tip.scale);
+  }
+
+  /** Le téléphone est parti (depuis `t` s) : la main gauche retombe, la droite se tend vers lui. */
+  reachOut(t: number, drop: number, parent: { x: number; y: number }): void {
+    for (const image of this.holding) image.y += drop;
+    const reach = clamp((t - REACH.after) / REACH.seconds, 0, 1);
+    const tremble = reach === 1 ? 5 * Math.sin(t * 40) : 0;
+    this.pointer
+      ?.setPosition(
+        REACH.x - parent.x + tremble,
+        lerp(VIEW.height + 60, REACH.y, 1 - (1 - reach) ** 3) - parent.y,
+      )
+      .setRotation(REACH.turn)
+      .setScale(1);
   }
 
   /** L'index fait le geste du joueur, puis revient à sa place. */

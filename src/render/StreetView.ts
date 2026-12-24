@@ -5,6 +5,7 @@ import type { GameState } from '@/core/types';
 import { clamp, EYE, horizonY, PHONE, projectY, VIEW, type Projection } from './layout';
 import { aimCamera } from './street3d/camera';
 import { ObstacleActors } from './street3d/ObstacleActors';
+import { PlayerFall } from './street3d/PlayerFall';
 import { Scenery } from './street3d/Scenery';
 import { getStage, type Stage } from './street3d/Stage';
 
@@ -19,6 +20,7 @@ export class StreetView {
   private readonly stage: Stage;
   private readonly scenery: Scenery;
   private readonly obstacles = new ObstacleActors();
+  private readonly fall = new PlayerFall();
   private readonly warnings: Phaser.GameObjects.Text[] = [];
   private readonly peripheralDim: Phaser.GameObjects.Rectangle;
   private cameraLane = 0;
@@ -30,8 +32,11 @@ export class StreetView {
   ) {
     this.stage = getStage(scene.scale);
     this.scenery = new Scenery(city);
-    this.stage.open(city.colors.sky, this.scenery.root, this.obstacles.root);
-    scene.events.once('shutdown', () => this.stage.close());
+    this.stage.open(city.colors.sky, this.scenery.root, this.obstacles.root, this.fall.phone);
+    scene.events.once('shutdown', () => {
+      this.stage.close();
+      this.obstacles.dispose();
+    });
 
     // Téléphone levé, la rue n'est vue que du coin de l'œil : on l'assombrit.
     this.peripheralDim = scene.add
@@ -68,12 +73,14 @@ export class StreetView {
       const target = state.duckRemaining > 0 ? EYE.ducking : EYE.standing;
       this.eye += (target - this.eye) * clamp(deltaMs / 45, 0, 1);
     }
-    const proj: Projection = {
-      horizon: horizonY(state.phone.progress),
-      cameraLane: this.cameraLane,
-      eye: this.eye,
-    };
-    this.peripheralDim.setFillStyle(0x0b0c0e, 0.6 * state.phone.progress);
+    // À terre, le joueur n'a plus son téléphone sous les yeux.
+    const absorbed = state.phone.progress * (1 - this.fall.fallen);
+    const { roll, ...proj } = this.fall.update(
+      { horizon: horizonY(absorbed), cameraLane: this.cameraLane, eye: this.eye },
+      state.over,
+      deltaMs / 1000,
+    );
+    this.peripheralDim.setFillStyle(0x0b0c0e, 0.6 * absorbed);
     this.scenery.update(state);
     this.obstacles.update(state, proj, deltaMs);
     this.drawWarnings(state, proj);
@@ -87,13 +94,15 @@ export class StreetView {
       proj,
       jolt(intensity.x, VIEW.width),
       jolt(intensity.y, VIEW.height),
+      roll,
     );
     this.stage.render();
   }
 
-  /** Fait clignoter un obstacle percuté. */
+  /** Un choc : l'obstacle clignote et valse, le joueur trébuche. */
   flash(uid: number): void {
-    this.obstacles.flash(uid);
+    const hit = this.obstacles.knock(uid);
+    if (hit) this.fall.hit(hit.response, hit.side);
   }
 
   /**
@@ -103,7 +112,7 @@ export class StreetView {
   private drawWarnings(state: GameState, proj: Projection): void {
     const phoneTop = PHONE.downTop + (PHONE.upTop - PHONE.downTop) * state.phone.progress;
     const hidden = state.obstacles
-      .filter((o) => !o.resolved && o.def.warning && o.def.kind === 'hazard')
+      .filter((o) => !state.over && !o.resolved && o.def.warning && o.def.kind === 'hazard')
       .map((o) => ({ o, d: o.z - state.distance }))
       .filter(({ d }) => d > 0 && projectY(proj, d) > phoneTop && state.phone.progress > 0.5)
       .sort((a, b) => a.d - b.d)

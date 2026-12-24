@@ -2,7 +2,8 @@
 
 Conventions : l'avant du modèle est vers y = 0, le modèle s'étend vers l'arrière (y > 0). Le jeu
 place cet avant exactement là où la simulation calcule la collision. Les nœuds `leg_*` et `arm_*`
-sont animés par le jeu, le nœud `glass` est translucide.
+sont animés par le jeu, le nœud `glass` est translucide. Une pièce nommée à part (`walker`, `dog`,
+`boat`...) peut s'envoler toute seule en cas de choc, voir src/render/street3d/falls.ts.
 """
 
 import math
@@ -117,18 +118,19 @@ def granny():
         body.tube([(side * 0.2, 0.36, 0.95), (side * 0.27, 0.16, 0.8)], 0.06, coat, sides=7)
         body.ball(0.065, (side * 0.27, 0.14, 0.79), SKIN)
     # Le déambulateur, avec ses balles de tennis et son panier.
+    walker = Part("walker")
     for side in (-1, 1):
         x = side * 0.29
         legs = [(x, 0.03, 0.05), (x, 0.08, 0.8), (x, 0.36, 0.8), (x, 0.42, 0.05)]
-        body.tube(legs, 0.024, STEEL, sides=6)
-        body.tube([(x, 0.05, 0.36), (x, 0.39, 0.36)], 0.018, STEEL, sides=5)
+        walker.tube(legs, 0.024, STEEL, sides=6)
+        walker.tube([(x, 0.05, 0.36), (x, 0.39, 0.36)], 0.018, STEEL, sides=5)
         for y in (0.03, 0.42):
-            body.ball(0.055, (x, y, 0.055), 0xD8F04A)
+            walker.ball(0.055, (x, y, 0.055), 0xD8F04A)
     for z in (0.4, 0.62):
-        body.tube([(-0.29, 0.06, z), (0.29, 0.06, z)], 0.02, STEEL, sides=6)
-    body.box(0.42, 0.16, 0.2, (0, 0.06, 0.4), RED, bevel=0.025, top=(1.1, 1.1))
-    body.box(0.07, 0.07, 0.36, (0.1, 0.07, 0.5), 0xE8B25A, bevel=0.025, rot=(0, 18, 0))
-    parts = [body]
+        walker.tube([(-0.29, 0.06, z), (0.29, 0.06, z)], 0.02, STEEL, sides=6)
+    walker.box(0.42, 0.16, 0.2, (0, 0.06, 0.4), RED, bevel=0.025, top=(1.1, 1.1))
+    walker.box(0.07, 0.07, 0.36, (0.1, 0.07, 0.5), 0xE8B25A, bevel=0.025, rot=(0, 18, 0))
+    parts = [body, walker]
     for side, name in ((-1, "l"), (1, "r")):
         foot = Part(f"leg_{name}", pivot=(side * 0.12, 0.42, 0.3))
         foot.box(0.16, 0.28, 0.11, (side * 0.12, 0.36, 0), 0x6B4A7E, bevel=0.03)
@@ -169,17 +171,18 @@ def trash_bin():
         [shade(green, 0.7)] * 4 + [INK],
         sides=10,
     )
-    body.ball(0.12, (-0.08, y - 0.05, 0.8), WHITE, scale=(1, 1, 0.85))
-    body.ball(0.09, (0.1, y + 0.1, 0.82), 0xBFD8E8)
-    body.cyl(0.05, 0.17, (0.13, y - 0.08, 0.72), 0xF4EFE6, r2=0.065, rot=(14, 22, 0))
-    body.cyl(0.07, 0.03, (0.187, y - 0.115, 0.875), BROWN, rot=(14, 22, 0))
-    body.box(0.3, 0.3, 0.035, (-0.07, y + 0.1, 0.84), 0xD9A066, rot=(18, -28, 20))
+    trash = Part("trash")
+    trash.ball(0.12, (-0.08, y - 0.05, 0.8), WHITE, scale=(1, 1, 0.85))
+    trash.ball(0.09, (0.1, y + 0.1, 0.82), 0xBFD8E8)
+    trash.cyl(0.05, 0.17, (0.13, y - 0.08, 0.72), 0xF4EFE6, r2=0.065, rot=(14, 22, 0))
+    trash.cyl(0.07, 0.03, (0.187, y - 0.115, 0.875), BROWN, rot=(14, 22, 0))
+    trash.box(0.3, 0.3, 0.035, (-0.07, y + 0.1, 0.84), 0xD9A066, rot=(18, -28, 20))
     # La peau de banane, indispensable.
     for angle in (-50, 10, 70):
         a = math.radians(angle - 90)
         tip = (0.02 + 0.17 * math.cos(a), y - 0.12 + 0.15 * math.sin(a), 0.72)
-        body.tube([(0.02, y - 0.13, 0.93), tip], 0.026, YELLOW, sides=5)
-    return [[body.cull(ground_faces)]]
+        trash.tube([(0.02, y - 0.13, 0.93), tip], 0.026, YELLOW, sides=5)
+    return [[body.cull(ground_faces), trash]]
 
 
 def double_stroller():
@@ -234,7 +237,7 @@ def worker(side):
     up = (side * 1.47, 0.1, 1.5)
     far = (side * 1.5, 0.12, 1.86)
     arms = (far, up) if side > 0 else (up, far)
-    parts = person(BLUE, NAVY, None, at=(x, 0.12), arms=arms, prefix=f"w{side}_")
+    parts = person(BLUE, NAVY, None, at=(x, 0.12), arms=arms, prefix="worker_")
     body = parts[0]
     body.lathe(
         [(0.248, 0.68), (0.225, 1.0), (0.15, 1.2)],
@@ -248,6 +251,7 @@ def worker(side):
     body.cyl(0.29, 0.035, (x, 0.09, 1.545), YELLOW, sides=12)
     for part in parts[1:]:  # immobile : pas de nœud animé
         body.join(part)
+    body.name = "worker_l" if side < 0 else "worker_r"
     return body
 
 
@@ -258,6 +262,7 @@ def glass_pane():
         frame.box(2.94, 0.09, 0.07, (0, 0.1, z), ORANGE, bevel=0.012)
     for x in (-1.44, 0, 1.44):
         frame.box(0.07, 0.09, high - low, (x, 0.1, low), ORANGE, bevel=0.012)
+    shine = Part("shine")
     for x in (-1.12, -0.86, 0.34, 0.6):  # reflets
         w = 0.12 if x in (-1.12, 0.34) else 0.05
         pts = [
@@ -266,10 +271,10 @@ def glass_pane():
             (x + w + 0.32, high - 0.1),
             (x + 0.32, high - 0.1),
         ]
-        frame.poly([(px, 0.07, pz) for px, pz in pts], WHITE)
+        shine.poly([(px, 0.07, pz) for px, pz in pts], WHITE)
     glass = Part("glass")
     glass.box(2.9, 0.03, high - low - 0.06, (0, 0.1, low + 0.03), 0x9FE0F7)
-    return [[frame, glass, worker(-1), worker(1)]]
+    return [[frame, shine, glass, worker(-1), worker(1)]]
 
 
 def scaffolding():
@@ -298,15 +303,16 @@ def scaffolding():
         body.tube([(-half, depth, z), (half, depth, z)], 0.036, STEEL, sides=6)
     body.tube([(-half, depth, 1.65), (0, depth, 3.3), (half, depth, 1.65)], 0.028, STEEL, sides=5)
     body.box(3.2, 0.03, 0.95, (0, depth + 0.04, 2.3), 0x5FB3D9)  # la bâche
-    body.cyl(0.13, 0.24, (-0.85, 0.5, deck + 0.09), WHITE, r2=0.16, sides=9)
-    body.cyl(0.14, 0.03, (-0.85, 0.5, deck + 0.31), PINK, sides=9)
+    bucket = Part("bucket")
+    bucket.cyl(0.13, 0.24, (-0.85, 0.5, deck + 0.09), WHITE, r2=0.16, sides=9)
+    bucket.cyl(0.14, 0.03, (-0.85, 0.5, deck + 0.31), PINK, sides=9)
     # Panneau « travaux ».
     tri = lambda k: [(-0.3 * k, 0.17 - 0.17 * k), (0.3 * k, 0.17 - 0.17 * k), (0, 0.17 + 0.35 * k)]
     body.prism(tri(1), 0.04, (0.62, 0.0, 1.86), RED, bevel=0.01)
     body.prism(tri(0.7), 0.02, (0.62, -0.012, 1.86), WHITE)
     body.box(0.05, 0.02, 0.15, (0.62, -0.02, 1.98), INK)
     body.box(0.05, 0.02, 0.045, (0.62, -0.02, 1.91), INK)
-    return [[body.cull(ground_faces)]]
+    return [[body.cull(ground_faces), bucket]]
 
 
 def dog_leash():
@@ -325,23 +331,25 @@ def dog_leash():
     body.cyl(0.25, 0.03, (1.96, 0.14, 1.62), RED, sides=12)
     body.cyl(0.17, 0.13, (1.96, 0.16, 1.64), RED, r2=0.14, sides=10)
     # Le teckel, de profil, qui tire de l'autre côté du trottoir.
+    dog = Part("dog")
     fur, x, y = 0xA9623A, -1.86, 0.16
-    body.box(0.62, 0.25, 0.25, (x, y, 0.2), fur, bevel=0.07)
-    body.box(0.2, 0.27, 0.27, (x + 0.02, y, 0.19), YELLOW, bevel=0.06)
-    body.box(0.26, 0.24, 0.25, (x - 0.4, y, 0.38), fur, bevel=0.06)
-    body.box(0.2, 0.14, 0.12, (x - 0.58, y, 0.4), shade(fur, 1.25), bevel=0.03)
-    body.box(0.06, 0.08, 0.06, (x - 0.69, y, 0.46), INK, bevel=0.015)
+    dog.box(0.62, 0.25, 0.25, (x, y, 0.2), fur, bevel=0.07)
+    dog.box(0.2, 0.27, 0.27, (x + 0.02, y, 0.19), YELLOW, bevel=0.06)
+    dog.box(0.26, 0.24, 0.25, (x - 0.4, y, 0.38), fur, bevel=0.06)
+    dog.box(0.2, 0.14, 0.12, (x - 0.58, y, 0.4), shade(fur, 1.25), bevel=0.03)
+    dog.box(0.06, 0.08, 0.06, (x - 0.69, y, 0.46), INK, bevel=0.015)
     for side in (-1, 1):
-        body.box(0.13, 0.05, 0.24, (x - 0.34, y + side * 0.14, 0.33), shade(fur, 0.7), bevel=0.02)
-        body.box(0.04, 0.03, 0.05, (x - 0.48, y + side * 0.115, 0.52), INK)
+        dog.box(0.13, 0.05, 0.24, (x - 0.34, y + side * 0.14, 0.33), shade(fur, 0.7), bevel=0.02)
+        dog.box(0.04, 0.03, 0.05, (x - 0.48, y + side * 0.115, 0.52), INK)
         for dx in (-0.22, 0.22):
-            body.box(0.09, 0.09, 0.22, (x + dx, y + side * 0.07, 0), shade(fur, 0.85), bevel=0.02)
-    body.tube([(x + 0.28, y, 0.4), (x + 0.33, y, 0.66)], 0.03, fur, sides=6)
-    body.cyl(0.15, 0.06, (x - 0.25, y, 0.36), RED, rot=(0, -55, 0), sides=8)
+            dog.box(0.09, 0.09, 0.22, (x + dx, y + side * 0.07, 0), shade(fur, 0.85), bevel=0.02)
+    dog.tube([(x + 0.28, y, 0.4), (x + 0.33, y, 0.66)], 0.03, fur, sides=6)
+    dog.cyl(0.15, 0.06, (x - 0.25, y, 0.36), RED, rot=(0, -55, 0), sides=8)
     leash = [(1.68, 0.02, 0.84), (1.54, 0.03, 0.5), (1.15, 0.04, 0.35), (0.4, 0.06, 0.29)]
     leash += [(-0.6, 0.08, 0.3), (-1.4, 0.12, 0.38), (x - 0.18, y, 0.46)]
-    body.tube(leash, 0.042, RED, sides=6)
-    return [[body.cull(ground_faces)]]
+    cord = Part("leash")
+    cord.tube(leash, 0.042, RED, sides=6)
+    return [[body.cull(ground_faces), dog.cull(ground_faces), cord]]
 
 
 def puddle():
@@ -356,11 +364,12 @@ def puddle():
         [(-0.2, 0.66, 0.03), (0.02, 0.62, 0.03), (0.12, 0.67, 0.03), (-0.08, 0.72, 0.03)], WHITE
     )
     # Un bateau en papier : une flaque à plat ne se voit pas de loin.
+    boat = Part("boat")
     x, y = 0.4, 0.5
     hull = [(-0.12, 0), (0.12, 0), (0.27, 0.15), (-0.27, 0.15)]
-    body.prism(hull, 0.16, (x, y - 0.08, 0.02), WHITE, side=shade(WHITE, 0.86))
-    body.prism([(-0.13, 0), (0.13, 0), (0, 0.27)], 0.03, (x, y - 0.015, 0.12), RED)
-    return [[body]]
+    boat.prism(hull, 0.16, (x, y - 0.08, 0.02), WHITE, side=shade(WHITE, 0.86))
+    boat.prism([(-0.13, 0), (0.13, 0), (0, 0.27)], 0.03, (x, y - 0.015, 0.12), RED)
+    return [[body, boat]]
 
 
 def coffee():

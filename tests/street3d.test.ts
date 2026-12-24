@@ -16,6 +16,9 @@ import {
   VIEW,
 } from '@/render/layout';
 import { aimCamera, createCamera, depthOf } from '@/render/street3d/camera';
+import { fallOf } from '@/render/street3d/falls';
+import { partName } from '@/render/street3d/models';
+import { PlayerFall } from '@/render/street3d/PlayerFall';
 import { CHUNK_LENGTH, sceneryModels, STREET_SETS } from '@/render/street3d/streetSets';
 
 /** Lit un vrai .glb de public/ et renvoie ses variantes. */
@@ -93,6 +96,13 @@ describe('modèles 3D', () => {
     }
   });
 
+  it.each(modelled)('$id : ses pièces volantes existent', async ({ def, url }) => {
+    const flying = Object.keys(fallOf(def.assetKey).parts ?? {});
+    for (const variant of await readModel(url)) {
+      expect(variant.children.map(partName)).toEqual(expect.arrayContaining(flying));
+    }
+  });
+
   it.each(withResponse('dodge'))('$id ne déborde pas de ses couloirs', async ({ def, url }) => {
     for (const variant of await readModel(url)) {
       const box = new Box3().setFromObject(variant);
@@ -114,6 +124,32 @@ describe('modèles 3D', () => {
       const highest = Math.max(...pointsWithin(variant, def.width / 2).map((p) => p.y));
       expect(highest).toBeLessThan(0.6);
     }
+  });
+});
+
+describe('chute du joueur', () => {
+  const view = { horizon: horizonY(0), cameraLane: 0, eye: EYE.standing };
+  const upright = { ...view, roll: 0 };
+
+  it('ne touche pas au cadrage tant que rien ne cogne', () => {
+    expect(new PlayerFall().update(view, false, 0.1)).toEqual(upright);
+  });
+
+  it.each(['dodge', 'jump', 'duck'] as const)('un choc (%s) le fait trébucher', (response) => {
+    const player = new PlayerFall();
+    player.hit(response, 1);
+    expect(player.update(view, false, 0.2)).not.toEqual(upright);
+    player.update(view, false, 1);
+    expect(player.update(view, false, 0.1)).toEqual(upright);
+  });
+
+  it('la dernière vie le couche par terre, le téléphone hors de portée', () => {
+    const player = new PlayerFall();
+    player.update(view, true, 3);
+    const lying = player.update(view, true, 0.1);
+    expect(lying.eye).toBeLessThan(0.5);
+    expect(Math.abs(lying.roll)).toBeGreaterThan(1);
+    expect(player.phone.position.z).toBeLessThan(-1.5);
   });
 });
 
