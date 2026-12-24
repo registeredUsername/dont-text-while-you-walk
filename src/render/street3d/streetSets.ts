@@ -1,5 +1,6 @@
 import type { CityDef } from '@/content/schemas';
 import { GENEVA } from './streets/geneva';
+import { MUMBAI } from './streets/mumbai';
 import { NEW_YORK } from './streets/new-york';
 import { PARIS } from './streets/paris';
 import type { StreetSet } from './streets/street';
@@ -55,6 +56,10 @@ export const WORLDS: Readonly<Record<string, Place>> = {
     id: 'arcade',
     colors: { sidewalk: '#7f74f2', road: '#1b1440', laneLine: '#35d6f0', skyline: '#3b2c8a' },
   },
+  studio: {
+    id: 'studio',
+    colors: { sidewalk: '#c4244f', road: '#7a2c6e', laneLine: '#f2c94c', skyline: '#4b1f5e' },
+  },
 };
 
 export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
@@ -62,10 +67,12 @@ export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
   'new-york': NEW_YORK,
   paris: PARIS,
   tokyo: TOKYO,
+  mumbai: MUMBAI,
   cloud: world('cloud'),
   subway: world('subway'),
   catacombs: world('catacombs'),
   arcade: world('arcade'),
+  studio: world('studio'),
 };
 
 /** Les modèles du décor d'un endroit, ville ou monde secret. */

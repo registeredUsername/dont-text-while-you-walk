@@ -1,6 +1,7 @@
 import type { Fall } from './falls';
 
 const GROCERIES = [0xe8b25a, 0x5fae57, 0xe2483d, 0xf58634];
+const HOLI = [0xe83e8c, 0x1fa39a, 0xf2c024, 0x7b4fb0, 0xf2662e, 0x3fa66b];
 const LITTER = [0xfbf8f1, 0xd9a066, 0xffc93c, 0xbfd8e8];
 
 /** La chute de chaque obstacle, par clé d'asset. */
@@ -198,5 +199,66 @@ export const FALLS: Readonly<Record<string, Fall>> = {
     all: 'thrown',
     parts: { fan: 'tossed' },
     debris: { colors: [0xf6aec4, 0xf9c3d3], count: 18, size: 0.05 },
+  },
+  'obstacle.dabbawala': {
+    all: 'thrown',
+    parts: { tray: 'tossed' },
+    debris: { colors: [0xc9d3dc, 0xe9b33a, 0xfbf8f1, 0x6f9e3a, 0xe58a2a], count: 36, size: 0.075 },
+  },
+  'obstacle.chai-stall': {
+    all: 'spun',
+    parts: { awning: 'tossed', seller: 'hopped', puff: 'gone' },
+    debris: { colors: [0xc47a3a, 0xb5713a, 0xe7b062, 0xfbf8f1], count: 34, size: 0.065 },
+  },
+  'obstacle.cricketer': {
+    all: 'thrown',
+    parts: { bat: 'tossed' },
+    debris: { colors: [0xc5221f, 0xe3b676], count: 8, size: 0.06 },
+  },
+  'obstacle.wicket': {
+    all: 'flipped',
+    parts: { sticks: 'tossed' },
+    debris: { colors: [0xe3b676, 0xc5221f], count: 14, size: 0.06 },
+  },
+  'obstacle.flood': {
+    all: 'still',
+    parts: { toys: 'tossed' },
+    debris: { colors: [0x7fa9b5, 0xbfe0e8, 0x5e94ab], count: 56, size: 0.065 },
+  },
+  'obstacle.garland-seller': {
+    all: 'spun',
+    parts: { flowers: 'gone', seller: 'hopped' },
+    debris: { colors: [0xf59a1c, 0xffc93c, 0xe83e8c, 0xfbf8f1], count: 64, size: 0.07 },
+  },
+  'obstacle.umbrella-man': {
+    all: 'thrown',
+    parts: { umbrella: 'tossed' },
+    debris: { colors: [0xbfe0e8, 0x343b4c], count: 14, size: 0.05 },
+  },
+  'obstacle.tarp': {
+    all: 'shaken',
+    parts: { sheet: 'dropped', glass: 'gone' },
+    debris: { colors: [0xbfe0e8, 0x7fa9b5, 0xe3f6fb], count: 60, size: 0.07 },
+  },
+  'obstacle.color-thrower': {
+    all: 'thrown',
+    parts: { puff: 'gone' },
+    debris: { colors: HOLI, count: 48, size: 0.09 },
+  },
+  'obstacle.color-tubs': {
+    all: 'flipped',
+    parts: { heaps: 'gone' },
+    debris: { colors: HOLI, count: 70, size: 0.095 },
+  },
+  'obstacle.holi-garland': {
+    all: 'shaken',
+    parts: { flowers: 'dropped' },
+    debris: { colors: [0xf59a1c, 0xffc93c, 0xe83e8c], count: 34, size: 0.065 },
+  },
+  'obstacle.dhol-player': {
+    all: 'thrown',
+    power: 1.3,
+    parts: { drum: 'tossed' },
+    debris: { colors: HOLI, count: 20, size: 0.07 },
   },
 };

@@ -11,19 +11,22 @@ import boosts
 import finals
 import geneva
 import hands
+import mumbai
+import mumbaikars
 import newyork
 import obstacles
 import paris
 import parisians
 import passages
 import pixels
+import studio
 import tokyo
 import tokyoites
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-CITIES = (geneva, newyork, paris, tokyo)
-CROWDS = (obstacles, parisians, tokyoites, finals)
-SECRETS = (passages, pixels)
+CITIES = (geneva, newyork, paris, tokyo, mumbai)
+CROWDS = (obstacles, parisians, tokyoites, mumbaikars, finals)
+SECRETS = (passages, pixels, studio)
 MODULES = (*CROWDS, boosts, *SECRETS, arrivals, hands, *CITIES)
 MODELS = {name: make for module in MODULES for name, make in module.MODELS.items()}
 

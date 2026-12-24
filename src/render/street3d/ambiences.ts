@@ -116,4 +116,15 @@ export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
     rain: false,
     pixels: 132,
   },
+  studio: {
+    sky: '#2a1740',
+    fog: [40, 260],
+    sun: { color: 0xfff0cf, intensity: 2.1, from: [2.5, 5, 5] },
+    air: { above: 0xffe3f0, below: 0x9a4a8a, intensity: 1.7 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xffffff,
+    glow: true,
+    rain: false,
+  },
 };

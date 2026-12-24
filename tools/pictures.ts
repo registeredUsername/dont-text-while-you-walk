@@ -9,7 +9,7 @@ import { PHOTO_MANIFEST, type PhotoEntry } from '@/render/assetManifest';
 import { PHOTO, photoFile } from '@/render/photos';
 import { PhotoStudio } from '@/render/PhotoStudio';
 import { DAY, WORLD_AMBIENCES, type Ambience } from '@/render/street3d/ambiences';
-import { getModel, loadModels, meshesOf, TOY } from '@/render/street3d/models';
+import { getModel, loadModels, meshesOf, partName, TOY } from '@/render/street3d/models';
 import { Scenery } from '@/render/street3d/Scenery';
 import { sceneryModels, WORLDS, type Place } from '@/render/street3d/streetSets';
 
@@ -42,7 +42,8 @@ function takeView(place: Place, ambience: Ambience, from: Point, at: Point): HTM
   return canvas;
 }
 
-function takePhoto({ model, from, at, fov, roll = 0, ...room }: PhotoEntry): HTMLCanvasElement {
+function takePhoto(photo: PhotoEntry): HTMLCanvasElement {
+  const { model, from, at, fov, roll = 0, night = false, ...room } = photo;
   const { width, height, radius } = PHOTO;
   const { canvas, ctx } = sheet(width, height);
   ctx.beginPath();
@@ -60,7 +61,10 @@ function takePhoto({ model, from, at, fov, roll = 0, ...room }: PhotoEntry): HTM
 
   const subject = getModel(model)?.clone();
   if (subject) {
-    for (const mesh of meshesOf(subject)) mesh.material = TOY;
+    for (const mesh of meshesOf(subject)) {
+      mesh.material = TOY;
+      mesh.visible = night || partName(mesh) !== 'beacon';
+    }
     const camera = new PerspectiveCamera(fov, width / height, 0.05, 600);
     camera.position.set(...from);
     camera.lookAt(...at);

@@ -589,5 +589,153 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "dabbawala",
+    "label": "Livreur de déjeuners",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.dabbawala",
+    "warning": "Les déjeuners !"
+  },
+  {
+    "id": "chai-stall",
+    "label": "Stand de thé",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.chai-stall",
+    "warning": "« Chai ! Chai ! »"
+  },
+  {
+    "id": "cricketer",
+    "label": "Joueur de cricket",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.cricketer",
+    "warning": "Match en cours !"
+  },
+  {
+    "id": "wicket",
+    "label": "Guichet de cricket",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 1,
+    "assetKey": "obstacle.wicket",
+    "warning": "Pas le guichet !"
+  },
+  {
+    "id": "flood",
+    "label": "Flaque de mousson",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.flood",
+    "warning": "Grande flaque !"
+  },
+  {
+    "id": "garland-seller",
+    "label": "Marchande de fleurs",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.garland-seller",
+    "warning": "Les fleurs !"
+  },
+  {
+    "id": "umbrella-man",
+    "label": "Monsieur au parapluie",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.umbrella-man",
+    "warning": "Parapluie en face !"
+  },
+  {
+    "id": "tarp",
+    "label": "Bâche pleine d'eau",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.tarp",
+    "splash": "water",
+    "warning": "La bâche déborde !"
+  },
+  {
+    "id": "color-thrower",
+    "label": "Lanceur de couleurs",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.color-thrower",
+    "splash": "color",
+    "warning": "« Holi ! »"
+  },
+  {
+    "id": "color-tubs",
+    "label": "Bassines de couleur",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.color-tubs",
+    "warning": "Les couleurs !"
+  },
+  {
+    "id": "holi-garland",
+    "label": "Guirlande de fleurs",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.holi-garland",
+    "warning": "Une guirlande !"
+  },
+  {
+    "id": "dhol-player",
+    "label": "Joueur de dhol",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.dhol-player",
+    "warning": "Dhoum taka dhoum !"
+  },
+  {
+    "id": "dance-floor",
+    "label": "Piste de danse",
+    "kind": "passage",
+    "response": "enter",
+    "width": 3,
+    "assetKey": "passage.dance-floor",
+    "damage": 0
+  },
+  {
+    "id": "marigold",
+    "label": "Œillet d'Inde",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.marigold",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "marigold-high",
+    "label": "Œillet d'Inde",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.marigold",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]

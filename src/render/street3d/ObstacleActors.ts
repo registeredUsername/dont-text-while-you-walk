@@ -177,8 +177,10 @@ export class ObstacleActors {
 
   /** Une gerbe d'eau, ou un nuage de poudre, devant le joueur. */
   splash(kind: SmearKind = 'water'): void {
-    const [colors, height, size] = kind === 'water' ? [WATER, 0.3, 0.08] : [POWDER, 1.1, 0.12];
-    this.debris.burst(new Vector3(0, height, -1.6), 1, colors, 60, size, this.speed + 1);
+    // Moins vite que le joueur : la rue ne reste pas cachée derrière.
+    const [colors, height, push] =
+      kind === 'water' ? [WATER, 0.3, this.speed + 1] : [POWDER, 1.2, this.speed * 0.45];
+    this.debris.burst(new Vector3(0, height, -2.4), 1.2, colors, 54, 0.055, push);
   }
 
   /** Une pluie de confettis devant le joueur. */

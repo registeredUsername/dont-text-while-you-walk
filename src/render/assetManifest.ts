@@ -82,6 +82,19 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.lantern-string': model('lantern-string', { width: 3, height: 0.8, elevation: 1.44 }),
   'obstacle.goldfish-pool': model('goldfish-pool', { width: 1.76, height: 0.44 }),
   'obstacle.festival-goer': model('festival-goer', { width: 0.83, height: 1.85 }),
+  // Mumbai et sa fête des couleurs (assets/source/blender/mumbaikars.py).
+  'obstacle.dabbawala': model('dabbawala', { width: 0.94, height: 2.15 }),
+  'obstacle.chai-stall': model('chai-stall', { width: 1.8, height: 2.35 }),
+  'obstacle.cricketer': model('cricketer', { width: 0.7, height: 1.75 }),
+  'obstacle.wicket': model('wicket', { width: 0.62, height: 0.55 }),
+  'obstacle.flood': model('flood', { width: 3, height: 0.38 }),
+  'obstacle.garland-seller': model('garland-seller', { width: 1.8, height: 2.1 }),
+  'obstacle.umbrella-man': model('umbrella-man', { width: 0.9, height: 2.2 }),
+  'obstacle.tarp': model('tarp', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.color-thrower': model('color-thrower', { width: 0.85, height: 1.8 }),
+  'obstacle.color-tubs': model('color-tubs', { width: 2.9, height: 0.52 }),
+  'obstacle.holi-garland': model('holi-garland', { width: 3, height: 0.95, elevation: 1.44 }),
+  'obstacle.dhol-player': model('dhol-player', { width: 0.9, height: 1.75 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -92,6 +105,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
   'passage.manhole': model('manhole', { width: 0.95, height: 0.08 }, 'passages'),
   'passage.qr-code': model('qr-code', { width: 0.94, height: 0.05 }, 'passages'),
+  'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
@@ -112,6 +126,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     { width: 0.6, height: 0.6, elevation: 0.75 },
     'passages',
   ),
+  'pickup.marigold': model('marigold', { width: 0.62, height: 0.65, elevation: 0.7 }, 'passages'),
 };
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
@@ -130,6 +145,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.capsule': arrival('capsule'),
   'arrival.station': arrival('station'),
   'arrival.karaoke': arrival('karaoke'),
+  'arrival.tiffin': arrival('tiffin'),
+  'arrival.terminus': arrival('terminus'),
+  'arrival.rooftop': arrival('rooftop'),
 };
 
 /**
@@ -146,6 +164,8 @@ export interface PhotoEntry {
   fov: number;
   /** Appareil penché (radians). */
   roll?: number;
+  /** Prise de nuit : les lumières du modèle (nœud `beacon`) sont allumées. */
+  night?: boolean;
   /** Fond : couleur du haut, du bas, et hauteur de leur limite (0 = en haut de la photo). */
   wall: string;
   floor: string;
@@ -203,6 +223,7 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
   },
   'photo.tower': {
     model: 'assets/models/paris/backdrop.glb',
+    night: true,
     from: [10, 30, 0],
     at: [22, 82, -300],
     fov: 33,
@@ -249,6 +270,26 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#7a4634',
     floor: '#5e3426',
     horizon: 0.9,
+  },
+  'photo.gateway': {
+    model: 'assets/models/mumbai/backdrop.glb',
+    from: [12, 22, 0],
+    at: [15, 38, -300],
+    fov: 24,
+    roll: -0.05,
+    wall: '#a5d8ea',
+    floor: '#6fb3c4',
+    horizon: 0.95,
+  },
+  'photo.chai': {
+    model: 'assets/models/obstacles/chai-stall.glb',
+    from: [0.5, 1.75, 1.7],
+    at: [0.12, 1.16, -0.3],
+    fov: 42,
+    roll: 0.07,
+    wall: '#f7b98a',
+    floor: '#b86f52',
+    horizon: 0.8,
   },
   'photo.fuji': {
     model: 'assets/models/tokyo/backdrop.glb',

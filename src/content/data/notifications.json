@@ -1714,5 +1714,223 @@
     "ttl": 8,
     "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "mu-wedding-2",
+    "category": "social",
+    "sender": "Priya, du bureau",
+    "texts": ["Super ! Ça dure quatre jours. Prends des chaussures."],
+    "expected": "tap",
+    "hint": "tap : gloups",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 2
+  },
+  {
+    "id": "mu-tiffin",
+    "category": "social",
+    "sender": "Tiffin n° 4-E-17",
+    "texts": [
+      "Livré à 12 h 58. Avec deux minutes d'avance.",
+      "Ton déjeuner a pris trois trains. Et toi ?"
+    ],
+    "expected": "tap",
+    "hint": "tap : merci",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-cricket",
+    "category": "social",
+    "sender": "Groupe Cricket",
+    "texts": [
+      "Il nous manque un joueur. Et un carreau. Tu viens ?",
+      "Match en bas de chez toi. Tu gardes le guichet ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-wedding",
+    "category": "social",
+    "sender": "Priya, du bureau",
+    "texts": [
+      "Mariage samedi, en petit comité : 800 personnes",
+      "On a réduit la liste. 640. Tu en es !"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "evening",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "mu-wedding-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "mu-chai",
+    "category": "social",
+    "sender": "Le chai du coin",
+    "texts": ["Un petit chai ? Un tout petit. Allez.", "Ton chai est prêt. Le deuxième aussi."],
+    "expected": "swipeRight",
+    "hint": "→ volontiers",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-weather",
+    "category": "system",
+    "sender": "Météo",
+    "texts": ["Il pleuvra aujourd'hui. Et jusqu'en septembre.", "Averse dans 3, 2..."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-aunty",
+    "category": "family",
+    "sender": "La voisine du 4e",
+    "texts": ["Tu as maigri ! Monte, j'ai cuisiné.", "Je t'ai vu rentrer à 23 h 12. Tu as mangé ?"],
+    "expected": "swipeRight",
+    "hint": "→ oui, promis",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-train",
+    "category": "system",
+    "sender": "Train de 18 h 04",
+    "texts": [
+      "Il reste une place, pour un coude",
+      "Complet. Le suivant aussi. Celui d'après, on verra."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← le prochain",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "mu-film",
+    "category": "social",
+    "sender": "Cinéma",
+    "texts": ["« DIL 5G » : 3 h 10, dont sept chansons", "L'entracte est fini. Le film, presque."],
+    "expected": "tap",
+    "hint": "tap : chut",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-data",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": [
+      "3 Go par jour, à vie, pour le prix d'un samosa",
+      "Appels illimités. Votre tante est au courant."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "mu-boss",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "Petit appel à 22 h ? C'est l'après-midi, ici.",
+      "Tu pars déjà ? Il n'est que 20 h 30."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mu-gateway",
+    "category": "social",
+    "sender": "Jo",
+    "texts": [
+      "C'est une porte. Sans mur. J'ai sonné.",
+      "J'ai visité. De l'autre côté, c'est la mer."
+    ],
+    "image": "photo.gateway",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "mu-chai-photo",
+    "category": "social",
+    "sender": "Sam",
+    "texts": ["Mon quatrième. Il est 9 h.", "Regarde comme il le verse. J'ai applaudi."],
+    "image": "photo.chai",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "mu-rickshaw",
+    "category": "system",
+    "sender": "Rickshaw",
+    "texts": [
+      "Là-bas ? Non. Là non plus. Bonne journée !",
+      "Je ne vais que tout droit. Tu vas tout droit ?"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← tant pis",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mu-mom",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Épicé comment ? « Un peu », c'est combien ?",
+      "Tu as pris ton parapluie ? Et l'autre ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mu-holi",
+    "category": "social",
+    "sender": "Groupe Holi",
+    "texts": ["Viens en blanc. Fais-nous confiance.", "Ne mets rien que tu aimes. Tu viens ?"],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
   }
 ]

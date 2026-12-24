@@ -63,7 +63,7 @@ export class Smear {
       const { t, side } = this.wiping;
       this.film.setX(side * this.area.width * 0.5 * t).setAlpha(Math.max(0, 1 - t));
       if (t >= 1 && !kind) this.clear();
-    }
+    } else if (!kind && this.shown) this.clear(); // un passage secret a tout nettoyé
     this.hint.setVisible(kind !== null).setScale(1 + 0.04 * Math.sin(time * 7));
   }
 

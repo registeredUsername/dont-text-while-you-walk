@@ -1,5 +1,6 @@
 import { ARCADE, BONUS } from './scores/bonus';
 import { GENEVA } from './scores/geneva';
+import { MUMBAI } from './scores/mumbai';
 import { NEW_YORK } from './scores/new-york';
 import { PARIS } from './scores/paris';
 import { TOKYO } from './scores/tokyo';
@@ -40,7 +41,7 @@ export interface TuneDef {
   form: string[];
 }
 
-export type Drum = 'kick' | 'brush' | 'hat' | 'ride';
+export type Drum = 'kick' | 'brush' | 'hat' | 'ride' | 'tabla';
 export type Instrument =
   | 'celesta'
   | 'accordion'
@@ -49,6 +50,7 @@ export type Instrument =
   | 'piano'
   | 'upright'
   | 'koto'
+  | 'flute'
   | 'chip'
   | 'chipBass';
 
@@ -61,6 +63,7 @@ export const TUNES: Readonly<Record<string, TuneDef>> = {
   'new-york': NEW_YORK,
   paris: PARIS,
   tokyo: TOKYO,
+  mumbai: MUMBAI,
   bonus: BONUS,
   arcade: ARCADE,
 };
