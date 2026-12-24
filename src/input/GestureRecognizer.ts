@@ -18,6 +18,8 @@ interface Touch {
   /** Le geste a déjà été émis (swipe ou appui long) : on ignore la suite jusqu'au relâchement. */
   consumed: boolean;
   moved: boolean;
+  /** Le doigt est resté assez longtemps : c'est un appui long, sauf s'il bouge dans l'instant. */
+  held: boolean;
 }
 
 /**
@@ -38,7 +40,7 @@ export class GestureRecognizer {
 
   pointerDown(id: number, x: number, y: number, t: number): void {
     if (this.touch) return;
-    this.touch = { id, x, y, t, consumed: false, moved: false };
+    this.touch = { id, x, y, t, consumed: false, moved: false, held: false };
   }
 
   pointerMove(id: number, x: number, y: number, t: number): Gesture | null {
@@ -67,21 +69,25 @@ export class GestureRecognizer {
     if (distance >= this.th.swipeMinDistance && duration <= this.th.swipeMaxDuration) {
       return direction(dx, dy);
     }
-    if (!touch.moved && distance <= this.th.tapMaxDistance && duration <= this.th.tapMaxDuration) {
-      return 'tap';
-    }
-    return null;
+    if (touch.moved || distance > this.th.tapMaxDistance) return null;
+    if (duration <= this.th.tapMaxDuration) return 'tap';
+    return duration >= this.th.longPressDuration ? 'longPress' : null;
   }
 
-  /** À appeler à chaque frame pour détecter l'appui long. */
+  /**
+   * À appeler à chaque image pour détecter l'appui long. Il attend une image de plus que prévu : si
+   * le jeu vient de ramer, un glissement est peut-être déjà fait mais pas encore arrivé jusqu'ici.
+   */
   update(t: number): Gesture | null {
     const touch = this.touch;
     if (!touch || touch.consumed || touch.moved) return null;
-    if (t - touch.t >= this.th.longPressDuration) {
-      touch.consumed = true;
-      return 'longPress';
+    if (t - touch.t < this.th.longPressDuration) return null;
+    if (!touch.held) {
+      touch.held = true;
+      return null;
     }
-    return null;
+    touch.consumed = true;
+    return 'longPress';
   }
 
   cancel(): void {

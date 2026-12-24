@@ -16,6 +16,11 @@ function getLayer(scale: Phaser.Scale.ScaleManager): HTMLElement {
   created.style.height = `${VIEW.height}px`;
   created.style.setProperty('--phone-top', `${PHONE.upTop}px`);
   scale.canvas.parentElement?.append(created);
+  // Phaser écoute toute la page : sans ça, toucher un bouton du menu toucherait aussi ce qui se
+  // trouve dessous dans le jeu (« Passer » l'intro passait aussi le tutoriel).
+  for (const type of ['touchstart', 'mousedown']) {
+    created.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
+  }
   const fit = (): void => {
     const canvas = scale.canvas.getBoundingClientRect();
     const parent = created.parentElement?.getBoundingClientRect();

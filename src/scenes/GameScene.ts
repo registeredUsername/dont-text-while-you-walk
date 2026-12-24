@@ -223,6 +223,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onGesture(gesture: Gesture): void {
+    if (this.intro) return;
     this.sim.handleGesture(gesture);
     // Les gestes produisent des événements immédiats (réponse à une notif...).
     this.handleEvents(this.sim.step(0));
@@ -231,7 +232,7 @@ export class GameScene extends Phaser.Scene {
   /** Une touche du pavé pour recopier un code (ou du clavier de l'ordinateur). */
   private typeKey(key: string): void {
     const { notifications, phone } = this.sim.state;
-    if (!notifications[0]?.code || phone.position !== 'up') return;
+    if (this.intro || !notifications[0]?.code || phone.position !== 'up') return;
     this.sim.pressKey(key);
     const events = this.sim.step(0);
     const wrong = events.some((event) => event.type === 'answerProgress' && !event.correct);
