@@ -137,6 +137,32 @@ export const patternSchema = z.object({
     .min(1),
 });
 
+/** L'heure et le temps qu'il fait, voir src/render/street3d/ambiences.ts. */
+export const lightSchema = z.enum(['day', 'rain', 'dusk', 'night']);
+
+/** Un niveau : un trajet avec une arrivée, au lieu du mode infini. */
+export const levelSchema = z
+  .object({
+    id,
+    title: z.string().min(1),
+    /** La situation, en une phrase. */
+    brief: z.string().min(1),
+    /** Distance jusqu'à l'arrivée (u). Compter 10 à 20 u par seconde. */
+    length: z.number().min(200),
+    /** Difficulté au départ et à l'arrivée, sur la courbe de la ville (0 à 1). */
+    from: z.number().min(0).max(1),
+    to: z.number().min(0).max(1),
+    light: lightSchema.default('day'),
+    /** Où l'on arrive : une clé `arrival.*` de src/render/assetManifest.ts. */
+    arrival: id,
+    /** Part des messages à traiter pour l'étoile du téléphone (0 à 1). */
+    replies: z.number().min(0).max(1),
+  })
+  .refine(({ from, to }) => to >= from, {
+    path: ['to'],
+    message: 'un niveau ne devient pas plus facile en route (to ≥ from)',
+  });
+
 export const citySchema = z.object({
   id,
   name: z.string().min(1),
@@ -165,6 +191,8 @@ export const citySchema = z.object({
   patterns: z.array(patternSchema).min(1),
   /** Identifiants des notifications possibles dans cette ville. */
   notifications: z.array(id).min(1),
+  /** Les trajets de la ville, dans l'ordre. Le dernier débloque la ville suivante. */
+  levels: z.array(levelSchema).min(1),
 });
 
 /** Une étape du tutoriel : quelque chose arrive, le joueur apprend le geste qui va avec. */
@@ -187,5 +215,7 @@ export type ObstacleDef = z.infer<typeof obstacleSchema>;
 export type NotificationDef = z.infer<typeof notificationSchema>;
 export type PatternDef = z.infer<typeof patternSchema>;
 export type CityDef = z.infer<typeof citySchema>;
+export type LevelDef = z.infer<typeof levelSchema>;
+export type Light = z.infer<typeof lightSchema>;
 export type Lane = z.infer<typeof laneSchema>;
 export type TutorialStepDef = z.infer<typeof tutorialStepSchema>;

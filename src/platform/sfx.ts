@@ -25,7 +25,9 @@ export type SfxName =
   | 'duck'
   | 'key'
   | 'tick'
-  | 'cheer';
+  | 'cheer'
+  | 'arrived'
+  | 'star';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -94,10 +96,22 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [988, 0.07, 'triangle'],
     [1318, 0.14, 'triangle'],
   ],
+  arrived: [
+    [523, 0.09, 'triangle'],
+    [659, 0.09, 'triangle'],
+    [784, 0.09, 'triangle'],
+    [1046, 0.16, 'triangle'],
+    [784, 0.09, 'triangle'],
+    [1046, 0.34, 'triangle'],
+  ],
+  star: [
+    [1046, 0.06, 'triangle'],
+    [1568, 0.16, 'triangle'],
+  ],
 };
 
 /** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
-const FOREGROUND = /^(notif\.|collision|fall|wrong|expired|cheer|pickup)/;
+const FOREGROUND = /^(notif\.|collision|fall|wrong|expired|cheer|pickup|arrived)/;
 
 export function playSfx(name: SfxName, volume = 0.15): void {
   const audio = runningAudio();

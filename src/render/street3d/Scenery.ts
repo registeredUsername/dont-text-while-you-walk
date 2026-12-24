@@ -1,19 +1,20 @@
 import {
   BoxGeometry,
   BufferAttribute,
+  BufferGeometry,
   Color,
   Group,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { CityDef } from '@/content/schemas';
 import type { GameState } from '@/core/types';
 import { clamp, METERS_PER_UNIT } from '../layout';
 import { depthOf } from './camera';
-import { getModel, meshesOf, partName, TOY } from './models';
+import type { Ambience } from './ambiences';
+import { getModel, LIT, meshesOf, partName, TOY } from './models';
 import {
   CHUNK_LENGTH,
   FACADE_X,
@@ -43,11 +44,20 @@ type Tints = Partial<Record<string, Color>>;
 /** Ce qui fait avancer le décor. */
 type Moment = Pick<GameState, 'time' | 'distance'>;
 
+/** Un tronçon : ce qui reçoit la lumière, et ce qui en donne quand les vitrines sont allumées. */
+interface ChunkModel {
+  solid: BufferGeometry;
+  lit?: BufferGeometry;
+}
+
 /** Un modèle par type de tronçon, avec et sans les petits détails. */
 interface ChunkModels {
-  near: BufferGeometry[];
-  far: BufferGeometry[];
+  near: ChunkModel[];
+  far: ChunkModel[];
 }
+
+/** Couleur des vitrines et des lanternes : `WARM` dans assets/source/blender/palette.py. */
+const WARM = new Color(0xffe08a);
 
 /** Tronçons déjà assemblés, par ville : « Rejouer » repart sans rien reconstruire. */
 const assembled = new Map<string, ChunkModels>();
@@ -57,19 +67,27 @@ export class Scenery {
   readonly root = new Group();
   private readonly models: ChunkModels;
   private readonly chunks: Mesh[] = [];
+  /** Les lumières de chaque tronçon, le soir. */
+  private readonly lights: Mesh[] = [];
   private readonly traffic: Array<{ vehicle: Vehicle; mesh: Mesh; depth: number }> = [];
   private lastTime = 0;
   private lastDistance = 0;
 
-  constructor(city: CityDef) {
+  constructor(city: CityDef, { glow, tint }: Pick<Ambience, 'glow' | 'tint'>) {
     const set = STREET_SETS[city.id];
-    this.models = assembled.get(city.id) ?? assemble(city, set);
-    assembled.set(city.id, this.models);
+    const key = `${city.id}${glow ? ' allumée' : ''}`;
+    this.models = assembled.get(key) ?? assemble(city, set, glow);
+    assembled.set(key, this.models);
     for (let i = 0; i < VISIBLE_CHUNKS; i++) {
-      const mesh = new Mesh(this.models.near[0], TOY);
+      const mesh = new Mesh(this.models.near[0]?.solid, TOY);
       this.chunks.push(mesh);
       this.root.add(mesh);
+      if (!glow) continue;
+      const light = new Mesh(this.models.near[0]?.lit, LIT);
+      this.lights.push(light);
+      mesh.add(light);
     }
+    BACKDROP.color.set(tint);
     if (set) this.addExtras(set);
   }
 
@@ -80,7 +98,9 @@ export class Scenery {
       const index = first + i;
       const depth = depthOf(index * CHUNK_UNITS - state.distance);
       const types = i < DETAILED_CHUNKS ? this.models.near : this.models.far;
-      mesh.geometry = types[((index % types.length) + types.length) % types.length]!;
+      const { solid, lit } = types[((index % types.length) + types.length) % types.length]!;
+      mesh.geometry = solid;
+      if (lit) this.lights[i]!.geometry = lit;
       mesh.position.z = -depth;
       // Au loin, les immeubles sortent du sol au lieu d'apparaître d'un coup.
       mesh.scale.y = clamp((farthest - depth) / CHUNK_LENGTH, 0.001, 1);
@@ -161,15 +181,42 @@ const groundTints = (city: CityDef): Tints => ({
   line: new Color(city.colors.laneLine),
 });
 
-function assemble(city: CityDef, set: StreetSet | undefined): ChunkModels {
+function assemble(city: CityDef, set: StreetSet | undefined, glow: boolean): ChunkModels {
+  const finish = (solid: BufferGeometry): ChunkModel => (glow ? splitLights(solid) : { solid });
   if (!set) {
-    const plain = [buildPlainChunk(city)];
+    const plain = [finish(buildPlainChunk(city))];
     return { near: plain, far: plain };
   }
   return {
-    near: set.chunks.map((chunk) => buildChunk(city, set, chunk, true)),
-    far: set.chunks.map((chunk) => buildChunk(city, set, chunk, false)),
+    near: set.chunks.map((chunk) => finish(buildChunk(city, set, chunk, true))),
+    far: set.chunks.map((chunk) => finish(buildChunk(city, set, chunk, false))),
   };
+}
+
+/** Sépare les triangles des vitrines et des lanternes : le soir, ils éclairent. */
+function splitLights(geometry: BufferGeometry): ChunkModel {
+  const colors = geometry.getAttribute('color');
+  const index = geometry.getIndex();
+  const solid: number[] = [];
+  const lit: number[] = [];
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.02;
+  for (let i = 0; i < (index?.count ?? colors.count); i += 3) {
+    const corners = [0, 1, 2].map((k) => index?.getX(i + k) ?? i + k);
+    const v = corners[0]!;
+    const warm =
+      near(colors.getX(v), WARM.r) && near(colors.getY(v), WARM.g) && near(colors.getZ(v), WARM.b);
+    (warm ? lit : solid).push(...corners);
+  }
+  // Les deux partagent les mêmes sommets : rien n'est copié.
+  const part = (corners: number[]): BufferGeometry => {
+    const copy = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) {
+      copy.setAttribute(name, attribute);
+    }
+    copy.setIndex(corners);
+    return copy;
+  };
+  return { solid: part(solid), lit: part(lit) };
 }
 
 /** Fusionne tout le décor fixe d'un tronçon : un seul appel de dessin. */

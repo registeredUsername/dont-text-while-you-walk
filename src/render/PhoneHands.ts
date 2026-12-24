@@ -111,6 +111,11 @@ export class PhoneHands {
     this.pointer = pointer[0];
   }
 
+  /** Les mains prennent la lumière de la rue. */
+  setTint(tint: number): void {
+    for (const image of [...this.holding, this.pointer]) image?.setTint(tint);
+  }
+
   /** Échange les mains : la droite tient, la gauche répond. */
   setLeftHanded(leftHanded: boolean): void {
     this.mirrored = leftHanded;

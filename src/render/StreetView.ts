@@ -1,11 +1,23 @@
 import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
-import type { CityDef } from '@/content/schemas';
+import type { CityDef, Light } from '@/content/schemas';
 import type { GameState } from '@/core/types';
-import { clamp, EYE, horizonY, PHONE, projectY, VIEW, type Projection } from './layout';
+import {
+  clamp,
+  EYE,
+  horizonY,
+  METERS_PER_UNIT,
+  PHONE,
+  projectY,
+  VIEW,
+  type Projection,
+} from './layout';
+import { ambienceOf, type Ambience } from './street3d/ambiences';
+import { ArrivalGate } from './street3d/ArrivalGate';
 import { aimCamera } from './street3d/camera';
 import { ObstacleActors } from './street3d/ObstacleActors';
 import { PlayerFall } from './street3d/PlayerFall';
+import { Rain } from './street3d/Rain';
 import { Scenery } from './street3d/Scenery';
 import { getStage, type Stage } from './street3d/Stage';
 import { GAME_FONT } from './ui';
@@ -20,8 +32,11 @@ const MAX_WARNINGS = 3;
 export class StreetView {
   /** Assombrissement de la rue quand le téléphone est levé (0 à 1). */
   dimming = 0.6;
+  readonly ambience: Ambience;
   private readonly stage: Stage;
   private readonly scenery: Scenery;
+  private readonly gate: ArrivalGate;
+  private readonly rain: Rain | undefined;
   private readonly obstacles = new ObstacleActors();
   private readonly fall = new PlayerFall();
   private readonly warnings: Phaser.GameObjects.Text[] = [];
@@ -32,13 +47,26 @@ export class StreetView {
   constructor(
     private readonly scene: Phaser.Scene,
     city: CityDef,
+    { light = 'day', arrival }: { light?: Light; arrival?: string } = {},
   ) {
+    const ambience = ambienceOf(light, city.colors.sky);
+    this.ambience = ambience;
     this.stage = getStage(scene.scale);
-    this.scenery = new Scenery(city);
-    this.stage.open(city.colors.sky, this.scenery.root, this.obstacles.root, this.fall.phone);
+    this.scenery = new Scenery(city, ambience);
+    this.gate = new ArrivalGate(arrival, ambience.glow);
+    this.rain = ambience.rain ? new Rain() : undefined;
+    this.stage.open(
+      ambience,
+      this.scenery.root,
+      this.gate.root,
+      this.obstacles.root,
+      this.fall.phone,
+      ...(this.rain ? [this.rain.mesh] : []),
+    );
     scene.events.once('shutdown', () => {
       this.stage.close();
       this.obstacles.dispose();
+      this.rain?.dispose();
     });
 
     // Téléphone levé, la rue n'est vue que du coin de l'œil : on l'assombrit.
@@ -85,6 +113,8 @@ export class StreetView {
     );
     this.peripheralDim.setFillStyle(0x0b0c0e, this.dimming * absorbed);
     this.scenery.update(state);
+    this.gate.update(state);
+    this.rain?.update(state.time, state.distance * METERS_PER_UNIT);
     this.obstacles.update(state, proj, deltaMs);
     this.drawWarnings(state, proj);
 
@@ -105,6 +135,11 @@ export class StreetView {
   /** « Moins de secousses » : la tête du joueur ne bascule plus. */
   setCalm(calm: boolean): void {
     this.fall.calm = calm;
+  }
+
+  /** L'arrivée : des confettis. */
+  celebrate(): void {
+    this.obstacles.confetti();
   }
 
   /** Un choc : l'obstacle clignote et valse, le joueur trébuche. */

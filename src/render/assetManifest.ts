@@ -54,6 +54,18 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
 };
 
+const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
+
+/** Les arrivées des niveaux (champ `arrival` des villes), voir assets/source/blender/arrivals.py. */
+export const ARRIVALS: Readonly<Record<string, string>> = {
+  'arrival.office': arrival('office'),
+  'arrival.mom': arrival('mom'),
+  'arrival.airport': arrival('airport'),
+  'arrival.hotel': arrival('hotel'),
+  'arrival.tower': arrival('tower'),
+  'arrival.jfk': arrival('jfk'),
+};
+
 /**
  * Photos des notifications (champ `image` de notifications.json) : un modèle de la rue, vu par un
  * ami qui le photographie. Positions en mètres dans le repère du modèle, qui regarde vers +z.
@@ -108,6 +120,9 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
 /** Les modèles d'obstacles et de bonus, à charger au démarrage. */
 export const obstacleModels = (): string[] =>
   Object.values(ASSET_MANIFEST).flatMap((entry) => (entry.type === 'model' ? [entry.url] : []));
+
+/** Les modèles des arrivées. */
+export const arrivalModels = (): string[] => Object.values(ARRIVALS);
 
 /** Les modèles à photographier. */
 export const photoModels = (): string[] => Object.values(PHOTO_MANIFEST).map(({ model }) => model);

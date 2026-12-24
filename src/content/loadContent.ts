@@ -11,6 +11,7 @@ import {
   tutorialStepSchema,
   type CityDef,
   type Gesture,
+  type LevelDef,
   type NotificationDef,
   type ObstacleDef,
   type PatternDef,
@@ -31,8 +32,10 @@ export interface GameContent {
   obstacles: ReadonlyMap<string, ObstacleDef>;
   notifications: ReadonlyMap<string, NotificationDef>;
   cities: ReadonlyMap<string, CityDef>;
-  /** Ordre d'affichage des villes dans le menu. */
+  /** Ordre des villes : chacune débloque la suivante. */
   cityOrder: readonly string[];
+  /** Tous les niveaux, dans l'ordre où on les joue. */
+  levels: ReadonlyMap<string, LevelDef>;
   /** Étapes du tutoriel, dans l'ordre. */
   tutorial: readonly TutorialStepDef[];
 }
@@ -200,6 +203,11 @@ export function parseContent(raw: RawContent): GameContent {
   const obstacleMap = indexById('obstacles.json', obstaclesResult.data ?? [], problems);
   const notificationMap = indexById('notifications.json', notificationsResult.data ?? [], problems);
   const cityMap = indexById('cities', cityList, problems);
+  const levelMap = indexById(
+    'niveaux',
+    cityList.flatMap((city) => city.levels),
+    problems,
+  );
   const tutorialSteps = tutorialResult.data ?? [];
   problems.push(...checkTutorialPlayable(tutorialSteps, obstacleMap, notificationMap));
 
@@ -238,6 +246,7 @@ export function parseContent(raw: RawContent): GameContent {
     notifications: notificationMap,
     cities: cityMap,
     cityOrder: cityList.map((c) => c.id),
+    levels: levelMap,
     tutorial: tutorialSteps,
   };
 }

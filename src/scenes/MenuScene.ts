@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { GameContent } from '@/content/loadContent';
-import type { CityDef } from '@/content/schemas';
-import { bestScore } from '@/core/progress';
+import type { CityDef, LevelDef } from '@/content/schemas';
+import { accessOf, bestScore, fullAccess, nextLevel, starsOf, type Access } from '@/core/progress';
 import { STRINGS } from '@/i18n/fr';
 import { MENU_MOOD } from '@/music/mood';
 import { playMusic } from '@/music/player';
@@ -9,18 +9,25 @@ import { installPath, onInstallChange } from '@/platform/install';
 import { getProgress } from '@/platform/save';
 import { getSettings } from '@/platform/settings';
 import { loadNumber, loadText, saveNumber, saveText } from '@/platform/storage';
-import { loadGodMode, loadStartLevelIndex, START_LEVELS } from '@/platform/testSettings';
+import {
+  loadGodMode,
+  loadStartLevelIndex,
+  loadUnlockAll,
+  START_LEVELS,
+} from '@/platform/testSettings';
 import { cityPicture } from '@/render/cityPictures';
 import { StreetBackdrop } from '@/render/StreetBackdrop';
 import { formatNumber, h } from '@/ui/dom';
 import { mount } from '@/ui/layer';
 import { logo } from '@/ui/logo';
 import { citiesPage } from '@/ui/pages/cities';
-import { homePage, type AppIcon } from '@/ui/pages/home';
+import { homePage, type AppIcon, type NextTrip } from '@/ui/pages/home';
 import { installBanner, installPage } from '@/ui/pages/install';
+import { levelPage, placeOf } from '@/ui/pages/level';
 import { recordsPage } from '@/ui/pages/records';
 import { settingsPage } from '@/ui/pages/settings';
 import { appHeader, Phone } from '@/ui/phone';
+import { starRow } from '@/ui/stars';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
 
 /** Mémorisé sur l'appareil : la dernière ville jouée, et la proposition d'installer. */
@@ -42,8 +49,7 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     this.content = this.registry.get(REGISTRY.content) as GameContent;
-    const last = loadText(LAST_CITY) ?? '';
-    this.cityId = this.content.cities.has(last) ? last : (this.content.cityOrder[0] ?? '');
+    this.cityId = this.currentCity();
     this.leaving = false;
     this.street = new StreetBackdrop(this, this.content, this.cityId);
     playMusic(this.cityId, MENU_MOOD);
@@ -67,43 +73,46 @@ export class MenuScene extends Phaser.Scene {
 
   private home(): void {
     onInstallChange(() => this.home());
-    const { cityId } = this;
-    const city = this.content.cities.get(cityId);
-    const best = bestScore(getProgress(), cityId);
     const { apps } = STRINGS;
     const icons: AppIcon[] = [
       { icon: 'map', label: apps.map, color: '#2fa6a0', open: () => this.map() },
       { icon: 'trophy', label: apps.records, color: '#f58634', open: () => this.records() },
       { icon: 'gear', label: apps.settings, color: '#5b6b80', open: () => this.settings() },
-      {
-        icon: 'gesture',
-        label: apps.tutorial,
-        color: '#9a5fb5',
-        open: () => this.start({ cityId: this.content.cityOrder[0] ?? cityId, tutorial: true }),
-      },
+      { icon: 'gesture', label: apps.tutorial, color: '#9a5fb5', open: () => this.learn() },
     ];
     const offer = installPath() !== null && loadNumber(INSTALL_DISMISSED) === 0;
-    this.phone.show(
-      homePage(
-        {
-          title: city?.name ?? '',
-          subtitle: STRINGS.nextTrip,
-          picture: cityPicture(this.textures, cityId),
-          detail: best > 0 ? `${STRINGS.best} : ${formatNumber(best)}` : city?.description,
-          start: () => this.start({ cityId }),
-        },
-        icons,
-        offer
-          ? installBanner(
-              () => this.install(),
-              () => {
-                saveNumber(INSTALL_DISMISSED, 1);
-                this.home();
-              },
-            )
-          : undefined,
-      ),
-    );
+    const dismiss = (): void => {
+      saveNumber(INSTALL_DISMISSED, 1);
+      this.home();
+    };
+    const banner = offer ? installBanner(() => this.install(), dismiss) : undefined;
+    this.phone.show(homePage(this.nextTrip(), icons, banner));
+  }
+
+  /** Le prochain niveau à jouer ou à compléter, puis le mode infini quand il n'y en a plus. */
+  private nextTrip(): NextTrip {
+    const progress = getProgress();
+    const next = nextLevel(this.content, progress, this.access());
+    const cityId = next?.cityId ?? this.cityId;
+    const city = this.content.cities.get(cityId)!;
+    const picture = cityPicture(this.textures, cityId);
+    if (next) {
+      const { level } = next;
+      return {
+        title: level.title,
+        subtitle: placeOf(city, level),
+        picture,
+        detail: starRow(starsOf(progress, level.id)),
+        start: () => void this.start({ cityId, levelId: level.id }),
+      };
+    }
+    return {
+      title: city.name,
+      subtitle: STRINGS.endless,
+      picture,
+      detail: `${STRINGS.best} : ${formatNumber(bestScore(progress, cityId))}`,
+      start: () => void this.start({ cityId }),
+    };
   }
 
   private install(): void {
@@ -115,13 +124,28 @@ export class MenuScene extends Phaser.Scene {
   private map(): void {
     this.open(
       STRINGS.apps.map,
-      citiesPage(
-        this.cities(),
-        getProgress(),
-        (cityId) => cityPicture(this.textures, cityId),
-        (cityId) => this.start({ cityId }),
-      ),
+      citiesPage({
+        cities: this.cities(),
+        progress: getProgress(),
+        access: this.access(),
+        pictureOf: (cityId) => cityPicture(this.textures, cityId),
+        onLevel: (city, level) => this.level(city, level),
+        onEndless: (city) => void this.start({ cityId: city.id }),
+      }),
     );
+  }
+
+  private level(city: CityDef, level: LevelDef): void {
+    const start = (): void => void this.start({ cityId: city.id, levelId: level.id });
+    const view = cityPicture(this.textures, city.id);
+    this.open(city.name, levelPage(city, level, getProgress(), view, start), () => this.map());
+  }
+
+  /** Revoir les gestes, puis enchaîner sur le premier niveau. */
+  private learn(): void {
+    const cityId = this.content.cityOrder[0] ?? '';
+    const levelId = this.content.cities.get(cityId)?.levels[0]?.id;
+    void this.start({ cityId, levelId, tutorial: true });
   }
 
   private records(): void {
@@ -136,12 +160,20 @@ export class MenuScene extends Phaser.Scene {
     this.open(STRINGS.apps.settings, page);
   }
 
-  private open(title: string, page: HTMLElement): void {
+  private open(title: string, page: HTMLElement, back = (): void => this.home()): void {
     onInstallChange(undefined);
-    this.phone.show(
-      appHeader(title, () => this.home()),
-      page,
-    );
+    this.phone.show(appHeader(title, back), page);
+  }
+
+  private access(): Access {
+    return loadUnlockAll() ? fullAccess(this.content) : accessOf(this.content, getProgress());
+  }
+
+  /** Là où part le prochain trajet, sinon la dernière ville jouée. */
+  private currentCity(): string {
+    const next = nextLevel(this.content, getProgress(), this.access());
+    const last = next?.cityId ?? loadText(LAST_CITY) ?? '';
+    return this.content.cities.has(last) ? last : (this.content.cityOrder[0] ?? '');
   }
 
   private cities(): CityDef[] {

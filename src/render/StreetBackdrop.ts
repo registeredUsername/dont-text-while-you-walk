@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { GameContent } from '@/content/loadContent';
+import type { Light } from '@/content/schemas';
 import { Simulation } from '@/core/Simulation';
 import type { GameState } from '@/core/types';
 import { StreetView } from './StreetView';
@@ -13,9 +14,9 @@ export class StreetBackdrop {
   /** Un état de partie qui n'appartient qu'à ce décor : aucune simulation ne le fait avancer. */
   private readonly state: GameState;
 
-  constructor(scene: Phaser.Scene, content: GameContent, cityId: string) {
+  constructor(scene: Phaser.Scene, content: GameContent, cityId: string, light: Light = 'day') {
     const { city, state } = new Simulation(content, cityId, 1);
-    this.street = new StreetView(scene, city);
+    this.street = new StreetView(scene, city, { light });
     this.street.dimming = 0.12;
     this.state = { ...state, distance: STANDING_AT, phone: { position: 'up', progress: 1 } };
   }

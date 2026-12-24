@@ -98,12 +98,12 @@
         {
           "obstacle": "pedestrian",
           "lane": 2,
-          "dz": 10
+          "dz": 15
         },
         {
           "obstacle": "pedestrian",
           "lane": 1,
-          "dz": 10
+          "dz": 15
         }
       ]
     },
@@ -191,5 +191,40 @@
     "step-goal",
     "survey",
     "rooftop-party"
+  ],
+  "levels": [
+    {
+      "id": "new-york-1",
+      "title": "L'hôtel",
+      "brief": "La valise a pris un autre avion. Pas ton téléphone.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.45,
+      "light": "dusk",
+      "arrival": "hotel",
+      "replies": 0.85
+    },
+    {
+      "id": "new-york-2",
+      "title": "La réunion",
+      "brief": "42e étage. L'ascenseur ne monte pas tout seul.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.55,
+      "light": "rain",
+      "arrival": "tower",
+      "replies": 0.8
+    },
+    {
+      "id": "new-york-3",
+      "title": "JFK",
+      "brief": "Tous les taxis sont pris. Ta rue aussi.",
+      "length": 1900,
+      "from": 0.2,
+      "to": 0.7,
+      "light": "night",
+      "arrival": "jfk",
+      "replies": 0.75
+    }
   ]
 }

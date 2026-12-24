@@ -3,7 +3,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { CityDef, NotificationDef, ObstacleDef } from '@/content/schemas';
 import { Director } from './Director';
-import { difficultyAt } from './difficulty';
+import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
 import { Rng } from './rng';
 import { Tutorial, type TutorialStage } from './Tutorial';
 import type {
@@ -15,6 +15,7 @@ import type {
   NotificationInstance,
   ObstacleInstance,
   SimulationOptions,
+  Trip,
 } from './types';
 
 /** Les obstacles dépassés sont gardés un instant pour l'animation, puis supprimés. */
@@ -64,7 +65,11 @@ export class Simulation implements TutorialStage {
     this.rng = new Rng(seed);
     this.director = this.createDirector(0);
     this.startDifficulty = Math.min(1, Math.max(0, options.startDifficulty ?? 0));
-    const difficulty = difficultyAt(city, 0, options.tutorial ? 0 : this.startDifficulty);
+    const { level } = options;
+    const difficulty =
+      level && !options.tutorial
+        ? difficultyAlong(city, level, 0)
+        : difficultyAt(city, 0, options.tutorial ? 0 : this.startDifficulty);
     this.state = {
       seed,
       cityId,
@@ -88,6 +93,8 @@ export class Simulation implements TutorialStage {
       perfectStreak: 0,
       stats: emptyStats(),
       over: false,
+      trip: level ? { level, end: level.length, progress: 0 } : null,
+      arrived: false,
       paused: false,
       resumeIn: 0,
       tutorial: null,
@@ -162,7 +169,7 @@ export class Simulation implements TutorialStage {
   /** Fige la partie : plus rien n'avance, et les gestes sont ignorés. */
   pause(): void {
     const s = this.state;
-    if (s.over) return;
+    if (s.over || s.arrived) return;
     s.paused = true;
     s.resumeIn = 0;
   }
@@ -207,15 +214,17 @@ export class Simulation implements TutorialStage {
       s.resumeIn = Math.max(0, s.resumeIn - elapsed);
       return this.flushEvents();
     }
+    if (s.arrived) {
+      this.slowDown(elapsed);
+      return this.flushEvents();
+    }
 
     // Le tutoriel peut ralentir la rue. La main, elle, lève et baisse le téléphone à son rythme.
     const pace = this.tutorial?.pace(elapsed) ?? 1;
     const dt = elapsed * pace;
     this.updatePhone(elapsed);
 
-    const difficulty = this.tutorial
-      ? difficultyAt(this.city, 0)
-      : difficultyAt(this.city, s.time - s.runStart.time, this.startDifficulty);
+    const difficulty = this.currentDifficulty();
     s.time += dt;
     s.difficulty = difficulty.t;
     s.speed = difficulty.speed;
@@ -228,9 +237,10 @@ export class Simulation implements TutorialStage {
 
     // Obstacles : apparition, déplacement, passage à hauteur du joueur.
     if (!this.tutorial) {
-      const horizon = s.distance + this.config.viewDistance;
+      const horizon = Math.min(s.distance + this.config.viewDistance, this.lastObstacleAt);
       for (const planned of this.director.planObstacles(horizon, difficulty, s.obstacles, s)) {
-        this.addObstacle(planned.def, planned.lane, planned.z);
+        if (planned.z <= this.lastObstacleAt)
+          this.addObstacle(planned.def, planned.lane, planned.z);
       }
     }
     for (const obstacle of s.obstacles) {
@@ -249,7 +259,7 @@ export class Simulation implements TutorialStage {
     if (s.lives <= 0) {
       s.over = true;
       this.events.push({ type: 'gameOver' });
-    }
+    } else if (s.trip && !this.tutorial) this.followTrip(s.trip);
     return this.flushEvents();
   }
 
@@ -287,6 +297,40 @@ export class Simulation implements TutorialStage {
     return out;
   }
 
+  private currentDifficulty(): DifficultySnapshot {
+    const { trip, time, runStart } = this.state;
+    if (this.tutorial) return difficultyAt(this.city, 0);
+    if (trip) return difficultyAlong(this.city, trip.level, trip.progress);
+    return difficultyAt(this.city, time - runStart.time, this.startDifficulty);
+  }
+
+  /** Au-delà, la voie est libre jusqu'à l'arrivée. */
+  private get lastObstacleAt(): number {
+    const { trip } = this.state;
+    return trip ? trip.end - this.config.arrival.clearDistance : Infinity;
+  }
+
+  private followTrip(trip: Trip): void {
+    const s = this.state;
+    trip.progress = Math.min(1, (s.distance - s.runStart.distance) / trip.level.length);
+    if (s.distance < trip.end) return;
+    s.arrived = true;
+    s.notifications = []; // on lira ça à l'intérieur
+    if (s.phone.position !== 'down') s.phone.position = 'lowering';
+    this.events.push({ type: 'arrived' });
+  }
+
+  /** Les derniers pas, une fois la porte passée. */
+  private slowDown(elapsed: number): void {
+    const s = this.state;
+    s.speed = Math.max(0, s.speed - this.config.arrival.braking * elapsed);
+    s.distance += s.speed * elapsed;
+    s.time += elapsed;
+    s.duckRemaining = Math.max(0, s.duckRemaining - elapsed);
+    s.jumpRemaining = Math.max(0, s.jumpRemaining - elapsed);
+    this.updatePhone(elapsed);
+  }
+
   private createDirector(from: number): Director {
     const { lanes, firstObstacleAt, firstNotificationAfter } = this.config;
     return new Director(
@@ -301,8 +345,9 @@ export class Simulation implements TutorialStage {
 
   /** Les gestes ne comptent que si la partie tourne, et que le tutoriel les attend. */
   private listensTo(gesture: Gesture): boolean {
-    const { over, paused, resumeIn } = this.state;
-    return !over && !paused && resumeIn === 0 && (this.tutorial?.accepts(gesture) ?? true);
+    const { over, arrived, paused, resumeIn } = this.state;
+    if (over || arrived || paused || resumeIn > 0) return false;
+    return this.tutorial?.accepts(gesture) ?? true;
   }
 
   private followTutorial(tutorial: Tutorial, pace: number): void {
@@ -331,6 +376,7 @@ export class Simulation implements TutorialStage {
     s.perfectStreak = 0;
     s.stats = emptyStats();
     s.runStart = { time: s.time, distance: s.distance };
+    if (s.trip) s.trip.end = s.distance + s.trip.level.length;
     this.rng = new Rng(s.seed);
     this.director = this.createDirector(s.distance);
     this.events.push({ type: 'tutorialEnded', skipped });

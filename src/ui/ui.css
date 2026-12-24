@@ -621,28 +621,191 @@
   gap: 26px;
 }
 
-.city {
-  padding-bottom: 28px;
-}
-
-.city > :not(.picture) {
-  margin-inline: 28px;
+.city header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 28px 6px;
 }
 
 .city h2 {
-  margin-top: 16px;
-  font-size: 36px;
+  flex: 1;
+  font-size: 38px;
   font-weight: 600;
 }
 
-.city p {
-  font-size: 24px;
+.city .total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.city .total svg,
+.stars svg {
+  width: 32px;
+  height: 32px;
+  color: #d5d8e0;
+}
+
+.city .total svg,
+.stars .won {
+  color: var(--yellow);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.city .levels {
+  padding: 0 10px 14px;
+  list-style: none;
+}
+
+.city .levels button,
+.city .levels .locked {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 80px;
+  padding: 0 18px;
+  border-radius: 20px;
+  text-align: left;
+}
+
+.city .levels button:active {
+  background: var(--screen);
+}
+
+.city .levels li + li {
+  border-top: 2px solid var(--line);
+}
+
+.city .levels .mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+.city .levels .locked {
+  color: #a3a8b5;
+}
+
+.city .levels .locked .mark {
+  background: #c3c7d1;
+}
+
+.city .levels .title {
+  flex: 1;
+}
+
+.city .lock {
+  width: 30px;
+  height: 30px;
+}
+
+.city.closed .picture {
+  filter: grayscale(1) brightness(0.75);
+}
+
+.city.closed header svg {
+  width: 32px;
+  height: 32px;
+}
+
+.city.closed p {
+  padding: 0 28px 24px;
+  font-size: 25px;
   color: var(--soft);
 }
 
-.city .key {
-  width: calc(100% - 56px);
-  margin-top: 18px;
+.cities .more {
+  padding: 6px 0 10px;
+  font-size: 24px;
+  text-align: center;
+  color: var(--soft);
+}
+
+/* ---------------------------------------------------------------- fiche d'un niveau */
+
+.level {
+  padding: 0 28px 32px;
+}
+
+.level .picture {
+  width: calc(100% + 56px);
+  margin: 0 -28px 18px;
+}
+
+/* La vue de la ville est prise de jour : la fiche annonce le temps qu'il fera. */
+.light-rain .picture {
+  filter: grayscale(0.7) brightness(0.85) contrast(0.9);
+}
+
+.light-dusk .picture {
+  filter: sepia(0.5) saturate(1.5) hue-rotate(-14deg);
+}
+
+.light-night .picture {
+  filter: brightness(0.5) saturate(0.8) hue-rotate(20deg);
+}
+
+.level h1 {
+  font-size: 50px;
+  line-height: 1.1;
+}
+
+.level .brief {
+  margin-top: 6px;
+  font-size: 27px;
+}
+
+.level .detail {
+  margin-top: 16px;
+  font-size: 25px;
+  color: var(--soft);
+}
+
+.level .key {
+  margin-top: 24px;
+}
+
+.goals {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+
+.level .goals {
+  margin-top: 22px;
+}
+
+.goals li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 26px;
+  text-align: left;
+}
+
+.goals svg {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: #d5d8e0;
+}
+
+.goals .won svg {
+  color: var(--yellow);
 }
 
 .records .card h2 {
@@ -788,6 +951,114 @@
   grid-template-columns: 1.4fr 1fr;
   gap: 16px;
   margin-top: 26px;
+}
+
+.level-result h1 {
+  margin: 4px 0 6px;
+  font-size: 46px;
+}
+
+.level-result .goals {
+  gap: 0;
+  margin-top: 22px;
+  padding: 8px 26px;
+}
+
+.level-result .goals li {
+  min-height: 86px;
+}
+
+.level-result .goals li + li {
+  border-top: 2px solid var(--line);
+}
+
+.level-result .goals span {
+  flex: 1;
+}
+
+.level-result .goals b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.level-result .goals svg {
+  width: 52px;
+  height: 52px;
+}
+
+/* Gagnée une autre fois : elle reste acquise, mais ne s'allume pas. */
+.level-result .won:not(.new) svg {
+  color: #f1dfa9;
+}
+
+.level-result .new svg {
+  animation: star 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) backwards;
+  animation-delay: calc(0.38s * (var(--order) + 1));
+}
+
+@keyframes star {
+  from {
+    transform: scale(0) rotate(-140deg);
+  }
+}
+
+.level-result .news {
+  margin-top: 16px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: var(--yellow);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.level-result .way {
+  height: 18px;
+  margin: 18px 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--yellow) var(--done), var(--line) var(--done));
+}
+
+/* ---------------------------------------------------------------- annonce en pleine partie */
+
+.banner {
+  position: absolute;
+  top: 112px;
+  left: 60px;
+  right: 60px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 22px;
+  font-size: 26px;
+  line-height: 1.2;
+  animation:
+    drop 0.35s cubic-bezier(0.2, 1.3, 0.5, 1) backwards,
+    leave 0.25s ease-in 2.95s forwards;
+}
+
+.banner small {
+  display: block;
+  font-size: 22px;
+  color: var(--soft);
+}
+
+.banner strong {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-260px);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateY(-300px);
+    opacity: 0;
+  }
 }
 
 /* ---------------------------------------------------------------- pause */

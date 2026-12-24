@@ -66,6 +66,12 @@ export const GAME_CONFIG = {
   /** Une vie regagnée toutes les N notifs parfaites d'affilée. */
   healEveryPerfectNotifications: 10,
 
+  /** Fin d'un niveau : la voie est libre sur les derniers mètres (u), puis on freine (u/s²). */
+  arrival: {
+    clearDistance: 26,
+    braking: 11,
+  },
+
   /** Compte à rebours avant de repartir (« 3, 2, 1 »), le temps de se remettre en position. */
   pause: {
     beats: 3,

@@ -1,4 +1,10 @@
-import type { Gesture, NotificationDef, ObstacleDef, TutorialStepDef } from '@/content/schemas';
+import type {
+  Gesture,
+  LevelDef,
+  NotificationDef,
+  ObstacleDef,
+  TutorialStepDef,
+} from '@/content/schemas';
 
 /** Gestes reconnus par le module input. Le cœur décide de leur sens selon l'état du téléphone. */
 export type { Gesture };
@@ -62,6 +68,14 @@ export interface GameStats {
   screenTime: number;
 }
 
+export interface Trip {
+  level: LevelDef;
+  /** Où se trouve l'arrivée (u, comme `distance`). */
+  end: number;
+  /** Chemin parcouru, de 0 à 1. */
+  progress: number;
+}
+
 export interface GameState {
   seed: number;
   cityId: string;
@@ -98,7 +112,12 @@ export interface GameState {
   combo: number;
   perfectStreak: number;
   stats: GameStats;
+  /** Plus de vie : la partie est perdue. */
   over: boolean;
+  /** Le trajet d'un niveau, null en mode infini. */
+  trip: Trip | null;
+  /** Arrivé à destination : le joueur ralentit et s'arrête, plus rien ne peut lui arriver. */
+  arrived: boolean;
 
   /** En pause : plus rien n'avance et les gestes sont ignorés. */
   paused: boolean;
@@ -137,6 +156,7 @@ export type GameEvent =
   | { type: 'lifeGained' }
   | { type: 'tutorialStepDone'; step: TutorialStepDef }
   | { type: 'tutorialEnded'; skipped: boolean }
+  | { type: 'arrived' }
   | { type: 'gameOver' };
 
 export interface SimulationOptions {
@@ -149,4 +169,6 @@ export interface SimulationOptions {
   startDifficulty?: number;
   /** Commence par le tutoriel. La vraie partie démarre quand il se termine. */
   tutorial?: boolean;
+  /** Le niveau à jouer. Sans lui : mode infini. */
+  level?: LevelDef;
 }

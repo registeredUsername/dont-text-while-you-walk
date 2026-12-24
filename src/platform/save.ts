@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emptyProgress, emptyTotals, TOP_SCORES, type Progress } from '@/core/progress';
+import { emptyProgress, emptyTotals, STARS, TOP_SCORES, type Progress } from '@/core/progress';
 import { loadNumber, loadText, saveText } from './storage';
 
 /**
@@ -12,6 +12,7 @@ const KEY = 'progress';
 const count = z.number().nonnegative().catch(0);
 const progressSchema = z.object({
   scores: z.record(z.string(), z.array(z.number().positive()).max(TOP_SCORES)).catch({}),
+  levels: z.record(z.string(), z.object({ stars: z.array(z.enum(STARS)), best: count })).catch({}),
   totals: z
     .object({
       runs: count,

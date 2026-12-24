@@ -16,6 +16,8 @@ export const REGISTRY = {
 
 export interface GameSceneData {
   cityId: string;
+  /** Le niveau à jouer. Sans lui : mode infini. */
+  levelId?: string;
   seed?: number;
   /** Difficulté de départ (0 à 1), voir le réglage de test « Départ ». */
   startDifficulty?: number;
@@ -33,6 +35,11 @@ export interface PauseData {
 
 export interface ResultData {
   cityId: string;
+  /** Le niveau joué, et s'il est réussi. */
+  levelId?: string;
+  arrived: boolean;
+  /** Chemin parcouru, de 0 à 1. */
+  progress: number;
   startDifficulty: number;
   god: boolean;
   seed: number;

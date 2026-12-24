@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { Fog, PerspectiveCamera } from 'three';
 import type { CityDef } from '@/content/schemas';
 import type { PhotoStudio } from './PhotoStudio';
+import { DAY } from './street3d/ambiences';
 import { Scenery } from './street3d/Scenery';
 
 /** Taille d'une vue de ville (px) : le double de sa place dans les menus, pour rester nette. */
@@ -22,10 +23,10 @@ export function takeCityPictures(
   for (const city of cities) {
     const key = textureKey(city.id);
     if (textures.exists(key)) continue;
-    const scenery = new Scenery(city);
+    const scenery = new Scenery(city, DAY);
     scenery.update({ time: 0, distance: 14 });
     const { sky } = city.colors;
-    const street = studio.shoot(scenery.root, camera, width, height, new Fog(sky, 30, 260));
+    const street = studio.shoot(scenery.root, camera, width, height, new Fog(sky, ...DAY.fog));
     const canvas = document.createElement('canvas');
     Object.assign(canvas, SIZE);
     const ctx = canvas.getContext('2d');

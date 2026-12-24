@@ -14,6 +14,8 @@ const STYLE = {
 };
 const MARGIN = 24;
 const STRESS_WIDTH = 200;
+/** Le trajet d'un niveau : entre les vies et le score. */
+const TRIP = { x: 172, y: 40, width: 300, height: 14 } as const;
 /** Le dessin du bouton est discret, la zone à toucher est large. */
 const PAUSE = { size: 60, touch: 112 } as const;
 
@@ -23,9 +25,11 @@ export class Hud {
   private readonly score: Phaser.GameObjects.Text;
   private readonly combo: Phaser.GameObjects.Text;
   private readonly stressBar: Phaser.GameObjects.Graphics;
+  private readonly trip: Phaser.GameObjects.Graphics;
   private readonly pauseButton: Phaser.GameObjects.Container;
   private readonly count: Phaser.GameObjects.Text;
   private stressX: number = MARGIN;
+  private leftHanded = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -37,6 +41,7 @@ export class Hud {
       .text(0, 62, '', { ...STYLE, fontSize: '28px', color: '#ffd60a' })
       .setDepth(3000);
     this.stressBar = scene.add.graphics().setDepth(3000);
+    this.trip = scene.add.graphics().setDepth(3000);
     this.pauseButton = this.createPauseButton(onPause);
     this.count = scene.add
       .text(VIEW.width / 2, VIEW.height * 0.42, '', {
@@ -51,6 +56,7 @@ export class Hud {
 
   /** Le bouton de pause passe du côté du pouce, les vies de l'autre. */
   setLeftHanded(leftHanded: boolean): void {
+    this.leftHanded = leftHanded;
     const mirror = (x: number): number => (leftHanded ? VIEW.width - x : x);
     const side = leftHanded ? 1 : 0;
     const scoreX = VIEW.width - MARGIN - PAUSE.size - 20;
@@ -64,10 +70,11 @@ export class Hud {
   update(state: GameState, multiplier: number): void {
     // Pendant le tutoriel, rien à compter : on ne montre qu'une chose à la fois.
     const counting = state.tutorial === null;
-    for (const part of [this.lives, this.score, this.combo, this.stressBar]) {
+    for (const part of [this.lives, this.score, this.combo, this.stressBar, this.trip]) {
       part.setVisible(counting);
     }
-    this.pauseButton.setVisible(!state.over);
+    this.pauseButton.setVisible(!state.over && !state.arrived);
+    if (state.trip) this.drawTrip(state.trip.progress);
     const max = GAME_CONFIG.player.maxLives;
     this.lives.setText(
       '♥'.repeat(Math.max(0, state.lives)) + '♡'.repeat(Math.max(0, max - state.lives)),
@@ -120,6 +127,22 @@ export class Hud {
         8,
       );
     }
+  }
+
+  /** Le chemin, le marcheur et le drapeau de l'arrivée. */
+  private drawTrip(progress: number): void {
+    const { y, width, height } = TRIP;
+    const x = this.leftHanded ? VIEW.width - TRIP.x - width : TRIP.x;
+    const g = this.trip.clear();
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(x, y - height / 2, width, height, height / 2);
+    const done = Math.max(height, width * progress);
+    g.fillStyle(0xffc93c).fillRoundedRect(x, y - height / 2, done, height, height / 2);
+    const flag = x + width;
+    g.fillStyle(0xffffff).fillRect(flag - 3, y - 30, 5, 38);
+    g.fillStyle(0xe2483d).fillTriangle(flag + 2, y - 30, flag + 30, y - 20, flag + 2, y - 9);
+    const walker = x + Math.max(height / 2, done - height / 2);
+    g.fillStyle(0xffffff).fillCircle(walker, y, 15);
+    g.fillStyle(0x3b78c4).fillCircle(walker, y, 11);
   }
 
   private createPauseButton(onPause: () => void): Phaser.GameObjects.Container {

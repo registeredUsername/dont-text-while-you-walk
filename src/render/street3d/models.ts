@@ -1,4 +1,4 @@
-import { Mesh, MeshLambertMaterial, type Object3D } from 'three';
+import { Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
@@ -7,6 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  */
 const toyMaterial = { vertexColors: true, flatShading: true };
 export const TOY = new MeshLambertMaterial(toyMaterial);
+/** Ce qui éclaire au lieu d'être éclairé : fenêtres, vitrines et enseignes le soir. */
+export const LIT = new MeshBasicMaterial({ vertexColors: true });
 export const TOY_HIT = new MeshLambertMaterial({ ...toyMaterial, emissive: 0xd01808 });
 export const GLASS = new MeshLambertMaterial({
   ...toyMaterial,

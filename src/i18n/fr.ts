@@ -10,6 +10,33 @@ export const STRINGS = {
   no: 'non',
   go: "C'est parti",
   endless: 'Mode infini',
+  endlessGoal: 'Le plus loin possible',
+  /** Où l'on en est : « Genève · 1/3 ». */
+  levelOf: (city: string, rank: number, count: number): string => `${city} · ${rank}/${count}`,
+  starCount: (won: number, total: number): string =>
+    `${won} étoile${won > 1 ? 's' : ''} sur ${total}`,
+  goals: {
+    arrival: 'Arriver entier',
+    phone: (percent: number): string => `Traiter ${percent} % des messages`,
+    street: 'Ne bousculer personne',
+  },
+  levelResult: {
+    arrived: (title: string): string => `${title} : arrivé !`,
+    failed: 'Presque...',
+    score: (score: string): string => `${score} points`,
+    walked: (percent: number): string => `${percent} % du chemin`,
+    next: 'Suite',
+    yes: 'oui',
+    no: 'non',
+    hits: (count: number): string =>
+      count === 0 ? 'aucun choc' : `${count} choc${count > 1 ? 's' : ''}`,
+    newCity: (city: string): string => `Nouvelle ville : ${city}`,
+    newEndless: (city: string): string => `${city} : mode infini ouvert`,
+  },
+  locked: 'verrouillé',
+  unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
+  moreCities: "D'autres villes sont en chantier.",
+  arrived: 'Arrivé !',
   apps: {
     map: 'Plan',
     records: 'Records',
@@ -33,7 +60,8 @@ export const STRINGS = {
     startLevel: 'Départ',
     invincible: 'Invincible',
     erase: 'Effacer ma progression',
-    eraseWarning: 'Records et villes débloquées seront perdus, pour de bon.',
+    eraseWarning: 'Étoiles, villes et records seront perdus, pour de bon.',
+    unlockAll: 'Tout débloquer',
     eraseConfirm: 'Tout effacer',
     keep: 'Garder',
   },

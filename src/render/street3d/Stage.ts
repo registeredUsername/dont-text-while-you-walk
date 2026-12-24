@@ -4,20 +4,28 @@ import {
   DirectionalLight,
   Fog,
   HemisphereLight,
+  PointLight,
   Scene,
   WebGLRenderer,
   type Object3D,
 } from 'three';
+import { DAY, type Ambience } from './ambiences';
 import { createCamera } from './camera';
 
 /** Au-delà, un écran très dense ferait calculer des pixels que personne ne voit. */
 const MAX_PIXEL_RATIO = 2;
 
-/** Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés. */
-export function createLights(): Object3D[] {
-  const sun = new DirectionalLight(0xfff3dc, 2);
-  sun.position.set(3, 6, 5);
-  return [new HemisphereLight(0xffffff, 0xd8cbb8, 2), sun];
+/** Les lumières d'une ambiance. Par défaut, celles du jour. */
+export function createLights({ sun, air, lamp }: Omit<Ambience, 'sky'> = DAY): Object3D[] {
+  const sunlight = new DirectionalLight(sun.color, sun.intensity);
+  sunlight.position.set(...sun.from);
+  const lights: Object3D[] = [new HemisphereLight(air.above, air.below, air.intensity), sunlight];
+  if (lamp > 0) {
+    const streetlight = new PointLight(0xffdca8, lamp, 26, 1.6);
+    streetlight.position.set(0.6, 3.4, -4.5);
+    lights.push(streetlight);
+  }
+  return lights;
 }
 
 /**
@@ -41,17 +49,15 @@ export class Stage {
     scale.canvas.before(canvas);
     scale.on('resize', this.fit, this);
     this.fit();
-
-    this.scene.add(...createLights());
   }
 
-  /** Affiche la rue avec ces objets, à la place des précédents. */
-  open(sky: string, ...objects: Object3D[]): void {
+  /** Affiche la rue avec cette lumière et ces objets, à la place des précédents. */
+  open(ambience: Ambience, ...objects: Object3D[]): void {
     this.scene.remove(...this.set);
-    this.scene.add(...objects);
-    this.set = objects;
-    this.scene.background = new Color(sky);
-    this.scene.fog = new Fog(sky, 30, 260);
+    this.set = [...createLights(ambience), ...objects];
+    this.scene.add(...this.set);
+    this.scene.background = new Color(ambience.sky);
+    this.scene.fog = new Fog(ambience.sky, ...ambience.fog);
     this.renderer.domElement.style.display = 'block';
   }
 

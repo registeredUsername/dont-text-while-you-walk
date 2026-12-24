@@ -4,8 +4,10 @@ import {
   isTester,
   loadGodMode,
   loadStartLevelIndex,
+  loadUnlockAll,
   saveGodMode,
   saveStartLevelIndex,
+  saveUnlockAll,
   setTester,
   START_LEVELS,
 } from '@/platform/testSettings';
@@ -68,6 +70,7 @@ function testSettings(): HTMLElement {
     { class: 'card switches' },
     start,
     switchRow(words.invincible, loadGodMode, () => saveGodMode(!loadGodMode())),
+    switchRow(words.unlockAll, loadUnlockAll, () => saveUnlockAll(!loadUnlockAll())),
   );
 }
 

@@ -6,13 +6,14 @@ from pathlib import Path
 
 from toykit import export  # avant les modèles : charge Blender
 
+import arrivals
 import geneva
 import hands
 import newyork
 import obstacles
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-MODELS = {**obstacles.MODELS, **hands.MODELS, **geneva.MODELS, **newyork.MODELS}
+MODELS = {**arrivals.MODELS, **obstacles.MODELS, **hands.MODELS, **geneva.MODELS, **newyork.MODELS}
 
 
 def main(filters):

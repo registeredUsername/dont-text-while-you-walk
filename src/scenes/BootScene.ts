@@ -3,7 +3,7 @@ import { ContentError, loadContent, type GameContent } from '@/content/loadConte
 import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
-import { obstacleModels, photoModels } from '@/render/assetManifest';
+import { arrivalModels, obstacleModels, photoModels } from '@/render/assetManifest';
 import { takeCityPictures } from '@/render/cityPictures';
 import { VIEW } from '@/render/layout';
 import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
@@ -41,7 +41,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
     this.registry.set(REGISTRY.content, content);
-    const city = params.city && content.cities.has(params.city) ? params.city : null;
+    const direct = directStart(content, params);
 
     try {
       getStage(this.scale);
@@ -57,18 +57,13 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const player = [HANDS_MODEL, LOST_PHONE_MODEL];
-    const models = [...obstacleModels(), ...photoModels(), ...sceneryModels(), ...player];
+    const street = [...obstacleModels(), ...arrivalModels(), ...sceneryModels()];
+    const models = [...street, ...photoModels(), ...player];
     void Promise.all([loadModels(models), loadGameFont()]).then(() => {
       this.photograph(content);
-      if (city) this.startIn(city, params);
+      if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });
-  }
-
-  /** Démarrage direct dans une ville (?city=...), pour tester : sans tutoriel, sauf demande. */
-  private startIn(cityId: string, { seed, tutorial }: DebugParams): void {
-    const data: GameSceneData = { cityId, seed: seed ?? undefined, tutorial: tutorial ?? false };
-    this.scene.start(SCENES.game, data);
   }
 
   /** Les mains, les photos des amis et les vues des villes. Si c'est impossible, le jeu s'en passe. */
@@ -96,4 +91,16 @@ export class BootScene extends Phaser.Scene {
       wordWrap: { width: VIEW.width - 48 },
     });
   }
+}
+
+/** Démarrage direct dans une ville ou un niveau, pour tester : sans tutoriel, sauf demande. */
+function directStart(content: GameContent, params: DebugParams): GameSceneData | undefined {
+  const { city, level, seed, tutorial } = params;
+  const inLevel = content.cityOrder.find((id) =>
+    content.cities.get(id)?.levels.some((one) => one.id === level),
+  );
+  const cityId = inLevel ?? (city && content.cities.has(city) ? city : undefined);
+  if (!cityId) return undefined;
+  const levelId = inLevel && level ? level : undefined;
+  return { cityId, levelId, seed: seed ?? undefined, tutorial: tutorial ?? false };
 }

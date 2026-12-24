@@ -18,12 +18,16 @@ import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
 import { TutorialView } from '@/render/TutorialView';
+import { announce } from '@/ui/banner';
+import { placeOf } from '@/ui/pages/level';
 import { REGISTRY, SCENES, type GameSceneData, type PauseData, type ResultData } from './keys';
 
 /** Pas de rattrapage au-delà de ce délai (onglet en arrière-plan, gros ralentissement). */
 const MAX_FRAME_MS = 100;
 /** Le temps de tomber et de tendre la main vers le téléphone, avant l'écran de fin. */
 const FALL_MS = 1700;
+/** Le temps de passer la porte, avant le bilan du niveau. */
+const ARRIVAL_MS = 1900;
 /** L'appli passe en arrière-plan (HIDDEN), ou autre chose s'affiche par-dessus (BLUR). */
 const { HIDDEN, BLUR } = Phaser.Core.Events;
 const PAUSE_KEYS = ['Escape', 'KeyP'];
@@ -59,7 +63,9 @@ export class GameScene extends Phaser.Scene {
     this.startDifficulty = this.params.start ?? data.startDifficulty ?? 0;
     this.god = this.params.god || (data.god ?? false);
     const testing = this.god || this.startDifficulty > 0;
+    const level = content.levels.get(data.levelId ?? '');
     this.sim = new Simulation(content, data.cityId, seed, GAME_CONFIG, {
+      level,
       god: this.god,
       startDifficulty: this.startDifficulty,
       tutorial: data.tutorial ?? this.params.tutorial ?? (!testing && !isTutorialDone()),
@@ -68,8 +74,9 @@ export class GameScene extends Phaser.Scene {
     this.ending = false;
     this.beat = 0;
 
-    this.street = new StreetView(this, this.sim.city);
+    this.street = new StreetView(this, this.sim.city, level);
     this.phone = new PhoneView(this);
+    this.phone.setTint(this.street.ambience.hands);
     this.hud = new Hud(this, () => this.pauseGame());
     this.tutorial = new TutorialView(this, () => this.skipTutorial());
     this.debug = this.params.debug ? new DebugOverlay(this) : undefined;
@@ -78,6 +85,7 @@ export class GameScene extends Phaser.Scene {
     this.applySettings();
     this.setupInput();
     this.pauseInBackground();
+    if (!this.sim.state.tutorial) this.introduce();
   }
 
   override update(_time: number, delta: number): void {
@@ -100,7 +108,19 @@ export class GameScene extends Phaser.Scene {
     this.debug?.update(this.sim);
     this.updateMusic();
 
-    if (state.over && !this.ending) this.endGame();
+    if ((state.over || state.arrived) && !this.ending) this.endGame();
+  }
+
+  /** Où l'on va, et pourquoi. */
+  private introduce(): void {
+    const { city, state } = this.sim;
+    const level = state.trip?.level;
+    announce(
+      this,
+      level
+        ? { kicker: placeOf(city, level), title: level.title, text: level.brief }
+        : { kicker: city.name, title: STRINGS.endless, text: STRINGS.endlessGoal },
+    );
   }
 
   private setupInput(): void {
@@ -156,7 +176,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Bouton, clavier, ou appli qui passe en arrière-plan. */
   private pauseGame(): void {
-    if (this.sim.state.over || this.scene.isPaused()) return;
+    const { over, arrived, trip } = this.sim.state;
+    if (over || arrived || this.scene.isPaused()) return;
     this.sim.pause();
     this.updateMusic();
     this.recognizer.cancel();
@@ -165,7 +186,13 @@ export class GameScene extends Phaser.Scene {
     const data: PauseData = {
       onResume: () => this.resumeGame(),
       // Recommencer pendant le tutoriel le reprend au début.
-      replay: { cityId, startDifficulty, god, tutorial: this.sim.state.tutorial !== null },
+      replay: {
+        cityId,
+        levelId: trip?.level.id,
+        startDifficulty,
+        god,
+        tutorial: this.sim.state.tutorial !== null,
+      },
     };
     this.scene.launch(SCENES.pause, data);
     this.scene.pause();
@@ -294,6 +321,13 @@ export class GameScene extends Phaser.Scene {
           markTutorialDone();
           playSfx('pickup');
           this.hud.popup(STRINGS.tutorialEnd, cx, VIEW.height * 0.5, '#ffd60a', 72);
+          this.introduce();
+          break;
+        case 'arrived':
+          playSfx('arrived');
+          vibrate('medium');
+          this.street.celebrate();
+          this.hud.popup(STRINGS.arrived, cx, VIEW.height * 0.42, '#ffd60a', 96);
           break;
         case 'gameOver':
           playSfx('fall');
@@ -317,6 +351,9 @@ export class GameScene extends Phaser.Scene {
     const s = this.sim.state;
     const data: ResultData = {
       cityId: s.cityId,
+      levelId: s.trip?.level.id,
+      arrived: s.arrived,
+      progress: s.trip?.progress ?? 0,
       startDifficulty: this.startDifficulty,
       god: this.god,
       seed: s.seed,
@@ -325,6 +362,10 @@ export class GameScene extends Phaser.Scene {
       time: s.time - s.runStart.time,
       stats: s.stats,
     };
-    this.time.delayedCall(FALL_MS, () => this.scene.start(SCENES.result, data));
+    const wait = s.arrived ? ARRIVAL_MS : FALL_MS;
+    if (s.arrived) {
+      this.time.delayedCall(wait - 450, () => this.cameras.main.fadeOut(400, 242, 242, 245));
+    }
+    this.time.delayedCall(wait, () => this.scene.start(SCENES.result, data));
   }
 }

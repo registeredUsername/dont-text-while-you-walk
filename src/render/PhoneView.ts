@@ -96,6 +96,11 @@ export class PhoneView {
       .setDepth(2000);
   }
 
+  /** Teinte des mains selon l'heure et le temps qu'il fait. */
+  setTint(tint: number): void {
+    this.hands.setTint(tint);
+  }
+
   /** Réglages du joueur, appliqués au début de la partie et en sortant de la pause. */
   applySettings({ leftHanded, calm }: { leftHanded: boolean; calm: boolean }): void {
     this.leftHanded = leftHanded;

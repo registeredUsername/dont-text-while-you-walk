@@ -18,6 +18,7 @@ export function setTester(tester: boolean): void {
   if (tester) return;
   saveStartLevelIndex(0);
   saveGodMode(false);
+  saveUnlockAll(false);
 }
 
 export function loadStartLevelIndex(): number {
@@ -33,4 +34,11 @@ export const loadGodMode = (): boolean => isTester() && loadNumber('settings:god
 
 export function saveGodMode(value: boolean): void {
   saveNumber('settings:god', value ? 1 : 0);
+}
+
+/** Toutes les villes et tous les niveaux, sans les gagner. */
+export const loadUnlockAll = (): boolean => isTester() && loadNumber('settings:unlockAll') === 1;
+
+export function saveUnlockAll(value: boolean): void {
+  saveNumber('settings:unlockAll', value ? 1 : 0);
 }

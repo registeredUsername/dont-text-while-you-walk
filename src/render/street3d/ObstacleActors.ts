@@ -30,6 +30,8 @@ const LEAVE_UNITS = 2;
 /** Bas de la vitre et de l'échafaudage (m) : au-dessus de cette hauteur, la caméra les toucherait. */
 const DUCK_CLEARANCE = 1.1;
 
+const CONFETTI = [0xe2483d, 0xffc93c, 0x3fa66b, 0x3b78c4, 0xf39bb0, 0xfbf8f1];
+
 const SHADOW_SHAPE = new CircleGeometry(1, 18).rotateX(-Math.PI / 2);
 const SHADOW = new MeshBasicMaterial({
   color: 0x1c2333,
@@ -119,6 +121,14 @@ export class ObstacleActors {
       this.debris.burst(from, def.width * 0.4, colors, count, size, this.speed + 2);
     }
     return { response: def.response, side };
+  }
+
+  /** Une pluie de confettis devant le joueur. */
+  confetti(): void {
+    for (const side of [-1, 1]) {
+      const from = new Vector3(side * 1.5, 1.5, -4.5);
+      this.debris.burst(from, 0.8, CONFETTI, 46, 0.07, this.speed + 1);
+    }
   }
 
   /** Rend la mémoire graphique propre à cette partie. */

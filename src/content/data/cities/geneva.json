@@ -221,5 +221,40 @@
     "step-goal",
     "survey",
     "fondue-night"
+  ],
+  "levels": [
+    {
+      "id": "geneva-1",
+      "title": "Le boulot",
+      "brief": "9 h 05. La réunion a commencé à 9 h.",
+      "length": 850,
+      "from": 0,
+      "to": 0.5,
+      "light": "day",
+      "arrival": "office",
+      "replies": 0.85
+    },
+    {
+      "id": "geneva-2",
+      "title": "Chez Maman",
+      "brief": "Le gratin est au four. La pluie aussi est à l'heure.",
+      "length": 1250,
+      "from": 0.2,
+      "to": 0.65,
+      "light": "rain",
+      "arrival": "mom",
+      "replies": 0.8
+    },
+    {
+      "id": "geneva-3",
+      "title": "L'aéroport",
+      "brief": "L'avion pour New York n'attendra pas.",
+      "length": 1650,
+      "from": 0.3,
+      "to": 0.8,
+      "light": "night",
+      "arrival": "airport",
+      "replies": 0.75
+    }
   ]
 }
