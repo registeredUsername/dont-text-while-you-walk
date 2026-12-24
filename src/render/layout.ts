@@ -9,10 +9,6 @@ export const PERSPECTIVE = {
   depthScale: 8,
   /** Largeur d'un couloir au premier plan (px). */
   laneWidth: 250,
-  /** Bord du trottoir, en couloirs depuis le centre. */
-  sidewalkHalfWidth: 1.5,
-  /** Hauteur de la façade des immeubles, en largeurs de couloir. */
-  wallHeight: 7,
 } as const;
 
 export const PHONE = {
