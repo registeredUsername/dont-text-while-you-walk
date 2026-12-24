@@ -5,6 +5,7 @@ import { setMuted } from '@/platform/sfx';
 import { STRINGS } from '@/i18n/fr';
 import { obstacleModels } from '@/render/assetManifest';
 import { VIEW } from '@/render/layout';
+import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
 import { loadModels } from '@/render/street3d/models';
 import { getStage } from '@/render/street3d/Stage';
 import { sceneryModels } from '@/render/street3d/streetSets';
@@ -51,7 +52,8 @@ export class BootScene extends Phaser.Scene {
         color: '#aeaeb2',
       })
       .setOrigin(0.5);
-    void loadModels([...obstacleModels(), ...sceneryModels()]).then(() => {
+    void loadModels([...obstacleModels(), ...sceneryModels(), HANDS_MODEL]).then(() => {
+      photographHands(this.textures);
       if (city) this.scene.start(SCENES.game, { cityId: city, seed: params.seed ?? undefined });
       else this.scene.start(SCENES.menu);
     });

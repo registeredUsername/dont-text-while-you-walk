@@ -3,6 +3,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { NotificationDef } from '@/content/schemas';
 import type { GameState, Gesture, NotificationInstance } from '@/core/types';
 import { lerp, PHONE, VIEW } from './layout';
+import { PhoneHands } from './PhoneHands';
 
 const CATEGORY_COLORS: Record<NotificationDef['category'], number> = {
   family: 0xe76f51,
@@ -40,6 +41,7 @@ export class PhoneView {
   private readonly counter: Phaser.GameObjects.Text;
   private readonly clock: Phaser.GameObjects.Text;
   private readonly cards = new Map<number, CardView>();
+  private readonly hands: PhoneHands;
   /** Décalage vertical lissé quand on se baisse ou qu'on saute. */
   private bodyOffset = 0;
 
@@ -84,15 +86,18 @@ export class PhoneView {
       )
       .setOrigin(0);
     this.cardLayer = scene.add.container(0, 0);
+    this.hands = new PhoneHands(scene);
 
     this.container = scene.add
       .container((VIEW.width - PHONE.width) / 2, PHONE.downTop, [
+        ...this.hands.behind,
         body,
         this.stressOverlay,
         this.clock,
         status,
         this.counter,
         this.cardLayer,
+        ...this.hands.front,
       ])
       .setDepth(2000);
   }
@@ -111,6 +116,7 @@ export class PhoneView {
     this.container.y =
       lerp(PHONE.downTop, PHONE.upTop, easeOut(state.phone.progress)) + sway + this.bodyOffset;
     this.container.x = (VIEW.width - PHONE.width) / 2 + Math.cos(state.distance * 0.45) * 6;
+    this.hands.update(easeOut(state.phone.progress));
 
     const minutes = 41 + Math.floor(state.time / 60);
     this.clock.setText(`9:${String(minutes % 60).padStart(2, '0')}`);
@@ -138,6 +144,7 @@ export class PhoneView {
 
   /** Animation quand le joueur répond à la notification du dessus. */
   answered(notification: NotificationInstance, gesture: Gesture, correct: boolean): void {
+    this.hands.play(gesture);
     const card = this.cards.get(notification.uid);
     if (!card) return;
     const direction =

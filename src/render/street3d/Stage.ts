@@ -13,6 +13,13 @@ import { createCamera } from './camera';
 /** Au-delà, un écran très dense ferait calculer des pixels que personne ne voit. */
 const MAX_PIXEL_RATIO = 2;
 
+/** Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés. */
+export function createLights(): Object3D[] {
+  const sun = new DirectionalLight(0xfff3dc, 2);
+  sun.position.set(3, 6, 5);
+  return [new HemisphereLight(0xffffff, 0xd8cbb8, 2), sun];
+}
+
 /**
  * Le canvas three.js, glissé sous le canvas transparent de Phaser et calé dessus.
  * Il est créé une seule fois et sert à toutes les parties : un téléphone n'accepte que
@@ -35,10 +42,7 @@ export class Stage {
     scale.on('resize', this.fit, this);
     this.fit();
 
-    // Le soleil vient de la droite, derrière le joueur : façades de gauche et obstacles éclairés.
-    const sun = new DirectionalLight(0xfff3dc, 2);
-    sun.position.set(3, 6, 5);
-    this.scene.add(new HemisphereLight(0xffffff, 0xd8cbb8, 2), sun);
+    this.scene.add(...createLights());
   }
 
   /** Affiche la rue avec ces objets, à la place des précédents. */

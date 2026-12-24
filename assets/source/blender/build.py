@@ -7,10 +7,11 @@ from pathlib import Path
 from toykit import export  # avant les modèles : charge Blender
 
 import geneva
+import hands
 import obstacles
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-MODELS = {**obstacles.MODELS, **geneva.MODELS}
+MODELS = {**obstacles.MODELS, **hands.MODELS, **geneva.MODELS}
 
 
 def main(filters):
