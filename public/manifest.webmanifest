@@ -1,10 +1,24 @@
 {
+  "id": "./",
   "name": "Don't Text While You Walk",
-  "short_name": "DTWYW",
+  "short_name": "Don't Text",
+  "description": "Marche dans la rue en répondant à tes messages. Sans te prendre un lampadaire.",
+  "lang": "fr",
   "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "portrait",
-  "background_color": "#1d1f24",
+  "background_color": "#ffc93c",
   "theme_color": "#1d1f24",
-  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

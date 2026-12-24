@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { ContentError, loadContent } from '@/content/loadContent';
+import { ContentError, loadContent, type GameContent } from '@/content/loadContent';
 import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
 import { obstacleModels, photoModels } from '@/render/assetManifest';
+import { takeCityPictures } from '@/render/cityPictures';
 import { VIEW } from '@/render/layout';
 import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
 import { takePhotos } from '@/render/photos';
@@ -12,7 +13,7 @@ import { LOST_PHONE_MODEL } from '@/render/street3d/PlayerFall';
 import { loadModels } from '@/render/street3d/models';
 import { getStage } from '@/render/street3d/Stage';
 import { sceneryModels } from '@/render/street3d/streetSets';
-import { UI_FONT } from '@/render/ui';
+import { GAME_FONT, loadGameFont, UI_FONT } from '@/render/ui';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
 
 /**
@@ -31,7 +32,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set(REGISTRY.debug, params);
     setMuted(params.mute);
 
-    let content;
+    let content: GameContent;
     try {
       content = loadContent();
     } catch (error) {
@@ -50,15 +51,15 @@ export class BootScene extends Phaser.Scene {
     }
     this.add
       .text(VIEW.width / 2, VIEW.height / 2, STRINGS.loading, {
-        fontFamily: UI_FONT,
+        fontFamily: GAME_FONT,
         fontSize: '30px',
         color: '#aeaeb2',
       })
       .setOrigin(0.5);
     const player = [HANDS_MODEL, LOST_PHONE_MODEL];
     const models = [...obstacleModels(), ...photoModels(), ...sceneryModels(), ...player];
-    void loadModels(models).then(() => {
-      this.photograph();
+    void Promise.all([loadModels(models), loadGameFont()]).then(() => {
+      this.photograph(content);
       if (city) this.startIn(city, params);
       else this.scene.start(SCENES.menu);
     });
@@ -70,12 +71,13 @@ export class BootScene extends Phaser.Scene {
     this.scene.start(SCENES.game, data);
   }
 
-  /** Les mains et les photos des amis. Si c'est impossible, le jeu s'en passe. */
-  private photograph(): void {
+  /** Les mains, les photos des amis et les vues des villes. Si c'est impossible, le jeu s'en passe. */
+  private photograph(content: GameContent): void {
     try {
       const studio = new PhotoStudio();
       photographHands(this.textures, studio);
       takePhotos(this.textures, studio);
+      takeCityPictures(this.textures, studio, content.cities.values());
       studio.close();
     } catch (error) {
       console.error(

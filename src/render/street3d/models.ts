@@ -25,7 +25,9 @@ export async function loadModels(urls: Iterable<string>): Promise<void> {
   await Promise.all(
     missing.map(async (url) => {
       try {
-        const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + url);
+        const { scene } = await loader.loadAsync(
+          `${import.meta.env.BASE_URL}${url}?v=${__COMMIT__}`,
+        );
         scene.updateMatrixWorld(true);
         loaded.set(url, scene.children);
       } catch (error) {

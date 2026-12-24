@@ -1,0 +1,838 @@
+/*
+ * Les menus du jeu. Le calque est à l'échelle du jeu (voir layer.ts) : 1 px vaut 1 px du jeu, dans un
+ * écran de 720 de large. Couleurs : celles des jouets, dans assets/source/blender/palette.py.
+ */
+@font-face {
+  font-family: 'Fredoka Variable';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2') format('woff2');
+}
+
+.ui {
+  --ink: #2b2f3a;
+  --soft: #6d7383;
+  --paper: #ffffff;
+  --screen: #f2f2f5;
+  --line: #e3e5ea;
+  --blue: #3b78c4;
+  --blue-edge: #295a97;
+  --red: #e2483d;
+  --red-edge: #a92f27;
+  --yellow: #ffc93c;
+  --green: #3fa66b;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  font:
+    500 28px/1.25 'Fredoka Variable',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+
+.ui *,
+.ui *::before,
+.ui *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.ui button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui button:focus-visible {
+  outline: 5px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+.ui svg {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- téléphone */
+
+.ui .menu {
+  position: absolute;
+  inset: 0;
+}
+
+.phone {
+  position: absolute;
+  left: 80px;
+}
+
+.phone .body {
+  position: absolute;
+  inset: 0;
+  border-radius: 56px;
+  background: #111214;
+}
+
+.phone .screen {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 40px;
+  background: var(--screen);
+}
+
+.phone .hand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.phone .hand canvas {
+  position: absolute;
+}
+
+.phone.left-handed .hand {
+  transform: scaleX(-1);
+}
+
+.phone .status {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 62px;
+  padding: 14px 34px 0;
+  display: flex;
+  justify-content: space-between;
+  font:
+    400 22px/1.2 system-ui,
+    sans-serif;
+  color: #111;
+}
+
+.phone .status time {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.phone .status .pill {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 140px;
+  height: 34px;
+  margin-left: -70px;
+  border-radius: 17px;
+  background: #111214;
+}
+
+.phone .page {
+  position: absolute;
+  z-index: 1;
+  inset: 62px 0 auto;
+  height: calc(100% - 62px - var(--hidden));
+  padding: 14px 34px 40px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+
+/* Sous la page : les fêlures ne gênent pas la lecture. */
+.phone .crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- logo */
+
+.logo {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--phone-top) - 8px);
+  width: 420px;
+  margin-left: -210px;
+  text-align: center;
+}
+
+.logo .bubble {
+  position: relative;
+  z-index: 1;
+  padding: 16px 20px 20px;
+  border-radius: 46px;
+  background: var(--blue);
+  color: #fbf8f1;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(2deg);
+}
+
+.logo .bubble::before {
+  content: '';
+  position: absolute;
+  left: 44px;
+  bottom: -22px;
+  border: 0 solid transparent;
+  border-width: 26px 46px 0 0;
+  border-top-color: var(--blue);
+  transform: skewX(-18deg);
+}
+
+.logo span {
+  display: block;
+  font-size: 40px;
+}
+
+.logo span:first-child {
+  font-size: 66px;
+  letter-spacing: -0.01em;
+}
+
+.logo .legs {
+  width: 200px;
+  height: 84px;
+  margin: -14px auto 0;
+  overflow: visible;
+}
+
+.logo .leg {
+  transform-box: view-box;
+  animation: walk 0.9s ease-in-out infinite alternate;
+}
+
+.logo .leg.back {
+  transform-origin: 82px 0;
+  animation-delay: -0.9s;
+}
+
+.logo .leg.front {
+  transform-origin: 118px 0;
+}
+
+@keyframes walk {
+  from {
+    transform: rotate(-13deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+
+/* ---------------------------------------------------------------- briques */
+
+.ui .card {
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--line);
+}
+
+.ui .key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 24px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 8px 0 #d3d7e0;
+  font-size: 34px;
+  font-weight: 600;
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+
+.ui .key:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #d3d7e0;
+}
+
+.ui .key svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.ui .key.main {
+  background: var(--blue);
+  box-shadow: 0 8px 0 var(--blue-edge);
+  color: #fff;
+}
+
+.ui .key.main:active {
+  box-shadow: 0 2px 0 var(--blue-edge);
+}
+
+.ui .key.danger {
+  background: var(--red);
+  box-shadow: 0 8px 0 var(--red-edge);
+  color: #fff;
+}
+
+.ui .key.danger:active {
+  box-shadow: 0 2px 0 var(--red-edge);
+}
+
+.ui .key.small {
+  min-height: 72px;
+  border-radius: 24px;
+  font-size: 28px;
+}
+
+.ui .link {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  color: var(--soft);
+  font-size: 26px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+.ui .picture {
+  display: block;
+  width: 100%;
+  border-radius: 30px 30px 0 0;
+}
+
+.ui .kicker {
+  font-size: 24px;
+  color: var(--soft);
+}
+
+.ui .stats {
+  padding: 8px 28px;
+}
+
+.ui .stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  font-size: 26px;
+}
+
+.ui .stat + .stat {
+  border-top: 2px solid var(--line);
+}
+
+.ui .stat dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui .ranking {
+  list-style: none;
+  counter-reset: rang;
+}
+
+.ui .ranking li {
+  display: flex;
+  gap: 20px;
+  padding: 8px 20px;
+  border-radius: 16px;
+  counter-increment: rang;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui .ranking li::before {
+  content: counter(rang);
+  width: 1em;
+  color: var(--soft);
+}
+
+.ui .ranking li:first-child {
+  font-weight: 700;
+}
+
+.ui .ranking .fresh {
+  background: var(--yellow);
+}
+
+.ui .ranking .fresh::before {
+  color: inherit;
+}
+
+.ui h2.section {
+  margin: 30px 4px 12px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- accueil */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.home .trip {
+  position: relative;
+  padding: 0 28px 30px;
+}
+
+.home .trip .picture {
+  width: calc(100% + 56px);
+  margin: 0 -28px 18px;
+}
+
+.home .trip h1 {
+  font-size: 46px;
+  line-height: 1.1;
+}
+
+.home .trip .detail {
+  margin-top: 4px;
+  font-size: 25px;
+  color: var(--soft);
+}
+
+.home .trip .key {
+  margin-top: 20px;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 22px 10px;
+}
+
+.apps .app {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-size: 22px;
+}
+
+.apps .tile {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 28px;
+  background: var(--tile);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--tile) 72%, #000);
+  color: #fff;
+  transition:
+    transform 0.06s,
+    box-shadow 0.06s;
+}
+
+.apps .app:active .tile {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--tile) 72%, #000);
+}
+
+.apps .tile svg {
+  width: 56px;
+  height: 56px;
+}
+
+.apps .badge {
+  position: absolute;
+  top: -8px;
+  left: calc(50% + 30px);
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 19px;
+  background: var(--red);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 38px;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- installer */
+
+.install-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.install-banner img {
+  width: 76px;
+  height: 76px;
+}
+
+.install-banner p {
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--soft);
+}
+
+.install-banner strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.install-banner .key {
+  min-height: 64px;
+  padding: 6px 20px;
+  font-size: 25px;
+}
+
+.install-banner .dismiss {
+  position: absolute;
+  top: -22px;
+  right: -22px;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+}
+
+.install-banner .dismiss svg {
+  width: 36px;
+  height: 36px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: #fff;
+}
+
+.ui .install {
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  padding: 24px 6px 0;
+  text-align: center;
+}
+
+.ui .install h1 {
+  font-size: 50px;
+  line-height: 1.1;
+}
+
+.ui .install .app-icon {
+  width: 150px;
+  height: 150px;
+}
+
+.ui .install .perks {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  text-align: left;
+}
+
+.ui .install .perks li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ui .install .perks svg {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--green);
+}
+
+.ui .install .key {
+  min-height: 116px;
+  font-size: 44px;
+}
+
+.ui .install .key svg {
+  width: 48px;
+  height: 48px;
+}
+
+.ui .install .steps {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  list-style: none;
+  text-align: left;
+}
+
+.ui .install .steps li {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.ui .install .steps svg {
+  width: 88px;
+  height: 88px;
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.ui .install .note {
+  font-size: 24px;
+  color: var(--soft);
+}
+
+/* ---------------------------------------------------------------- applis */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px -14px;
+}
+
+.app-header .back {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+
+.app-header .back svg {
+  width: 40px;
+  height: 40px;
+}
+
+.app-header h1 {
+  font-size: 42px;
+  font-weight: 600;
+}
+
+.cities,
+.records {
+  display: grid;
+  gap: 26px;
+}
+
+.city {
+  padding-bottom: 28px;
+}
+
+.city > :not(.picture) {
+  margin-inline: 28px;
+}
+
+.city h2 {
+  margin-top: 16px;
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.city p {
+  font-size: 24px;
+  color: var(--soft);
+}
+
+.city .key {
+  width: calc(100% - 56px);
+  margin-top: 18px;
+}
+
+.records .card h2 {
+  padding: 20px 28px 4px;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.records .ranking {
+  padding: 0 10px 16px;
+}
+
+.records .section {
+  margin-bottom: -12px;
+}
+
+.records .empty {
+  padding: 40px 28px;
+  text-align: center;
+  color: var(--soft);
+}
+
+.ui .switches {
+  overflow: hidden;
+}
+
+.ui .switch {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 82px;
+  padding: 0 26px;
+  text-align: left;
+}
+
+.ui .switch + .switch {
+  border-top: 2px solid var(--line);
+}
+
+.ui .switch .label {
+  flex: 1;
+}
+
+.ui .switch .state {
+  font-size: 24px;
+  color: var(--soft);
+}
+
+.ui .switch .track {
+  position: relative;
+  width: 78px;
+  height: 46px;
+  border-radius: 23px;
+  background: #c3c7d1;
+  transition: background 0.15s;
+}
+
+.ui .switch .track::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.ui .switch[aria-checked='true'] .track {
+  background: var(--green);
+}
+
+.ui .switch[aria-checked='true'] .track::after {
+  transform: translateX(32px);
+}
+
+.settings .eraser {
+  display: grid;
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.settings .eraser p {
+  font-size: 25px;
+  text-align: center;
+}
+
+.settings .version {
+  display: block;
+  width: 100%;
+  min-height: 90px;
+  font-size: 22px;
+  color: var(--soft);
+}
+
+/* ---------------------------------------------------------------- bilan */
+
+.result {
+  text-align: center;
+}
+
+.result h1 {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.result .score {
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.result .record {
+  color: var(--green);
+}
+
+.result .comment {
+  font-size: 26px;
+  color: var(--soft);
+}
+
+.result .ranking {
+  display: flex;
+  justify-content: center;
+  margin: 14px -20px 0;
+  font-size: 24px;
+}
+
+.result .ranking li {
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+.result .stats {
+  margin-top: 20px;
+}
+
+.result .actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+/* ---------------------------------------------------------------- pause */
+
+.pause {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 34px;
+  padding: 0 80px;
+  background: rgb(29 31 36 / 0.97);
+  pointer-events: auto;
+  color: var(--ink);
+}
+
+.pause h1 {
+  font-size: 80px;
+  text-align: center;
+  color: #fff;
+}
+
+.pause .key.main {
+  min-height: 116px;
+  font-size: 42px;
+}
+
+.pause .card {
+  box-shadow: none;
+}
+
+.pause .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.pause .pair .key {
+  padding: 10px;
+  font-size: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

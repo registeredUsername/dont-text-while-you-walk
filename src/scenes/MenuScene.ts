@@ -1,159 +1,164 @@
 import Phaser from 'phaser';
 import type { GameContent } from '@/content/loadContent';
+import type { CityDef } from '@/content/schemas';
+import { bestScore } from '@/core/progress';
 import { STRINGS } from '@/i18n/fr';
 import { MENU_MOOD } from '@/music/mood';
 import { playMusic } from '@/music/player';
-import { bestScoreKey, loadNumber } from '@/platform/storage';
-import {
-  loadGodMode,
-  loadStartLevelIndex,
-  saveGodMode,
-  saveStartLevelIndex,
-  START_LEVELS,
-} from '@/platform/testSettings';
-import { VIEW } from '@/render/layout';
-import { makeButton, makeToggle, UI_FONT } from '@/render/ui';
+import { installPath, onInstallChange } from '@/platform/install';
+import { getProgress } from '@/platform/save';
+import { getSettings } from '@/platform/settings';
+import { loadNumber, loadText, saveNumber, saveText } from '@/platform/storage';
+import { loadGodMode, loadStartLevelIndex, START_LEVELS } from '@/platform/testSettings';
+import { cityPicture } from '@/render/cityPictures';
+import { StreetBackdrop } from '@/render/StreetBackdrop';
+import { formatNumber, h } from '@/ui/dom';
+import { mount } from '@/ui/layer';
+import { logo } from '@/ui/logo';
+import { citiesPage } from '@/ui/pages/cities';
+import { homePage, type AppIcon } from '@/ui/pages/home';
+import { installBanner, installPage } from '@/ui/pages/install';
+import { recordsPage } from '@/ui/pages/records';
+import { settingsPage } from '@/ui/pages/settings';
+import { appHeader, Phone } from '@/ui/phone';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
 
+/** Mémorisé sur l'appareil : la dernière ville jouée, et la proposition d'installer. */
+const LAST_CITY = 'lastCity';
+const INSTALL_SEEN = 'installSeen';
+const INSTALL_DISMISSED = 'installDismissed';
+
+/** L'écran d'accueil du jeu : le téléphone du joueur, et ses applis. */
 export class MenuScene extends Phaser.Scene {
-  private startLevel = 0;
-  private god = false;
+  private content!: GameContent;
+  private cityId = '';
+  private street!: StreetBackdrop;
+  private phone!: Phone;
+  private leaving = false;
 
   constructor() {
     super(SCENES.menu);
   }
 
   create(): void {
-    const content = this.registry.get(REGISTRY.content) as GameContent;
-    const cx = VIEW.width / 2;
-    this.cameras.main.setBackgroundColor('#1d1f24');
-    playMusic(content.cityOrder[0] ?? '', MENU_MOOD);
+    this.content = this.registry.get(REGISTRY.content) as GameContent;
+    const last = loadText(LAST_CITY) ?? '';
+    this.cityId = this.content.cities.has(last) ? last : (this.content.cityOrder[0] ?? '');
+    this.leaving = false;
+    this.street = new StreetBackdrop(this, this.content, this.cityId);
+    playMusic(this.cityId, MENU_MOOD);
 
-    this.add
-      .text(cx, 134, STRINGS.title, {
-        fontFamily: UI_FONT,
-        fontSize: '72px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        align: 'center',
-        lineSpacing: 6,
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(cx, 242, 'prototype', {
-        fontFamily: UI_FONT,
-        fontSize: '26px',
-        color: '#8e8e93',
-      })
-      .setOrigin(0.5);
+    this.phone = new Phone(this.textures);
+    mount(this, h('div', { class: 'menu' }, logo(), this.phone.element));
+    this.input.keyboard?.on('keydown-ESC', () => this.home());
 
-    this.add
-      .text(cx, 304, STRINGS.tapToStart, {
-        fontFamily: UI_FONT,
-        fontSize: '32px',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5);
-    content.cityOrder.forEach((cityId, i) => {
-      const city = content.cities.get(cityId);
-      if (!city) return;
-      const y = 388 + i * 206;
-      makeButton(
-        this,
-        cx,
-        y,
-        city.name,
-        () =>
-          this.start({
-            cityId,
-            startDifficulty: START_LEVELS[this.startLevel]?.value ?? 0,
-            god: this.god,
-          }),
-        { width: 520 },
-      );
-      const best = loadNumber(bestScoreKey(cityId));
-      this.add
-        .text(cx, y + 66, `${city.description}${best > 0 ? `\n${STRINGS.best} : ${best}` : ''}`, {
-          fontFamily: UI_FONT,
-          fontSize: '22px',
-          color: '#aeaeb2',
-          align: 'center',
-          wordWrap: { width: 600 },
-        })
-        .setOrigin(0.5, 0);
-    });
-
-    const half = { width: 250, height: 84, color: 0x3a3a3c, fontSize: 30 };
-    makeButton(
-      this,
-      cx - 135,
-      774,
-      STRINGS.tutorial,
-      () => this.start({ cityId: content.cityOrder[0] ?? '', tutorial: true }),
-      half,
-    );
-    makeButton(
-      this,
-      cx + 135,
-      774,
-      STRINGS.settingsTitle,
-      () => this.scene.start(SCENES.settings),
-      half,
-    );
-
-    // Réglages de test : démarrer directement dans une situation chargée, être invincible.
-    this.startLevel = loadStartLevelIndex();
-    this.god = loadGodMode();
-    makeToggle(
-      this,
-      cx,
-      876,
-      () => `${STRINGS.startLevel} : ${START_LEVELS[this.startLevel]?.label ?? ''}`,
-      () => {
-        this.startLevel = (this.startLevel + 1) % START_LEVELS.length;
-        saveStartLevelIndex(this.startLevel);
-      },
-    );
-    makeToggle(
-      this,
-      cx,
-      952,
-      () => `${STRINGS.invincible} : ${this.god ? STRINGS.yes : STRINGS.no}`,
-      () => {
-        this.god = !this.god;
-        saveGodMode(this.god);
-      },
-    );
-
-    const controlsY = 1034;
-    this.add
-      .text(cx, controlsY, STRINGS.controlsTitle, {
-        fontFamily: UI_FONT,
-        fontSize: '28px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(cx, controlsY + 40, STRINGS.controls.join('\n'), {
-        fontFamily: UI_FONT,
-        fontSize: '22px',
-        color: '#c7c7cc',
-        align: 'center',
-        lineSpacing: 8,
-      })
-      .setOrigin(0.5, 0);
-
-    this.add
-      .text(cx, VIEW.height - 30, `v${__APP_VERSION__} · ${__COMMIT__}`, {
-        fontFamily: UI_FONT,
-        fontSize: '18px',
-        color: '#636366',
-      })
-      .setOrigin(0.5);
+    // La première fois, on propose d'installer avant tout : sur iPhone, les scores faits dans le
+    // navigateur ne suivent pas dans le jeu installé.
+    if (installPath() && loadNumber(INSTALL_SEEN) === 0) this.install();
+    else this.home();
+    this.events.once('shutdown', () => onInstallChange(undefined));
   }
 
-  private start(data: GameSceneData): void {
-    this.scene.start(SCENES.game, data);
+  override update(_time: number, delta: number): void {
+    this.street.update(delta);
+  }
+
+  // ---------------------------------------------------------------- pages
+
+  private home(): void {
+    onInstallChange(() => this.home());
+    const { cityId } = this;
+    const city = this.content.cities.get(cityId);
+    const best = bestScore(getProgress(), cityId);
+    const { apps } = STRINGS;
+    const icons: AppIcon[] = [
+      { icon: 'map', label: apps.map, color: '#2fa6a0', open: () => this.map() },
+      { icon: 'trophy', label: apps.records, color: '#f58634', open: () => this.records() },
+      { icon: 'gear', label: apps.settings, color: '#5b6b80', open: () => this.settings() },
+      {
+        icon: 'gesture',
+        label: apps.tutorial,
+        color: '#9a5fb5',
+        open: () => this.start({ cityId: this.content.cityOrder[0] ?? cityId, tutorial: true }),
+      },
+    ];
+    const offer = installPath() !== null && loadNumber(INSTALL_DISMISSED) === 0;
+    this.phone.show(
+      homePage(
+        {
+          title: city?.name ?? '',
+          subtitle: STRINGS.nextTrip,
+          picture: cityPicture(this.textures, cityId),
+          detail: best > 0 ? `${STRINGS.best} : ${formatNumber(best)}` : city?.description,
+          start: () => this.start({ cityId }),
+        },
+        icons,
+        offer
+          ? installBanner(
+              () => this.install(),
+              () => {
+                saveNumber(INSTALL_DISMISSED, 1);
+                this.home();
+              },
+            )
+          : undefined,
+      ),
+    );
+  }
+
+  private install(): void {
+    onInstallChange(undefined); // la page suit elle-même ce qui se passe
+    saveNumber(INSTALL_SEEN, 1);
+    this.phone.show(installPage(() => this.home()));
+  }
+
+  private map(): void {
+    this.open(
+      STRINGS.apps.map,
+      citiesPage(
+        this.cities(),
+        getProgress(),
+        (cityId) => cityPicture(this.textures, cityId),
+        (cityId) => this.start({ cityId }),
+      ),
+    );
+  }
+
+  private records(): void {
+    this.open(STRINGS.apps.records, recordsPage(this.cities(), getProgress()));
+  }
+
+  private settings(): void {
+    const page = settingsPage(
+      () => this.phone.setLeftHanded(getSettings().leftHanded),
+      () => this.home(),
+    );
+    this.open(STRINGS.apps.settings, page);
+  }
+
+  private open(title: string, page: HTMLElement): void {
+    onInstallChange(undefined);
+    this.phone.show(
+      appHeader(title, () => this.home()),
+      page,
+    );
+  }
+
+  private cities(): CityDef[] {
+    return this.content.cityOrder.flatMap((id) => this.content.cities.get(id) ?? []);
+  }
+
+  // ---------------------------------------------------------------- partie
+
+  private async start(data: GameSceneData): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    saveText(LAST_CITY, data.cityId);
+    await this.phone.lower();
+    this.scene.start(SCENES.game, {
+      startDifficulty: START_LEVELS[loadStartLevelIndex()]?.value ?? 0,
+      god: loadGodMode(),
+      ...data,
+    } satisfies GameSceneData);
   }
 }

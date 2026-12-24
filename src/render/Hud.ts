@@ -2,10 +2,10 @@ import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameState } from '@/core/types';
 import { VIEW } from './layout';
-import { onTap, UI_FONT } from './ui';
+import { GAME_FONT, onTap } from './ui';
 
 const STYLE = {
-  fontFamily: UI_FONT,
+  fontFamily: GAME_FONT,
   fontSize: '34px',
   fontStyle: 'bold',
   color: '#ffffff',

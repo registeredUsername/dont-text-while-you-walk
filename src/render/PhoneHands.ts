@@ -30,9 +30,28 @@ const MIRRORED: Partial<Record<Gesture, Gesture>> = {
 };
 
 /** Fin de partie : l'index se tend vers le téléphone tombé, sans l'atteindre (px, s). */
-const REACH = { x: 330, y: 830, turn: -0.25, after: 0.8, seconds: 0.45 };
+const REACH = { x: 330, y: VIEW.height * 0.44 + 267, turn: -0.25, after: 0.8, seconds: 0.45 };
 
 const textureKey = (part: string): string => `hands.${part}`;
+
+/** Écart entre le bord droit du téléphone et les doigts : un peu en retrait des notifications. */
+const FINGERS_X = PHONE.width + 16;
+
+export type HandPart = 'arm' | 'thumb' | 'fingers';
+
+/** L'image d'une pièce de la main qui tient, et sa place dans le téléphone levé (px). */
+export function handPlaces(
+  textures: Phaser.Textures.TextureManager,
+  part: HandPart,
+): { source: HTMLCanvasElement; x: number; y: number } | undefined {
+  const key = textureKey(part);
+  if (!textures.exists(key)) return undefined;
+  const texture = textures.get(key);
+  const source = texture.getSourceImage() as HTMLCanvasElement;
+  const origin = texture.customData as { x: number; y: number };
+  const at = part === 'fingers' ? FINGERS_X : 0;
+  return { source, x: at - origin.x * source.width, y: GRIP.up - origin.y * source.height };
+}
 
 /** Fait des mains 3D des images Phaser, une fois au démarrage. */
 export function photographHands(
@@ -84,8 +103,7 @@ export class PhoneHands {
       return [scene.add.image(x, 0, key).setOrigin(ox, oy)];
     };
     const arm = part('arm', 0);
-    // Un peu en retrait, pour ne pas mordre sur les notifications.
-    const grip = [...part('thumb', 0), ...part('fingers', PHONE.width + 16)];
+    const grip = [...part('thumb', 0), ...part('fingers', FINGERS_X)];
     const pointer = part('pointer', 0);
     this.behind = scene.add.container(0, 0, arm);
     this.front = scene.add.container(0, 0, [...grip, ...pointer]);

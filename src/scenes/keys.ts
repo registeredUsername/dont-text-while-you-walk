@@ -4,10 +4,9 @@ import type { GameStats } from '@/core/types';
 export const SCENES = {
   boot: 'Boot',
   menu: 'Menu',
-  settings: 'Settings',
   game: 'Game',
   pause: 'Pause',
-  gameOver: 'GameOver',
+  result: 'Result',
 } as const;
 
 export const REGISTRY = {
@@ -18,7 +17,7 @@ export const REGISTRY = {
 export interface GameSceneData {
   cityId: string;
   seed?: number;
-  /** Difficulté de départ (0 à 1), voir le réglage « Départ » du menu. */
+  /** Difficulté de départ (0 à 1), voir le réglage de test « Départ ». */
   startDifficulty?: number;
   /** Invincible (réglage de test). */
   god?: boolean;
@@ -32,7 +31,7 @@ export interface PauseData {
   replay: GameSceneData;
 }
 
-export interface GameOverData {
+export interface ResultData {
   cityId: string;
   startDifficulty: number;
   god: boolean;

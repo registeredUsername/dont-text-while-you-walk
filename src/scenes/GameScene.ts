@@ -18,7 +18,7 @@ import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
 import { TutorialView } from '@/render/TutorialView';
-import { REGISTRY, SCENES, type GameOverData, type GameSceneData, type PauseData } from './keys';
+import { REGISTRY, SCENES, type GameSceneData, type PauseData, type ResultData } from './keys';
 
 /** Pas de rattrapage au-delà de ce délai (onglet en arrière-plan, gros ralentissement). */
 const MAX_FRAME_MS = 100;
@@ -315,7 +315,7 @@ export class GameScene extends Phaser.Scene {
   private endGame(): void {
     this.ending = true;
     const s = this.sim.state;
-    const data: GameOverData = {
+    const data: ResultData = {
       cityId: s.cityId,
       startDifficulty: this.startDifficulty,
       god: this.god,
@@ -325,6 +325,6 @@ export class GameScene extends Phaser.Scene {
       time: s.time - s.runStart.time,
       stats: s.stats,
     };
-    this.time.delayedCall(FALL_MS, () => this.scene.start(SCENES.gameOver, data));
+    this.time.delayedCall(FALL_MS, () => this.scene.start(SCENES.result, data));
   }
 }

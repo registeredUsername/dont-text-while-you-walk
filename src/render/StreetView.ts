@@ -8,6 +8,7 @@ import { ObstacleActors } from './street3d/ObstacleActors';
 import { PlayerFall } from './street3d/PlayerFall';
 import { Scenery } from './street3d/Scenery';
 import { getStage, type Stage } from './street3d/Stage';
+import { GAME_FONT } from './ui';
 
 const MAX_WARNINGS = 3;
 
@@ -17,6 +18,8 @@ const MAX_WARNINGS = 3;
  * restent des objets Phaser, comme le téléphone et le HUD.
  */
 export class StreetView {
+  /** Assombrissement de la rue quand le téléphone est levé (0 à 1). */
+  dimming = 0.6;
   private readonly stage: Stage;
   private readonly scenery: Scenery;
   private readonly obstacles = new ObstacleActors();
@@ -47,7 +50,7 @@ export class StreetView {
       this.warnings.push(
         scene.add
           .text(0, 0, '', {
-            fontFamily: 'system-ui, sans-serif',
+            fontFamily: GAME_FONT,
             fontSize: '30px',
             fontStyle: 'bold',
             color: '#ffffff',
@@ -80,7 +83,7 @@ export class StreetView {
       state.over,
       deltaMs / 1000,
     );
-    this.peripheralDim.setFillStyle(0x0b0c0e, 0.6 * absorbed);
+    this.peripheralDim.setFillStyle(0x0b0c0e, this.dimming * absorbed);
     this.scenery.update(state);
     this.obstacles.update(state, proj, deltaMs);
     this.drawWarnings(state, proj);

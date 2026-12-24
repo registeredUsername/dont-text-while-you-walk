@@ -40,6 +40,9 @@ const BACKDROP = new MeshBasicMaterial({ vertexColors: true, fog: false });
 
 type Tints = Partial<Record<string, Color>>;
 
+/** Ce qui fait avancer le décor. */
+type Moment = Pick<GameState, 'time' | 'distance'>;
+
 /** Un modèle par type de tronçon, avec et sans les petits détails. */
 interface ChunkModels {
   near: BufferGeometry[];
@@ -70,7 +73,7 @@ export class Scenery {
     if (set) this.addExtras(set);
   }
 
-  update(state: GameState): void {
+  update(state: Moment): void {
     const first = Math.floor((state.distance - CAMERA_BACK_UNITS) / CHUNK_UNITS);
     const farthest = (VISIBLE_CHUNKS - 1) * CHUNK_LENGTH;
     this.chunks.forEach((mesh, i) => {
@@ -103,7 +106,7 @@ export class Scenery {
   }
 
   /** Les véhicules roulent au rythme de la simulation : ils s'arrêtent avec elle. */
-  private updateTraffic(state: GameState): void {
+  private updateTraffic(state: Moment): void {
     const dt = state.time - this.lastTime;
     const walked = (state.distance - this.lastDistance) * METERS_PER_UNIT;
     this.lastTime = state.time;

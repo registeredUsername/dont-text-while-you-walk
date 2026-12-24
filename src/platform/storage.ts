@@ -1,22 +1,26 @@
 /** Sauvegarde locale minimale. Passera par @capacitor/preferences si besoin en natif. */
 const PREFIX = 'dtwyw:';
 
-export function loadNumber(key: string, fallback = 0): number {
+export function loadText(key: string): string | null {
   try {
-    const raw = localStorage.getItem(PREFIX + key);
-    const value = raw === null ? NaN : Number(raw);
-    return Number.isFinite(value) ? value : fallback;
+    return localStorage.getItem(PREFIX + key);
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-export function saveNumber(key: string, value: number): void {
+export function saveText(key: string, value: string): void {
   try {
-    localStorage.setItem(PREFIX + key, String(value));
+    localStorage.setItem(PREFIX + key, value);
   } catch {
     // Navigation privée ou stockage plein : on ignore.
   }
 }
 
-export const bestScoreKey = (cityId: string): string => `best:${cityId}`;
+export function loadNumber(key: string, fallback = 0): number {
+  const raw = loadText(key);
+  const value = raw === null ? NaN : Number(raw);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+export const saveNumber = (key: string, value: number): void => saveText(key, String(value));
