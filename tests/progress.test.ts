@@ -19,6 +19,7 @@ const RUN: RunSummary = {
   collisions: 3,
   grannies: 1,
   screenTime: 12,
+  passage: false,
 };
 
 describe('classement', () => {

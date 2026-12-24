@@ -12,6 +12,8 @@ export interface ResultView {
   score: number;
   /** Sous le score : un record, ou la meilleure marque. */
   comment: string;
+  /** Ce que cette partie a ouvert. */
+  news: readonly string[];
   /** Classement de la ville, et place de cette partie. */
   scores: readonly number[];
   rank: number | null;
@@ -33,6 +35,7 @@ export function resultPage(view: ResultView): HTMLElement {
     h('h1', {}, view.title),
     h('p', { class: `score${view.rank === 1 ? ' record' : ''}` }, formatNumber(view.score)),
     h('p', { class: 'comment' }, view.comment),
+    ...view.news.map((news) => h('p', { class: 'news' }, news)),
     view.scores.length > 1 && ranking(view.scores, view.rank),
     statList([
       [result.distance, formatDistance(view.distance)],

@@ -1,5 +1,6 @@
+import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
-import type { LevelDef } from '@/content/schemas';
+import { boostSchema, type BoostId, type LevelDef } from '@/content/schemas';
 import type { GameStats } from './types';
 
 /**
@@ -11,6 +12,8 @@ export interface Progress {
   scores: Readonly<Record<string, readonly number[]>>;
   /** Niveaux terminés. */
   levels: Readonly<Record<string, LevelRecord>>;
+  /** Villes dont le passage secret est trouvé. */
+  passages: readonly string[];
   totals: Totals;
 }
 
@@ -45,6 +48,8 @@ export interface Totals {
 export interface RunSummary extends Omit<Totals, 'runs'> {
   cityId: string;
   score: number;
+  /** Le passage secret de la ville a été emprunté. */
+  passage: boolean;
 }
 
 /** Nombre de scores gardés par ville. */
@@ -61,7 +66,22 @@ export const emptyTotals = (): Totals => ({
   screenTime: 0,
 });
 
-export const emptyProgress = (): Progress => ({ scores: {}, levels: {}, totals: emptyTotals() });
+export const emptyProgress = (): Progress => ({
+  scores: {},
+  levels: {},
+  passages: [],
+  totals: emptyTotals(),
+});
+
+/** Ce que toute partie laisse, réussie ou non : des totaux, et parfois un secret. */
+function recordAny(progress: Progress, run: RunSummary): Progress {
+  const found = run.passage && !progress.passages.includes(run.cityId);
+  return {
+    ...progress,
+    passages: found ? [...progress.passages, run.cityId] : progress.passages,
+    totals: addToTotals(progress.totals, run),
+  };
+}
 
 // ------------------------------------------------------------------ mode infini
 
@@ -89,9 +109,8 @@ export function recordRun(
   const { scores, rank } = rankScore(progress.scores[run.cityId] ?? [], run.score);
   return {
     progress: {
-      ...progress,
+      ...recordAny(progress, run),
       scores: { ...progress.scores, [run.cityId]: scores },
-      totals: addToTotals(progress.totals, run),
     },
     rank,
   };
@@ -138,14 +157,14 @@ export function recordLevel(
   run: RunSummary,
   earned: readonly Star[],
 ): Progress {
-  const totals = addToTotals(progress.totals, run);
-  if (earned.length === 0) return { ...progress, totals };
+  const next = recordAny(progress, run);
+  if (earned.length === 0) return next;
   const before = progress.levels[levelId];
   const record: LevelRecord = {
     stars: STARS.filter((star) => earned.includes(star) || before?.stars.includes(star)),
     best: Math.max(before?.best ?? 0, run.score),
   };
-  return { ...progress, levels: { ...progress.levels, [levelId]: record }, totals };
+  return { ...next, levels: { ...progress.levels, [levelId]: record } };
 }
 
 export const starsOf = (progress: Progress, levelId: string): readonly Star[] =>
@@ -166,18 +185,28 @@ export interface Access {
   cities: ReadonlySet<string>;
   /** Villes dont le mode infini est ouvert. */
   endless: ReadonlySet<string>;
+  /** Boosts qu'on trouve dans la rue. */
+  boosts: ReadonlySet<BoostId>;
 }
+
+/** Tous les boosts, dans l'ordre où les étoiles les ouvrent. */
+export const BOOSTS: readonly BoostId[] = [...boostSchema.options].sort(
+  (a, b) => GAME_CONFIG.boosts[a].stars - GAME_CONFIG.boosts[b].stars,
+);
 
 /**
  * La première ville est ouverte, son dernier niveau ouvre la suivante. Un niveau s'ouvre quand on
  * arrive au bout du précédent, le mode infini quand on a fini les niveaux de la ville. Et on ne
- * referme jamais une ville à qui y a déjà un score, d'avant les niveaux.
+ * referme jamais une ville à qui y a déjà un score, d'avant les niveaux. Les boosts, eux, s'ouvrent
+ * au nombre d'étoiles.
  */
 export function accessOf({ cities, cityOrder }: World, progress: Progress): Access {
+  const stars = countStars(progress);
   const access = {
     levels: new Set<string>(),
     cities: new Set<string>(),
     endless: new Set<string>(),
+    boosts: new Set(BOOSTS.filter((id) => stars >= GAME_CONFIG.boosts[id].stars)),
   };
   let reached = true;
   for (const cityId of cityOrder) {
@@ -200,18 +229,24 @@ export const fullAccess = ({ cities, cityOrder }: World): Access => ({
   levels: new Set([...cities.values()].flatMap((city) => city.levels.map(({ id }) => id))),
   cities: new Set(cityOrder),
   endless: new Set(cityOrder),
+  boosts: new Set(BOOSTS),
 });
 
 /** Ce qui vient de s'ouvrir entre deux moments. */
 export interface Unlocked {
   cities: string[];
   endless: string[];
+  boosts: BoostId[];
 }
 
 export function newlyOpen(before: Access, after: Access): Unlocked {
-  const added = (key: 'cities' | 'endless'): string[] =>
-    [...after[key]].filter((id) => !before[key].has(id));
-  return { cities: added('cities'), endless: added('endless') };
+  const added = <T>(now: ReadonlySet<T>, old: ReadonlySet<T>): T[] =>
+    [...now].filter((id) => !old.has(id));
+  return {
+    cities: added(after.cities, before.cities),
+    endless: added(after.endless, before.endless),
+    boosts: added(after.boosts, before.boosts),
+  };
 }
 
 /**

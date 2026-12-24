@@ -30,20 +30,47 @@ export const STRINGS = {
     no: 'non',
     hits: (count: number): string =>
       count === 0 ? 'aucun choc' : `${count} choc${count > 1 ? 's' : ''}`,
-    newCity: (city: string): string => `Nouvelle ville : ${city}`,
-    newEndless: (city: string): string => `${city} : mode infini ouvert`,
   },
   locked: 'verrouillé',
   unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
   moreCities: "D'autres villes sont en chantier.",
   arrived: 'Arrivé !',
+  /** Ce qui vient de s'ouvrir, annoncé au bilan. */
+  news: {
+    city: (city: string): string => `Nouvelle ville : ${city}`,
+    endless: (city: string): string => `${city} : mode infini ouvert`,
+    boost: (name: string): string => `Nouveau boost : ${name}`,
+    photo: (name: string): string => `Nouvelle photo : ${name}`,
+  },
   apps: {
     map: 'Plan',
+    photos: 'Photos',
+    boosts: 'Boosts',
     records: 'Records',
     settings: 'Réglages',
     tutorial: 'Gestes',
   },
   nextTrip: 'Prochain trajet',
+  boosts: {
+    airplane: { name: 'Mode avion', effect: 'Plus aucun message' },
+    espresso: { name: 'Double expresso', effect: 'Tout ralentit, sauf toi' },
+    scooter: { name: 'Trottinette', effect: 'Rien ne t’arrête' },
+  },
+  boostsPage: { tip: 'Ils traînent sur le trottoir. Passe dessus.' },
+  photos: {
+    tip: 'Quand ton réseau faiblit, ouvre l’œil : un passage est tout près.',
+    missing: 'Pas encore trouvé',
+    locked: 'Va d’abord y faire un tour.',
+  },
+  /** Ceux qu'on bouscule en trottinette. */
+  swept: ['Pardon !', 'Désolé !', 'Oups !', 'Excusez-moi !'],
+  bonus: {
+    kicker: 'Passage secret',
+    goal: 'Ramasse tout ce que tu peux.',
+    all: 'Tout pris !',
+    some: (count: number): string => `${count} ramassé${count > 1 ? 's' : ''}`,
+  },
+  finale: 'Grand final',
   intro: {
     /** Les heures du réveil. La dernière est celle où l'on se lève vraiment. */
     times: ['8:47', '8:52', '8:57', '9:05'],

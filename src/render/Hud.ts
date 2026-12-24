@@ -16,6 +16,8 @@ const MARGIN = 24;
 const STRESS_WIDTH = 200;
 /** Le trajet d'un niveau : entre les vies et le score. */
 const TRIP = { x: 172, y: 40, width: 300, height: 14 } as const;
+/** Un boost ou un niveau bonus en cours : son nom, et le temps qu'il reste. */
+const TIMER = { y: 142, width: 300, height: 58 } as const;
 /** Le dessin du bouton est discret, la zone à toucher est large. */
 const PAUSE = { size: 60, touch: 112 } as const;
 
@@ -26,6 +28,8 @@ export class Hud {
   private readonly combo: Phaser.GameObjects.Text;
   private readonly stressBar: Phaser.GameObjects.Graphics;
   private readonly trip: Phaser.GameObjects.Graphics;
+  private readonly timer: Phaser.GameObjects.Graphics;
+  private readonly timerLabel: Phaser.GameObjects.Text;
   private readonly pauseButton: Phaser.GameObjects.Container;
   private readonly count: Phaser.GameObjects.Text;
   private stressX: number = MARGIN;
@@ -42,6 +46,11 @@ export class Hud {
       .setDepth(3000);
     this.stressBar = scene.add.graphics().setDepth(3000);
     this.trip = scene.add.graphics().setDepth(3000);
+    this.timer = scene.add.graphics().setDepth(3000);
+    this.timerLabel = scene.add
+      .text(VIEW.width / 2, TIMER.y - 7, '', { ...STYLE, fontSize: '27px', strokeThickness: 0 })
+      .setOrigin(0.5)
+      .setDepth(3001);
     this.pauseButton = this.createPauseButton(onPause);
     this.count = scene.add
       .text(VIEW.width / 2, VIEW.height * 0.42, '', {
@@ -85,6 +94,22 @@ export class Hud {
     this.score.setText(`${Math.floor(state.score)}`);
     this.combo.setText(multiplier > 1 ? `combo x${multiplier}` : '');
     this.drawStress(Math.min(1, state.stress / GAME_CONFIG.stress.max));
+  }
+
+  /** Ce qui ne dure pas : `ratio` = part du temps qu'il reste. Sans argument, rien à montrer. */
+  countdownTo(timer?: { label: string; color: number; ratio: number }): void {
+    const g = this.timer.clear();
+    this.timerLabel.setText(timer?.label ?? '');
+    if (!timer) return;
+    const { width, height, y } = TIMER;
+    const x = (VIEW.width - width) / 2;
+    g.fillStyle(0x15171c, 0.72).fillRoundedRect(x, y - height / 2, width, height, 20);
+    const track = width - 36;
+    const left = x + 18;
+    const top = y + height / 2 - 17;
+    g.fillStyle(0xffffff, 0.22).fillRoundedRect(left, top, track, 8, 4);
+    const rest = Math.max(8, track * Math.min(1, Math.max(0, timer.ratio)));
+    g.fillStyle(timer.color).fillRoundedRect(left, top, rest, 8, 4);
   }
 
   /** « 3, 2, 1 » en grand avant de repartir. 0 : c'est reparti. */

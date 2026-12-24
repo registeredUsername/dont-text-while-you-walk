@@ -261,7 +261,18 @@ export function parseContent(raw: RawContent): GameContent {
     if (city.curve.speedMax < city.curve.speedStart) {
       problems.push(`ville « ${city.id} » : speedMax doit être ≥ speedStart`);
     }
-    for (const pattern of city.patterns) {
+    const { passage } = city;
+    if (passage) {
+      const { door, item, highItem } = passage;
+      const expected = { [door]: 'passage', [item]: 'pickup', [highItem]: 'pickup' };
+      for (const [obstacleId, kind] of Object.entries(expected)) {
+        if (obstacleMap.get(obstacleId)?.kind !== kind) {
+          problems.push(`ville « ${city.id} », passage : « ${obstacleId} » doit être un ${kind}`);
+        }
+      }
+    }
+    const finales = city.levels.flatMap((level) => level.finale?.patterns ?? []);
+    for (const pattern of [...city.patterns, ...finales]) {
       for (const spawn of pattern.spawns) {
         if (!obstacleMap.has(spawn.obstacle)) {
           problems.push(

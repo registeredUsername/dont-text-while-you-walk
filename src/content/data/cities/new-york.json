@@ -270,7 +270,107 @@
       "light": "night",
       "clock": "21:34",
       "arrival": "jfk",
-      "replies": 0.75
+      "replies": 0.75,
+      "finale": {
+        "name": "Le marathon",
+        "text": "42 kilomètres. Ils arrivent en face.",
+        "from": 0.7,
+        "patterns": [
+          {
+            "id": "runners-gap",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "runner",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "runner",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "runners-wave",
+            "weight": 2,
+            "spawns": [
+              {
+                "obstacle": "runner",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "runner",
+                "lane": "random",
+                "dz": 12
+              },
+              {
+                "obstacle": "runner",
+                "lane": "random",
+                "dz": 24
+              }
+            ]
+          },
+          {
+            "id": "runners-zigzag",
+            "spawns": [
+              {
+                "obstacle": "runner",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "runner",
+                "lane": 1,
+                "dz": 0
+              },
+              {
+                "obstacle": "runner",
+                "lane": 2,
+                "dz": 22
+              },
+              {
+                "obstacle": "runner",
+                "lane": 1,
+                "dz": 22
+              }
+            ]
+          },
+          {
+            "id": "water",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "water-cups",
+                "lane": 0
+              }
+            ]
+          },
+          {
+            "id": "banner",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "marathon-banner",
+                "lane": 0
+              }
+            ]
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "passage": {
+    "door": "subway-door",
+    "enter": "edge",
+    "name": "Le quai fantôme",
+    "text": "Aucun train. Aucun message.",
+    "hint": "Parfois, le bord du trottoir n’est pas le bord.",
+    "world": "subway",
+    "item": "subway-token",
+    "highItem": "subway-token-high",
+    "seconds": 20
+  }
 }

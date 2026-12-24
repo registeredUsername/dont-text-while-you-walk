@@ -11,6 +11,7 @@ import {
   recordRun,
   starsFor,
   starsOf,
+  type Progress,
   type RunSummary,
 } from '@/core/progress';
 import { endTitle, STRINGS } from '@/i18n/fr';
@@ -59,11 +60,8 @@ export class ResultScene extends Phaser.Scene {
     const earned = starsFor(level, arrived, stats);
     const saved = getProgress();
     const before = starsOf(saved, level.id);
-    const accessBefore = accessOf(this.content, saved);
     if (!isTest(data)) setProgress(recordLevel(saved, level.id, summaryOf(data), earned));
     const access = accessOf(this.content, getProgress());
-    const opened = newlyOpen(accessBefore, access);
-    const nameOf = (id: string): string => this.content.cities.get(id)?.name ?? id;
     earned.forEach((_, i) => this.time.delayedCall(STAR_DELAY * (i + 1), () => playSfx('star')));
 
     const usable = loadUnlockAll() ? fullAccess(this.content) : access;
@@ -77,11 +75,7 @@ export class ResultScene extends Phaser.Scene {
       stats,
       earned,
       before,
-      news: [
-        ...(isTest(data) ? [STRINGS.testMode] : []),
-        ...opened.cities.map((id) => STRINGS.levelResult.newCity(nameOf(id))),
-        ...opened.endless.map((id) => STRINGS.levelResult.newEndless(nameOf(id))),
-      ],
+      news: isTest(data) ? [STRINGS.testMode] : this.newsSince(saved),
       next: next && (() => this.play({ ...data, cityId: next.cityId, levelId: next.level.id })),
       replay: () => this.play(data),
       quit: () => this.quit(),
@@ -92,6 +86,7 @@ export class ResultScene extends Phaser.Scene {
 
   private endlessPage(data: ResultData): HTMLElement {
     const { cityId, score, distance, time, stats } = data;
+    const saved = getProgress();
     // Ni record ni total en mode test (invincible ou départ avancé).
     const rank = isTest(data) ? null : this.saveScore(summaryOf(data));
     const grannies = stats.collisionsByObstacle['granny'] ?? 0;
@@ -99,6 +94,7 @@ export class ResultScene extends Phaser.Scene {
       title: endTitle(time > 0 ? stats.screenTime / time : 0, stats.collisions, grannies),
       score,
       comment: isTest(data) ? STRINGS.testMode : this.comment(cityId, rank),
+      news: this.newsSince(saved),
       scores: isTest(data) ? [] : (getProgress().scores[cityId] ?? []),
       rank,
       distance,
@@ -119,6 +115,21 @@ export class ResultScene extends Phaser.Scene {
     if (rank === 1) return STRINGS.newBest;
     if (rank !== null) return STRINGS.result.ranked(rank);
     return `${STRINGS.best} : ${formatNumber(bestScore(getProgress(), cityId))}`;
+  }
+
+  /** Ce que cette partie a ouvert : une ville, un boost, une photo dans l'album. */
+  private newsSince(before: Progress): string[] {
+    const { news, boosts } = STRINGS;
+    const after = getProgress();
+    const opened = newlyOpen(accessOf(this.content, before), accessOf(this.content, after));
+    const cityOf = (id: string): CityDef => this.content.cities.get(id)!;
+    const photos = after.passages.filter((id) => !before.passages.includes(id));
+    return [
+      ...photos.map((id) => news.photo(cityOf(id).passage?.name ?? '')),
+      ...opened.cities.map((id) => news.city(cityOf(id).name)),
+      ...opened.boosts.map((id) => news.boost(boosts[id].name)),
+      ...opened.endless.map((id) => news.endless(cityOf(id).name)),
+    ];
   }
 
   // ---------------------------------------------------------------- la suite
@@ -147,5 +158,6 @@ function summaryOf({ cityId, score, distance, time, stats }: ResultData): RunSum
     collisions: stats.collisions,
     grannies: stats.collisionsByObstacle['granny'] ?? 0,
     screenTime: stats.screenTime,
+    passage: stats.passages > 0,
   };
 }

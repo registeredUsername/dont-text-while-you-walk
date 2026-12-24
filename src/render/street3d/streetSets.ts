@@ -1,6 +1,9 @@
+import type { CityDef } from '@/content/schemas';
+
 /**
  * Composition du décor, ville par ville. La rue est faite de tronçons de 21 m qui reviennent en
- * boucle. Une ville sans décor à elle reçoit des blocs gris à ses couleurs.
+ * boucle. Une ville sans décor à elle reçoit des blocs gris à ses couleurs. Les mondes des passages
+ * secrets se composent de la même façon.
  *
  * Positions en mètres : `x` depuis le milieu du trottoir, `z` depuis le début du tronçon.
  */
@@ -64,6 +67,35 @@ const kerb = (firstVariant: 0 | 1): Prop[] => [
 ];
 
 const tram = { model: geneva('tram'), length: 14.6 };
+
+/** Un monde secret : tout son décor tient dans deux tronçons, qui alternent. */
+const world = (name: string): StreetSet => ({
+  ground: `assets/models/worlds/${name}.glb`,
+  facades: {},
+  chunks: [
+    { left: [], right: [], props: [] },
+    { left: [], right: [], props: [], crosswalk: true },
+  ],
+  traffic: [],
+  backdrop: `assets/models/worlds/${name}-horizon.glb`,
+});
+
+/** Ce qu'il faut savoir d'un endroit pour en dresser le décor. */
+export type Place = Pick<CityDef, 'id'> & {
+  colors: Pick<CityDef['colors'], 'sidewalk' | 'road' | 'laneLine' | 'skyline'>;
+};
+
+/** Les couleurs du sol des mondes secrets. Leur lumière est dans ambiences.ts. */
+export const WORLDS: Readonly<Record<string, Place>> = {
+  cloud: {
+    id: 'cloud',
+    colors: { sidewalk: '#e4f1fb', road: '#ffffff', laneLine: '#7fbfe8', skyline: '#ffffff' },
+  },
+  subway: {
+    id: 'subway',
+    colors: { sidewalk: '#c9beab', road: '#4c5058', laneLine: '#f2c94c', skyline: '#3a3d46' },
+  },
+};
 
 const newYork = (name: string): string => `assets/models/newyork/${name}.glb`;
 
@@ -176,6 +208,9 @@ export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
     ],
     backdrop: newYork('backdrop'),
   },
+
+  cloud: world('cloud'),
+  subway: world('subway'),
 };
 
 /** Tous les modèles de décor, à charger au démarrage. */

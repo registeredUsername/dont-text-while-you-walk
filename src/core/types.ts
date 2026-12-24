@@ -1,4 +1,5 @@
 import type {
+  BoostId,
   Gesture,
   LevelDef,
   NotificationDef,
@@ -66,6 +67,8 @@ export interface GameStats {
   pickups: number;
   /** Temps passé téléphone levé (s). */
   screenTime: number;
+  /** Passages secrets empruntés. */
+  passages: number;
 }
 
 export interface Trip {
@@ -74,6 +77,24 @@ export interface Trip {
   end: number;
   /** Chemin parcouru, de 0 à 1. */
   progress: number;
+}
+
+export interface ActiveBoost {
+  id: BoostId;
+  /** Durée restante et totale (s, en temps réel). */
+  remaining: number;
+  total: number;
+}
+
+/** Le niveau bonus derrière un passage secret. */
+export interface BonusState {
+  /** Son décor. */
+  world: string;
+  remaining: number;
+  total: number;
+  /** Objets ramassés, et objets passés devant le joueur. */
+  collected: number;
+  passed: number;
 }
 
 export interface GameState {
@@ -94,6 +115,8 @@ export interface GameState {
   duckRemaining: number;
   /** Temps restant en l'air (s). 0 = au sol. */
   jumpRemaining: number;
+  /** Le saut en cours : sa durée totale (s) et sa hauteur, 1 = un saut normal. */
+  leap: { seconds: number; height: number };
 
   phone: {
     position: PhonePosition;
@@ -116,6 +139,14 @@ export interface GameState {
   over: boolean;
   /** Le trajet d'un niveau, null en mode infini. */
   trip: Trip | null;
+  /** Le boost en cours. */
+  boost: ActiveBoost | null;
+  /** Barres de réseau, de 0 à 3. Elles baissent à l'approche d'un passage secret. */
+  signal: number;
+  /** Dans un niveau bonus : pas de réseau, pas de danger. */
+  bonus: BonusState | null;
+  /** Le grand final du trajet a commencé. */
+  finale: boolean;
   /** Arrivé à destination : le joueur ralentit et s'arrête, plus rien ne peut lui arriver. */
   arrived: boolean;
 
@@ -156,6 +187,15 @@ export type GameEvent =
   | { type: 'lifeGained' }
   | { type: 'tutorialStepDone'; step: TutorialStepDef }
   | { type: 'tutorialEnded'; skipped: boolean }
+  | { type: 'boostStarted'; boost: BoostId }
+  | { type: 'boostEnded'; boost: BoostId }
+  /** Un obstacle balayé par la trottinette. */
+  | { type: 'swept'; obstacle: ObstacleInstance }
+  /** Le joueur rebondit sur une flaque pas comme les autres. */
+  | { type: 'bounced' }
+  | { type: 'bonusStarted'; world: string }
+  | { type: 'bonusEnded'; collected: number; perfect: boolean }
+  | { type: 'finaleStarted' }
   | { type: 'arrived' }
   | { type: 'gameOver' };
 
@@ -171,4 +211,6 @@ export interface SimulationOptions {
   tutorial?: boolean;
   /** Le niveau à jouer. Sans lui : mode infini. */
   level?: LevelDef;
+  /** Boosts débloqués : les seuls qu'on trouve dans la rue. */
+  boosts?: readonly BoostId[];
 }

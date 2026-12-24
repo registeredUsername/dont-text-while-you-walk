@@ -70,3 +70,25 @@ const AMBIENCES: Readonly<Record<Exclude<Light, 'day'>, Ambience>> = {
 /** De jour, chaque ville a son ciel. */
 export const ambienceOf = (light: Light, citySky: string): Ambience =>
   light === 'day' ? { ...DAY, sky: citySky } : AMBIENCES[light];
+
+/** Les mondes des passages secrets ont chacun leur lumière, quelle que soit l'heure en ville. */
+export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
+  cloud: {
+    ...DAY,
+    sky: '#8fcdf4',
+    fog: [34, 230],
+    sun: { color: 0xfff1d6, intensity: 1.55, from: [4, 5, 4] },
+    air: { above: 0xf4faff, below: 0x9cc8ec, intensity: 2.05 },
+  },
+  subway: {
+    sky: '#1b1c22',
+    fog: [14, 95],
+    sun: { color: 0xffe3b0, intensity: 0.9, from: [1, 6, 4] },
+    air: { above: 0xf3dfba, below: 0x54483c, intensity: 1.35 },
+    lamp: 18,
+    tint: 0xffffff,
+    hands: 0xd9c09a,
+    glow: true,
+    rain: false,
+  },
+};

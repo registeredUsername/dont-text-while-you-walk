@@ -28,9 +28,9 @@ export const FALLBACK_ASSET: AssetEntry = {
   height: 1,
 };
 
-const model = (name: string, size: AssetSize): AssetEntry => ({
+const model = (name: string, size: AssetSize, folder = 'obstacles'): AssetEntry => ({
   type: 'model',
-  url: `assets/models/obstacles/${name}.glb`,
+  url: `assets/models/${folder}/${name}.glb`,
   ...size,
 });
 
@@ -50,8 +50,32 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.tourist-selfie': model('tourist-selfie', { width: 0.8, height: 2.1 }),
   'obstacle.steam-vent': model('steam-vent', { width: 0.8, height: 2 }),
   'obstacle.food-cart': model('food-cart', { width: 1.7, height: 2.5 }),
+  // Les grands finals (assets/source/blender/finals.py).
+  'obstacle.escalade-guard': model('escalade-guard', { width: 0.6, height: 2.3 }),
+  'obstacle.escalade-drummer': model('escalade-drummer', { width: 0.75, height: 2 }),
+  'obstacle.marmite': model('marmite', { width: 1.9, height: 0.66 }),
+  'obstacle.soup': model('soup', { width: 3, height: 1.1, elevation: 1.42 }),
+  'obstacle.runner': model('runner', { width: 0.6, height: 1.75 }),
+  'obstacle.marathon-banner': model('marathon-banner', { width: 3, height: 0.72, elevation: 1.4 }),
+  'obstacle.water-cups': model('water-cups', { width: 2.8, height: 0.56 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
+  'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
+  'pickup.espresso': model('espresso', { width: 0.64, height: 0.95, elevation: 0.86 }),
+  'pickup.scooter': model('scooter', { width: 0.6, height: 1.15, elevation: 0.15 }),
+  // Les passages secrets et ce qu'on y ramasse (assets/source/blender/passages.py).
+  'passage.bubbling-puddle': model('bubbling-puddle', { width: 0.95, height: 0.08 }, 'passages'),
+  'passage.subway-door': model('subway-door', { width: 1, height: 2.3 }, 'passages'),
+  'pickup.cloud-file': model(
+    'cloud-file',
+    { width: 0.57, height: 0.48, elevation: 0.8 },
+    'passages',
+  ),
+  'pickup.subway-token': model(
+    'subway-token',
+    { width: 0.54, height: 0.54, elevation: 0.78 },
+    'passages',
+  ),
 };
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;

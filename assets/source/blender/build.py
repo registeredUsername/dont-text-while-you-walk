@@ -7,13 +7,17 @@ from pathlib import Path
 from toykit import export  # avant les modèles : charge Blender
 
 import arrivals
+import boosts
+import finals
 import geneva
 import hands
 import newyork
 import obstacles
+import passages
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-MODELS = {**arrivals.MODELS, **obstacles.MODELS, **hands.MODELS, **geneva.MODELS, **newyork.MODELS}
+MODULES = (obstacles, boosts, finals, passages, arrivals, hands, geneva, newyork)
+MODELS = {name: make for module in MODULES for name, make in module.MODELS.items()}
 
 
 def main(filters):

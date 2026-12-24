@@ -77,6 +77,41 @@ const FALLS: Readonly<Record<string, Fall>> = {
     debris: { colors: [0xe8a95b, 0xb9452f, 0xffc93c], count: 26, size: 0.075 },
   },
   'obstacle.low-barrier': { all: 'flipped' },
+  'obstacle.escalade-guard': {
+    all: 'thrown',
+    parts: { flame: 'gone' },
+    debris: { colors: [0xf58634, 0xffe08a], count: 14, size: 0.06 },
+  },
+  'obstacle.escalade-drummer': {
+    all: 'thrown',
+    power: 1.4,
+    debris: { colors: [0xe2483d, 0xe4b23a], count: 10, size: 0.07 },
+  },
+  'obstacle.marmite': {
+    all: 'tossed',
+    parts: { greens: 'gone' },
+    debris: {
+      colors: [0x6b3f28, 0x905535, 0xf58634, 0x3fa66b, 0xe2483d, 0x9a5fb5],
+      count: 46,
+      size: 0.085,
+    },
+  },
+  'obstacle.soup': {
+    all: 'shaken',
+    parts: { puff: 'gone' },
+    debris: { colors: [0xf0a23c, 0xf58634, 0x3fa66b], count: 44, size: 0.07 },
+  },
+  'obstacle.runner': { all: 'thrown', debris: { colors: [0x6ec1ee], count: 8, size: 0.04 } },
+  'obstacle.marathon-banner': {
+    all: 'shaken',
+    parts: { banner: 'dropped' },
+    debris: { colors: [0xffc93c, 0xe2483d], count: 12, size: 0.06 },
+  },
+  'obstacle.water-cups': {
+    all: 'flipped',
+    parts: { cups: 'gone' },
+    debris: { colors: [0xfbf8f1, 0x6ec1ee, 0xffe3e0], count: 48, size: 0.075 },
+  },
 };
 
 export const fallOf = (assetKey: string): Fall => FALLS[assetKey] ?? { all: 'tossed' };

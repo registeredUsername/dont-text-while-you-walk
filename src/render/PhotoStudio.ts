@@ -1,4 +1,5 @@
 import { Scene, WebGLRenderer, type Camera, type Fog, type Object3D } from 'three';
+import type { Ambience } from './street3d/ambiences';
 import { createLights } from './street3d/Stage';
 
 /**
@@ -18,9 +19,9 @@ export class PhotoStudio {
     camera: Camera,
     width: number,
     height: number,
-    fog: Fog | null = null,
+    { fog = null, ambience }: { fog?: Fog | null; ambience?: Ambience } = {},
   ): HTMLCanvasElement {
-    const scene = new Scene().add(...createLights(), object.clone());
+    const scene = new Scene().add(...createLights(ambience), object.clone());
     scene.fog = fog;
     this.renderer.setSize(Math.ceil(width), Math.ceil(height), false);
     this.renderer.render(scene, camera);

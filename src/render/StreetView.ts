@@ -12,17 +12,33 @@ import {
   VIEW,
   type Projection,
 } from './layout';
-import { ambienceOf, type Ambience } from './street3d/ambiences';
+import { ambienceOf, WORLD_AMBIENCES, type Ambience } from './street3d/ambiences';
 import { ArrivalGate } from './street3d/ArrivalGate';
 import { aimCamera } from './street3d/camera';
 import { ObstacleActors } from './street3d/ObstacleActors';
 import { PlayerFall } from './street3d/PlayerFall';
 import { Rain } from './street3d/Rain';
+import { Ride } from './street3d/Ride';
 import { Scenery } from './street3d/Scenery';
 import { getStage, type Stage } from './street3d/Stage';
+import { WORLDS } from './street3d/streetSets';
 import { GAME_FONT } from './ui';
 
 const MAX_WARNINGS = 3;
+
+export interface StreetOptions {
+  light?: Light;
+  /** L'arrivée du niveau. */
+  arrival?: string;
+  /** Le monde où mène le passage secret de la ville. */
+  world?: string;
+}
+
+/** Un décor et sa lumière : la ville, ou le monde derrière un passage secret. */
+interface Backdrop {
+  scenery: Scenery;
+  ambience: Ambience;
+}
 
 /**
  * La rue vue par le joueur : une scène three.js affichée sous le canvas transparent de Phaser.
@@ -32,13 +48,16 @@ const MAX_WARNINGS = 3;
 export class StreetView {
   /** Assombrissement de la rue quand le téléphone est levé (0 à 1). */
   dimming = 0.6;
-  readonly ambience: Ambience;
   private readonly stage: Stage;
-  private readonly scenery: Scenery;
+  private readonly city: Backdrop;
+  private readonly secret: Backdrop | undefined;
+  /** Ce qu'on voit en ce moment. */
+  private here: Backdrop;
   private readonly gate: ArrivalGate;
   private readonly rain: Rain | undefined;
   private readonly obstacles = new ObstacleActors();
   private readonly fall = new PlayerFall();
+  private readonly ride = new Ride();
   private readonly warnings: Phaser.GameObjects.Text[] = [];
   private readonly peripheralDim: Phaser.GameObjects.Rectangle;
   private cameraLane = 0;
@@ -47,25 +66,21 @@ export class StreetView {
   constructor(
     private readonly scene: Phaser.Scene,
     city: CityDef,
-    { light = 'day', arrival }: { light?: Light; arrival?: string } = {},
+    { light = 'day', arrival, world }: StreetOptions = {},
   ) {
     const ambience = ambienceOf(light, city.colors.sky);
-    this.ambience = ambience;
     this.stage = getStage(scene.scale);
-    this.scenery = new Scenery(city, ambience);
+    // Le monde secret est prêt d'avance : on y entre en pleine course.
+    this.secret = secretBackdrop(world);
+    this.city = { scenery: new Scenery(city, ambience), ambience };
     this.gate = new ArrivalGate(arrival, ambience.glow);
     this.rain = ambience.rain ? new Rain() : undefined;
-    this.stage.open(
-      ambience,
-      this.scenery.root,
-      this.gate.root,
-      this.obstacles.root,
-      this.fall.phone,
-      ...(this.rain ? [this.rain.mesh] : []),
-    );
+    this.here = this.city;
+    this.show(this.city);
     scene.events.once('shutdown', () => {
       this.stage.close();
       this.obstacles.dispose();
+      this.ride.dispose();
       this.rain?.dispose();
     });
 
@@ -92,14 +107,41 @@ export class StreetView {
     }
   }
 
+  /** La lumière du moment, pour ce qui n'est pas dans la rue : les mains. */
+  get ambience(): Ambience {
+    return this.here.ambience;
+  }
+
+  /** Passe dans le monde secret, ou revient en ville. */
+  visit(secret: boolean): void {
+    this.show((secret && this.secret) || this.city);
+  }
+
+  private show(backdrop: Backdrop): void {
+    this.here = backdrop;
+    backdrop.scenery.show();
+    const street = backdrop === this.city ? [this.gate.root, this.rain?.mesh] : [];
+    this.stage.open(
+      backdrop.ambience,
+      backdrop.scenery.root,
+      this.obstacles.root,
+      this.fall.phone,
+      this.ride.root,
+      ...street.filter((object) => object !== undefined),
+    );
+  }
+
   update(state: GameState, deltaMs: number): void {
     // Caméra : suit le couloir du joueur avec un lissage (le changement de couloir reste instantané en jeu).
     const targetLane = state.lane - (GAME_CONFIG.lanes - 1) / 2;
     this.cameraLane += (targetLane - this.cameraLane) * clamp(deltaMs / 70, 0, 1);
     // Hauteur des yeux : saut en cloche, accroupissement rapide mais lissé.
     if (state.jumpRemaining > 0) {
-      const t = 1 - state.jumpRemaining / GAME_CONFIG.player.jumpSeconds;
-      this.eye = EYE.standing + EYE.jumpApex * Math.sin(Math.PI * t);
+      const { seconds, height } = state.leap;
+      const t = 1 - state.jumpRemaining / seconds;
+      const top = EYE.standing + EYE.jumpApex * height * Math.sin(Math.PI * t);
+      // Un rebond part d'un saut déjà en cours : il le rattrape au lieu de repartir du sol.
+      this.eye = height > 1 ? this.eye + (top - this.eye) * clamp(deltaMs / 90, 0, 1) : top;
     } else {
       const target = state.duckRemaining > 0 ? EYE.ducking : EYE.standing;
       this.eye += (target - this.eye) * clamp(deltaMs / 45, 0, 1);
@@ -112,10 +154,18 @@ export class StreetView {
       deltaMs / 1000,
     );
     this.peripheralDim.setFillStyle(0x0b0c0e, this.dimming * absorbed);
-    this.scenery.update(state);
+    this.here.scenery.update(state);
     this.gate.update(state);
     this.rain?.update(state.time, state.distance * METERS_PER_UNIT);
     this.obstacles.update(state, proj, deltaMs);
+    const riding = state.boost?.id === 'scooter' && !state.over;
+    this.ride.update(
+      riding,
+      proj.cameraLane,
+      proj.eye,
+      targetLane - this.cameraLane,
+      deltaMs / 1000,
+    );
     this.drawWarnings(state, proj);
 
     // La rue n'est pas dans la caméra Phaser : elle reprend son tremblement (chocs, bord du trottoir).
@@ -135,6 +185,7 @@ export class StreetView {
   /** « Moins de secousses » : la tête du joueur ne bascule plus. */
   setCalm(calm: boolean): void {
     this.fall.calm = calm;
+    this.ride.calm = calm;
   }
 
   /** L'arrivée : des confettis. */
@@ -146,6 +197,21 @@ export class StreetView {
   flash(uid: number): void {
     const hit = this.obstacles.knock(uid);
     if (hit) this.fall.hit(hit.response, hit.side);
+  }
+
+  /** Balayé par la trottinette : l'obstacle valse, le joueur ne sent rien. */
+  sweep(uid: number): void {
+    this.obstacles.knock(uid);
+  }
+
+  /** Un bonus ramassé disparaît dans un éclat. */
+  collect(uid: number): void {
+    this.obstacles.collect(uid);
+  }
+
+  /** La flaque pas comme les autres : le Jet d'eau, sous les pieds. */
+  splash(): void {
+    this.obstacles.splash();
   }
 
   /**
@@ -177,4 +243,10 @@ export class StreetView {
         .setVisible(true);
     });
   }
+}
+
+function secretBackdrop(world: string | undefined): Backdrop | undefined {
+  const place = world ? WORLDS[world] : undefined;
+  const ambience = world ? WORLD_AMBIENCES[world] : undefined;
+  return place && ambience ? { scenery: new Scenery(place, ambience), ambience } : undefined;
 }

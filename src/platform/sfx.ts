@@ -29,7 +29,14 @@ export type SfxName =
   | 'arrived'
   | 'star'
   | 'alarm'
-  | 'door';
+  | 'door'
+  | 'boost'
+  | 'boostEnd'
+  | 'swept'
+  | 'bounce'
+  | 'warp'
+  | 'coin'
+  | 'finale';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -120,12 +127,44 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [210, 0.32, 'sawtooth', 330],
     [330, 0.14, 'triangle', 240],
   ],
+  boost: [
+    [523, 0.05, 'square'],
+    [784, 0.05, 'square'],
+    [1046, 0.05, 'square'],
+    [1046, 0.24, 'triangle', 2093],
+  ],
+  boostEnd: [[1046, 0.22, 'triangle', 392]],
+  swept: [
+    [220, 0.05, 'triangle'],
+    [440, 0.12, 'triangle', 1320],
+  ],
+  bounce: [
+    [140, 0.08, 'triangle', 90],
+    [180, 0.38, 'sine', 1500],
+  ],
+  warp: [
+    [330, 0.28, 'sine', 1760],
+    [1760, 0.3, 'sine', 660],
+  ],
+  coin: [
+    [988, 0.05, 'square'],
+    [1318, 0.13, 'triangle'],
+  ],
+  finale: [
+    [392, 0.12, 'square'],
+    [392, 0.06, 'square'],
+    [523, 0.12, 'square'],
+    [659, 0.12, 'square'],
+    [784, 0.3, 'square'],
+  ],
 };
 
 /** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
-const FOREGROUND = /^(notif\.|collision|fall|wrong|expired|cheer|pickup|arrived)/;
+const FOREGROUND =
+  /^(notif\.|collision|fall|wrong|expired|cheer|pickup|arrived|boost$|warp|finale)/;
 
-export function playSfx(name: SfxName, volume = 0.15): void {
+/** `pitch` : 2 = une octave au-dessus. */
+export function playSfx(name: SfxName, { volume = 0.15, pitch = 1 } = {}): void {
   const audio = runningAudio();
   if (!audio || !getSettings().sound) return;
   const { ctx } = audio;
@@ -134,8 +173,8 @@ export function playSfx(name: SfxName, volume = 0.15): void {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(frequency, t);
-    osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
+    osc.frequency.setValueAtTime(frequency * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(slideTo * pitch, t + duration);
     gain.gain.setValueAtTime(volume, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain).connect(ctx.destination);

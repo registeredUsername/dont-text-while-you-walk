@@ -4,13 +4,14 @@ import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
 import { arrivalModels, obstacleModels, photoModels } from '@/render/assetManifest';
-import { takeCityPictures } from '@/render/cityPictures';
 import { VIEW } from '@/render/layout';
+import { takePlacePictures } from '@/render/placePictures';
 import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
 import { takePhotos } from '@/render/photos';
 import { PhotoStudio } from '@/render/PhotoStudio';
 import { LOST_PHONE_MODEL } from '@/render/street3d/PlayerFall';
 import { loadModels } from '@/render/street3d/models';
+import { HANDLEBAR_MODEL } from '@/render/street3d/Ride';
 import { getStage } from '@/render/street3d/Stage';
 import { sceneryModels } from '@/render/street3d/streetSets';
 import { GAME_FONT, loadGameFont, UI_FONT } from '@/render/ui';
@@ -56,7 +57,7 @@ export class BootScene extends Phaser.Scene {
         color: '#aeaeb2',
       })
       .setOrigin(0.5);
-    const player = [HANDS_MODEL, LOST_PHONE_MODEL];
+    const player = [HANDS_MODEL, LOST_PHONE_MODEL, HANDLEBAR_MODEL];
     const street = [...obstacleModels(), ...arrivalModels(), ...sceneryModels()];
     const models = [...street, ...photoModels(), ...player];
     void Promise.all([loadModels(models), loadGameFont()]).then(() => {
@@ -66,13 +67,13 @@ export class BootScene extends Phaser.Scene {
     });
   }
 
-  /** Les mains, les photos des amis et les vues des villes. Si c'est impossible, le jeu s'en passe. */
+  /** Les mains, les photos des amis et les vues des lieux. Si c'est impossible, le jeu s'en passe. */
   private photograph(content: GameContent): void {
     try {
       const studio = new PhotoStudio();
       photographHands(this.textures, studio);
       takePhotos(this.textures, studio);
-      takeCityPictures(this.textures, studio, content.cities.values());
+      takePlacePictures(this.textures, studio, content.cities.values());
       studio.close();
     } catch (error) {
       console.error(
