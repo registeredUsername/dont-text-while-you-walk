@@ -4,7 +4,9 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **prototype**, jalon M0. Genève et New York sont en 3D low-poly, avec chacune sa musique. Les menus et les bruitages restent provisoires. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **version 0.2**, jouable du réveil au dernier métro. Trois villes en 3D low-poly (Genève, New
+> York, Paris), neuf niveaux, un mode infini, des boosts et des passages secrets. Le jeu s'installe
+> depuis le navigateur et marche sans réseau. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
@@ -36,9 +38,19 @@ Toutes les options de test (simulateurs, debug sur téléphone, apps natives) : 
 Au clavier : flèches (ou WASD), espace = tap, L = appui long, chiffres = taper un code, Échap ou
 P = pause.
 
-La première partie commence par un tutoriel, qu'on peut passer, et rejouer depuis le menu. Le jeu se
-met en pause tout seul quand l'app passe en arrière-plan. Les réglages (bruitages, musique,
+La première partie commence par une intro et un tutoriel, qu'on peut passer, et revoir depuis le menu.
+Le jeu se met en pause tout seul quand l'app passe en arrière-plan. Les réglages (bruitages, musique,
 vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran de pause.
+
+## Ce qu'on y fait
+
+- **Neuf niveaux** dans trois villes, chacun avec une arrivée et trois étoiles : arriver entier,
+  s'occuper de ses messages, ne bousculer personne. Le dernier niveau d'une ville ouvre la suivante, et
+  se termine par un grand final.
+- **Un mode infini** par ville, avec ses cinq meilleurs scores.
+- **Trois boosts** à débloquer avec les étoiles : mode avion, double expresso, trottinette.
+- **Un passage secret par ville**. Quand le réseau du téléphone faiblit, il est tout près.
+- Tout est gardé sur l'appareil du joueur, sans compte ni serveur.
 
 ## Scripts
 
@@ -57,10 +69,12 @@ vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran 
 
 Paramètres d'URL, combinables : `?debug=1` (overlay), `?seed=42` (rejouer la même partie),
 `?god=1` (invincible), `?start=1` (difficulté maximale dès le départ), `?speed=0.5` (ralenti),
-`?city=new-york` (démarrage direct, sans tutoriel), `?tuto=1` (tutoriel imposé), `?mute=1`.
+`?city=new-york` (mode infini direct), `?level=paris-2` (niveau direct), `?unlock=1` (tous les boosts),
+`?tuto=1` (tutoriel imposé), `?mute=1`.
 
-Dans le menu, deux réglages de test : **Départ** (Normal, Avancé, Chaos) pour démarrer directement
-dans une situation chargée, et **Invincible**. En mode test, le record n'est pas enregistré.
+Sur téléphone, des réglages de test sont cachés dans l'appli Réglages : appuyer 7 fois sur le numéro de
+version. On y choisit un départ avancé, on y devient invincible, on y débloque tout. Une partie
+invincible ou avancée ne compte pas.
 
 ## Organisation
 
@@ -70,6 +84,8 @@ src/content/   villes, obstacles, notifs en JSON         → docs/CONTENT_GUIDE.
 src/input/     gestes tactiles et clavier
 src/music/     un air par ville, dont l'arrangement suit la partie
 src/render/    rue en 3D (three.js), téléphone et HUD, src/scenes/ écrans Phaser
+src/ui/        menus, intro et fin, en HTML              → docs/adr/0003-menus-en-html.md
+src/offline/   le jeu sans réseau
 assets/source/ scripts Blender des modèles 3D            → assets/source/blender/README.md
 docs/          GDD, architecture, tests, roadmap, décisions (adr/)
 ```

@@ -1,6 +1,6 @@
 {
   "name": "dont-text-while-you-walk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Runner mobile : gérer son téléphone et la rue en même temps.",
   "type": "module",

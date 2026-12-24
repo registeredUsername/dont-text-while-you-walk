@@ -1,7 +1,8 @@
 # Architecture
 
 Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la rue en 3D dans
-[adr/0002-three-js-sous-phaser.md](adr/0002-three-js-sous-phaser.md).
+[adr/0002-three-js-sous-phaser.md](adr/0002-three-js-sous-phaser.md), les menus en HTML dans
+[adr/0003-menus-en-html.md](adr/0003-menus-en-html.md).
 
 ## Vue d'ensemble
 
@@ -13,7 +14,7 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
        │  Gesture                                 │  GameContent
        └───────────────┐            ┌─────────────┘
                        ▼            ▼
-                 src/core/Simulation  ◄── Director (patterns, difficulté), Rng (graine)
+                 src/core/Simulation  ◄── Director, Conversations, Passage, Rng (graine)
                        │
                        │  GameState + GameEvent[]   (pas fixe de 1/60 s)
                        ▼
@@ -23,22 +24,28 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
                        │
                        ├──► src/music (l'air de la ville, arrangé selon GameState)
                        └──► src/platform (vibrations, bruitages, réglages, sauvegarde)
+
+ MenuScene, PauseScene, ResultScene, EndingScene ──► src/ui   HTML, calque posé sur le tout
+                       │
+                       └──► src/core/progress   ce qui est gagné, ce qui s'ouvre
 ```
 
 ## Les couches
 
-| Dossier               | Rôle                                                                                | Dépend de Phaser ?    | Testé ?                |
-| --------------------- | ----------------------------------------------------------------------------------- | --------------------- | ---------------------- |
-| `src/config`          | réglages globaux (`GAME_CONFIG`)                                                    | non                   | indirectement          |
-| `src/content`         | schémas Zod, JSON, chargement et validation croisée                                 | non                   | oui                    |
-| `src/core`            | règles : `Simulation`, `Tutorial`, `Director`, `difficultyAt`, `Rng`                | **interdit**          | oui                    |
-| `src/input`           | gestes à partir des pointeurs, raccourcis clavier                                   | non                   | oui                    |
-| `src/render`          | téléphone, HUD, tutoriel, manifeste d'assets, et `StreetView` qui dessine la rue    | oui                   | en partie              |
-| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chutes, modèles                          | non (types seulement) | cadrage et modèles     |
-| `src/scenes`          | écrans Phaser : Boot, Menu, Settings, Game, Pause, GameOver                         | oui                   | non                    |
-| `src/music`           | partitions, ambiance selon l'état de la partie, instruments synthétisés             | non                   | partitions et ambiance |
-| `src/platform`        | vibrations (Capacitor ou navigateur), contexte audio, bruitages, réglages, stockage | non                   | non                    |
-| `src/debug`           | paramètres d'URL, overlay                                                           | partiel               | non                    |
+| Dossier               | Rôle                                                                                                   | Dépend de Phaser ?    | Testé ?                |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | --------------------- | ---------------------- |
+| `src/config`          | réglages globaux (`GAME_CONFIG`)                                                                       | non                   | indirectement          |
+| `src/content`         | schémas Zod, JSON, chargement et validation croisée                                                    | non                   | oui                    |
+| `src/core`            | règles d'une partie (`Simulation` et ses aides), et progression d'une partie à l'autre (`progress.ts`) | **interdit**          | oui                    |
+| `src/input`           | gestes à partir des pointeurs, raccourcis clavier                                                      | non                   | oui                    |
+| `src/render`          | téléphone, HUD, tutoriel, manifeste d'assets, et `StreetView` qui dessine la rue                       | oui                   | en partie              |
+| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chutes, modèles                                             | non (types seulement) | cadrage et modèles     |
+| `src/ui`              | menus, intro, fin et annonces, en HTML et CSS                                                          | non (types seulement) | non                    |
+| `src/scenes`          | écrans : Boot, Menu, Game, Pause, Result, Ending                                                       | oui                   | non                    |
+| `src/music`           | partitions, ambiance selon l'état de la partie, instruments synthétisés                                | non                   | partitions et ambiance |
+| `src/platform`        | vibrations (Capacitor ou navigateur), contexte audio, bruitages, réglages, sauvegarde, installation    | non                   | la sauvegarde          |
+| `src/offline`         | le jeu sans réseau (service worker)                                                                    | non                   | non                    |
+| `src/debug`           | paramètres d'URL, overlay                                                                              | partiel               | non                    |
 
 ## Boucle de jeu
 
@@ -79,6 +86,59 @@ est plus près que la durée d'un saut ou d'un accroupissement. Rien ne compte p
 la fin, `state.runStart` marque le début de la vraie partie et le hasard repart de la graine : même
 graine, avec ou sans tutoriel, même partie.
 
+## Niveaux et progression
+
+Un niveau (`city.levels`) est un trajet : une longueur, une portion de la courbe de difficulté de la
+ville, une lumière, une arrivée. `state.trip` en suit l'avancement. À l'arrivée, `state.arrived` passe à
+vrai, le joueur ralentit et plus rien ne peut lui arriver. Sans niveau, c'est le mode infini : la
+difficulté dépend du temps au lieu du chemin.
+
+`src/core/progress.ts` tient les comptes d'une partie à l'autre. Ce sont des fonctions pures : elles
+reçoivent une `Progress` et en rendent une nouvelle. `accessOf` dit ce qui est ouvert (villes, niveaux,
+mode infini, boosts), `newlyOpen` ce qui vient de s'ouvrir, `nextLevel` ce que le menu propose.
+`src/platform/save.ts` garde le tout sur l'appareil, en un seul JSON. À la relecture, un champ abîmé ou
+absent repart de zéro sans emporter les autres.
+
+## Boosts, passages secrets, grands finals
+
+**Boosts.** `state.boost` : un seul à la fois, avec une durée en temps réel. Le mode avion coupe
+l'arrivée des messages et leur compte à rebours. L'expresso ralentit la rue mais ni la main ni le
+téléphone. La trottinette accélère, et `hit` devient un `swept` sans conséquence. La simulation ne pose
+dans la rue que ceux de `options.boosts`.
+
+**Passages secrets.** `src/core/Passage.ts` en place un par trajet, dans la partie du milieu, et vide la
+rue autour. `state.signal` perd une barre à chaque distance de `GAME_CONFIG.passages.signal` : c'est
+l'indice. Chaque ville a son geste : sauter puis sauter encore pendant le rebond (`bounce`), pousser plus
+loin que le bord (`edge`), se baisser au-dessus (`duck`). S'il est bon, `state.bonus` s'ouvre : pas de
+messages, pas d'obstacles, des files d'objets à ramasser. Au retour, `followBonus` décale l'arrivée et le
+directeur, pour que le détour ne compte ni dans le chemin ni dans la difficulté.
+
+**Grands finals.** Sur la fin du dernier niveau d'une ville, le `Director` pioche dans les patterns de
+`level.finale` au lieu de ceux de la ville.
+
+## Messages qui se répondent
+
+`src/core/Conversations.ts` choisit les messages et leurs textes sans se répéter, et tient les suites :
+`followUps` dépend de la réponse du joueur, `trigger` compte les messages d'une même famille. Une suite
+prend la place du prochain message au hasard : elle n'ajoute pas de travail, elle en change le sujet.
+
+## Menus
+
+Les menus sont le téléphone du joueur, en HTML (`src/ui`). `Phone` en est la coque, avec la même main et
+les mêmes mesures que pendant la partie : quand on touche « C'est parti », il se baisse à l'endroit exact
+où la partie le reprend. Chaque appli est une fonction de `src/ui/pages` qui reçoit des données et rend
+un élément. Les scènes font le lien : elles lisent la progression, choisissent la page, lancent la suite.
+
+`Intro` et `Ending` sont des petites mises en scène dans le même calque, par-dessus la vraie rue.
+
+## Installer, jouer sans réseau
+
+`src/platform/install.ts` dit comment installer le jeu sur cet appareil : bouton natif, gestes à montrer
+sur iPhone, ou rien s'il l'est déjà. `src/offline/sw.js` garde tous les fichiers du build : Vite y écrit
+leur liste et leurs empreintes (extension `offline` de `vite.config.ts`). Avec du réseau, la page vient du
+serveur : une nouvelle version se voit dès le lancement, et seuls les fichiers changés sont téléchargés.
+Sans réseau, tout vient de l'appareil.
+
 ## La rue en 3D
 
 Deux canvas superposés, calés l'un sur l'autre : three.js dessine la rue, Phaser dessine le reste
@@ -104,17 +164,29 @@ ses pièces partent de leur côté, des morceaux giclent. Le joueur trébuche se
 En fin de partie, la caméra se couche et le téléphone file sur le trottoir : `GameScene` attend 1,7 s
 avant l'écran de fin. Les chutes avancent au temps réel, elles continuent quand la simulation s'arrête.
 
+**Lumières.** Une ambiance (`ambiences.ts`) fixe le ciel, la brume, le soleil et un lampadaire qui suit
+le joueur. Les modèles ne changent pas : le soir, `Scenery` sépare les faces de couleur `WARM` (vitrines,
+fenêtres) et leur donne un matériau qui éclaire.
+
+**Mondes secrets.** `StreetView` prépare deux décors, la ville et le monde de son passage, et bascule de
+l'un à l'autre (`visit`). Un monde se compose comme une ville, dans `STREET_SETS`, avec ses couleurs
+(`WORLDS`) et sa lumière (`WORLD_AMBIENCES`).
+
 **Mains et photos.** Les mains sont modélisées en 3D, puis photographiées une fois au démarrage avec
 la lumière de la rue (`PhotoStudio.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
-Les photos à liker sont prises au même moment, à partir des modèles de la rue (`PHOTO_MANIFEST`).
+Les photos à liker sont prises au même moment, à partir des modèles de la rue (`PHOTO_MANIFEST`), et les
+vues des villes et des mondes secrets pour les menus aussi (`placePictures.ts`).
 En mode gaucher, les deux mains sont dessinées dans un repère retourné (`PhoneHands.ts`).
 
 | Fichier de `src/render/street3d` | Rôle                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
 | `Stage.ts`                       | canvas three.js partagé entre les parties, lumières, brume   |
 | `camera.ts`                      | perspective de `layout.ts` traduite en caméra 3D             |
-| `streetSets.ts`                  | composition de chaque ville : façades, mobilier, circulation |
+| `streetSets.ts`                  | composition de chaque ville et de chaque monde secret        |
 | `Scenery.ts`                     | tronçons de 21 m assemblés puis répétés en boucle, véhicules |
+| `ambiences.ts`, `Rain.ts`        | lumière selon l'heure et le temps, pluie                     |
+| `ArrivalGate.ts`                 | l'arrivée d'un niveau                                        |
+| `Ride.ts`                        | guidon et traits de vitesse de la trottinette                |
 | `ObstacleActors.ts`              | obstacles et bonus : position, démarche, choc, placeholders  |
 | `falls.ts`, `Debris.ts`          | chute de chaque obstacle, morceaux projetés                  |
 | `PlayerFall.ts`                  | faux pas du joueur, chute finale, téléphone qui lui échappe  |
@@ -140,6 +212,7 @@ Chaque ville a son air, et c'est l'arrangement qui raconte la partie. `moodOf(st
 | combo x2, x3, x5          | percussions, puis clarinette, puis étincelles                                  |
 | le stress monte           | un tic-tac s'installe, la mélodie tangue                                       |
 | dernière vie              | un cœur bat                                                                    |
+| passage secret            | un autre air, le même pour tous les niveaux bonus                              |
 | pause, ou tutoriel arrêté | tout est étouffé                                                               |
 | chute finale              | l'orchestre s'arrête comme un disque qu'on freine, il ne reste que la sonnerie |
 
@@ -178,7 +251,13 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
   joue celui de Genève. `npm test` vérifie que les mesures sont complètes et que les notes tenues
   vont avec leur accord.
 - **Un réglage du joueur** : un champ dans `Settings` (`src/platform/settings.ts`), son nom dans
-  `STRINGS.settings`, et une clé dans `src/scenes/settingsPanel.ts`.
+  `STRINGS.settings`, et une clé dans `src/ui/settings.ts`.
+- **Une appli du menu** : une page dans `src/ui/pages`, un pictogramme dans `src/ui/icons.ts`, et une
+  ligne dans `MenuScene.home`.
+- **Un boost** : son nom dans `boostSchema`, ses chiffres dans `GAME_CONFIG.boosts`, son objet dans
+  `obstacles.json` (`effect.boost`), son effet dans `Simulation`, puis un test.
+- **Un monde secret** : deux tronçons et un horizon dans `assets/source/blender/passages.py`, une entrée
+  dans `STREET_SETS`, `WORLDS` et `WORLD_AMBIENCES`.
 - **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications et les
   `caption` du tutoriel.
 
@@ -188,6 +267,6 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
 - L'aide sur le geste attendu est affichée sur chaque notification (`hint`), à retirer ou
   rendre optionnelle après les playtests.
 - Les unités de distance sont des « unités de jeu » (u), réglées au ressenti.
-- Les modèles des deux villes sont chargés d'un coup au démarrage (1,5 Mo). À découper par ville
-  quand il y en aura davantage.
+- Tous les modèles sont chargés d'un coup au démarrage (4 Mo), avec une barre de progression. À découper
+  par ville s'il en vient une quatrième.
 - Pas d'ombres portées : un rond sombre sous chaque obstacle suffit à le poser au sol.

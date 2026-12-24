@@ -41,7 +41,17 @@ Pour lancer directement une partie : `http://<adresse>:5173/?city=geneva&debug=1
 Chaque fusion sur `main` publie le jeu sur GitHub Pages (workflow `deploy-pages.yml`).
 Prérequis une fois : Settings > Pages > Source = « GitHub Actions ». Le lien est du type
 `https://<compte>.github.io/dont-text-while-you-walk/`. On peut l'ajouter à l'écran d'accueil
-du téléphone pour jouer en plein écran.
+du téléphone pour jouer en plein écran : c'est ce que propose le bouton « Installer » du menu.
+
+**Sans réseau.** Le jeu installé, ou simplement déjà ouvert une fois, se relance hors ligne : un petit
+programme (`src/offline/sw.js`) garde tous ses fichiers. Il n'existe que dans le build, pas avec
+`npm run dev`. Pour l'essayer : `npm run build`, `npm run preview`, ouvrir la page une fois, puis cocher
+« Offline » dans l'onglet Network de Chrome et recharger. Avec du réseau, une nouvelle version se voit
+dès le lancement.
+
+**iPhone.** Pas de bouton d'installation automatique : le menu montre les trois gestes à faire. Les
+scores faits dans Safari ne suivent pas dans le jeu installé, d'où la proposition avant la première
+partie.
 
 ## 5. App native (avant une version store)
 
@@ -67,8 +77,14 @@ Ensuite :
 
 ## 6. Paramètres de debug
 
-Le menu propose aussi deux réglages mémorisés sur l'appareil : **Départ** (Normal = 0, Avancé = 0,6,
-Chaos = 1) et **Invincible**. Pratique sur téléphone, où on ne tape pas d'URL.
+Sur téléphone, où on ne tape pas d'URL, les mêmes réglages sont cachés dans l'appli Réglages du menu.
+Appuyer **7 fois sur le numéro de version** les fait apparaître, et 7 fois de plus les remet à zéro :
+
+- **Départ** : Normal (0), Avancé (0,6) ou Chaos (1) ;
+- **Invincible** ;
+- **Tout débloquer** : villes, niveaux et boosts, sans toucher à la progression.
+
+Une partie invincible, ou avec un départ avancé, n'est pas enregistrée.
 
 | Paramètre        | Effet                                                                       |
 | ---------------- | --------------------------------------------------------------------------- |
@@ -77,15 +93,27 @@ Chaos = 1) et **Invincible**. Pratique sur téléphone, où on ne tape pas d'URL
 | `?seed=1234`     | rejoue exactement la même partie (la graine est affichée en fin de partie)  |
 | `?god=1`         | invincible                                                                  |
 | `?speed=0.5`     | ralenti (jusqu'à 4 pour accélérer)                                          |
-| `?city=new-york` | démarre directement dans une ville, sans tutoriel                           |
+| `?city=new-york` | mode infini direct dans une ville, sans tutoriel                            |
+| `?level=paris-2` | démarre directement dans un niveau                                          |
+| `?unlock=1`      | tous les boosts dans la rue, sans les étoiles                               |
 | `?tuto=1`        | joue le tutoriel même s'il a déjà été vu (`?tuto=0` : jamais)               |
 | `?mute=1`        | coupe le son                                                                |
 
 En dev, l'objet Phaser est accessible dans la console : `window.__game`. Le jeu se met en pause quand
 la page perd le focus, sauf avec `?debug=1` : ajouter ce paramètre pour utiliser la console en jouant.
 
-Le tutoriel ne s'impose qu'une fois par appareil. Pour le revoir : bouton « Tutoriel » du menu, ou
-`?tuto=1`.
+Le tutoriel ne s'impose qu'une fois par appareil. Pour le revoir : appli « Gestes » du menu, ou
+`?tuto=1`. L'intro et la fin se revoient depuis l'appli « Réglages ».
+
+Aller vite à un endroit précis, dans la console :
+
+```js
+const { sim } = window.__game.scene.getScene('Game');
+sim.spawnObstacle('scooter', 1, 20); // un boost, 20 u devant
+sim.spawnNotification('login-code');
+sim.passage.z = sim.state.distance + 40; // le passage secret, tout près
+sim.state.distance = sim.state.trip.end - 60; // presque arrivé
+```
 
 ## 7. Tests automatiques
 
@@ -100,6 +128,12 @@ npm run test:watch   # en continu
 - `tests/pause.test.ts` : partie figée, compte à rebours, même partie avec ou sans pauses.
 - `tests/tutorial.test.ts` : ordre des étapes, attente du joueur, jamais de choc quoi qu'il fasse.
 - `tests/gestures.test.ts` : reconnaissance des swipes, taps, appuis longs.
+- `tests/levels.test.ts` : arrivées, étoiles, déblocage, et chaque niveau joué par deux joueurs
+  automatiques (`tests/bot.ts`). Un bon joueur doit arriver 8 fois sur 10, un joueur moyen 4 fois.
+- `tests/progress.test.ts` : classement, totaux, relecture d'une sauvegarde abîmée ou ancienne.
+- `tests/conversations.test.ts` : suites et déclencheurs des messages.
+- `tests/boosts.test.ts`, `tests/passages.test.ts` : boosts, passages secrets, niveaux bonus, finals.
+- `tests/texts.test.ts` : typographie, accords, longueur des annonces.
 - `tests/music.test.ts` : partitions complètes et justes, ambiance selon l'état de la partie.
 - `tests/content.test.ts` : validité de tout le contenu JSON.
 - `tests/street3d.test.ts` : cadrage de la caméra 3D, chargement des modèles, gabarit des obstacles,

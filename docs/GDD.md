@@ -10,10 +10,9 @@ document partagé, plus pratique pour commenter à plusieurs :
 Quand une version est figée (fin d'un jalon), l'exporter en Markdown depuis le menu du document
 et remplacer ce fichier, pour garder l'historique dans Git.
 
-## Résumé des règles implémentées dans le prototype
+## Résumé des règles implémentées
 
-Ces règles sont dans `src/core/` et couvertes par `tests/simulation.test.ts`,
-`tests/notifications.test.ts`, `tests/tutorial.test.ts` et `tests/pause.test.ts`.
+Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`.
 
 - **Deux états du téléphone**, baissé et levé, avec 150 ms de transition. Téléphone levé, la
   rue proche est cachée : seule une bande lointaine, assombrie, et des alertes (« Attention la vitre ! »)
@@ -37,6 +36,22 @@ Ces règles sont dans `src/core/` et couvertes par `tests/simulation.test.ts`,
 - **Score** : distance + notifs × combo (x1, x2, x3, x5) + bonus de frôlement (esquive au
   dernier moment).
 - **Difficulté** par ville (vitesse, densité, fréquence des notifs) sur une courbe de 2 à 3 min.
+- **Niveaux** : trois trajets par ville, chacun avec une arrivée et trois étoiles. Arriver, traiter une
+  part des messages, ne bousculer personne. Les étoiles se gagnent en plusieurs fois. Finir un niveau
+  ouvre le suivant, finir une ville ouvre la suivante et son mode infini.
+- **Grand final** au bout de chaque ville : l'Escalade à Genève, le marathon à New York, la manif à
+  Paris. La foule change sur les trente derniers pour cent du trajet.
+- **Messages qui se répondent** : une réponse peut en amener une autre, et certains messages réagissent
+  aux habitudes (trois soirées acceptées, cinq spams supprimés, quatre photos likées).
+- **Boosts**, trouvés dans la rue une fois débloqués. Mode avion (2 étoiles, 8 s) : aucun message
+  n'arrive, ceux qui attendent n'expirent plus, le stress baisse. Double expresso (5 étoiles, 6 s) : la
+  rue avance deux fois moins vite, pas le joueur. Trottinette (8 étoiles, 6 s) : plus rapide, et tout ce
+  qui gêne est balayé, sans perte ni points.
+- **Passage secret**, un par trajet. Les barres de réseau baissent quand on approche. Genève : sauter sur
+  la flaque qui bouillonne, puis sauter encore pendant le rebond. New York : pousser à gauche dans la
+  bouche de métro. Paris : se baisser au-dessus de la plaque d'égout. Il mène à vingt secondes sans
+  messages ni danger, où l'on ramasse des points, +200 si l'on prend tout. Le détour ne compte ni dans le
+  chemin ni dans la difficulté.
 - **Tutoriel** à la première partie : esquiver, se baisser, sauter, lever, répondre, baisser,
   esquiver encore. Un geste à la fois, la rue s'arrête tant qu'il n'est pas fait. Rien n'y compte, et
   la courbe de difficulté ne démarre qu'après.
