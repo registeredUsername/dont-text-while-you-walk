@@ -1,3 +1,6 @@
+import { duckMusic, runningAudio } from './audio';
+import { getSettings } from './settings';
+
 /**
  * Sons placeholders générés (bips), en attendant de vrais fichiers audio.
  * Chaque catégorie de notification a son propre son : on doit pouvoir jouer « à l'oreille ».
@@ -93,25 +96,13 @@ const SOUNDS: Record<SfxName, Note[]> = {
   ],
 };
 
-let ctx: AudioContext | null = null;
-let muted = false;
-
-export function setMuted(value: boolean): void {
-  muted = value;
-}
-
-/** À appeler lors d'un geste du joueur (les navigateurs bloquent l'audio avant). */
-export function unlockAudio(): void {
-  try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
-  } catch {
-    ctx = null;
-  }
-}
+/** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
+const FOREGROUND = /^(notif\.|collision|fall|wrong|expired|cheer|pickup)/;
 
 export function playSfx(name: SfxName, volume = 0.15): void {
-  if (muted || !ctx || ctx.state !== 'running') return;
+  const audio = runningAudio();
+  if (!audio || !getSettings().sound) return;
+  const { ctx } = audio;
   let t = ctx.currentTime;
   for (const [frequency, duration, type = 'sine', slideTo = frequency] of SOUNDS[name]) {
     const osc = ctx.createOscillator();
@@ -126,4 +117,5 @@ export function playSfx(name: SfxName, volume = 0.15): void {
     osc.stop(t + duration);
     t += duration * 0.9;
   }
+  if (FOREGROUND.test(name)) duckMusic(t - ctx.currentTime);
 }

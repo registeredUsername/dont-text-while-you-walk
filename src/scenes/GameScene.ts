@@ -8,9 +8,11 @@ import { DebugOverlay } from '@/debug/DebugOverlay';
 import type { DebugParams } from '@/debug/params';
 import { GestureRecognizer, KEYBOARD_GESTURES } from '@/input/GestureRecognizer';
 import { STRINGS } from '@/i18n/fr';
+import { moodOf } from '@/music/mood';
+import { playMusic } from '@/music/player';
 import { vibrate } from '@/platform/haptics';
 import { getSettings, isTutorialDone, markTutorialDone } from '@/platform/settings';
-import { playSfx, unlockAudio, type SfxName } from '@/platform/sfx';
+import { playSfx, type SfxName } from '@/platform/sfx';
 import { Hud } from '@/render/Hud';
 import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
@@ -96,6 +98,7 @@ export class GameScene extends Phaser.Scene {
     this.hud.update(state, this.sim.multiplier);
     this.tutorial.update(state, delta);
     this.debug?.update(this.sim);
+    this.updateMusic();
 
     if (state.over && !this.ending) this.endGame();
   }
@@ -105,7 +108,6 @@ export class GameScene extends Phaser.Scene {
     const now = (): number => this.game.loop.time;
     type Pointer = Phaser.Input.Pointer;
     this.input.on('pointerdown', (p: Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      unlockAudio();
       // Un doigt posé sur un bouton (pause, passer) n'est pas un geste de jeu.
       if (over.length === 0) this.recognizer.pointerDown(p.id, p.x, p.y, now());
     });
@@ -125,7 +127,6 @@ export class GameScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       if (event.repeat) return;
-      unlockAudio();
       const gesture = KEYBOARD_GESTURES[event.code];
       if (gesture) this.onGesture(gesture);
       else if (PAUSE_KEYS.includes(event.code)) this.pauseGame();
@@ -156,6 +157,7 @@ export class GameScene extends Phaser.Scene {
   private pauseGame(): void {
     if (this.sim.state.over || this.scene.isPaused()) return;
     this.sim.pause();
+    this.updateMusic();
     this.recognizer.cancel();
     const { cityId } = this.sim.state;
     const { startDifficulty, god } = this;
@@ -198,6 +200,11 @@ export class GameScene extends Phaser.Scene {
     this.beat = beat;
     this.hud.countdown(beat);
     if (beat > 0) playSfx('tick');
+  }
+
+  /** L'air de la ville suit la partie : vitesse, téléphone, combo, stress, dernière vie. */
+  private updateMusic(): void {
+    playMusic(this.sim.state.cityId, moodOf(this.sim.state, this.sim.multiplier));
   }
 
   private skipTutorial(): void {

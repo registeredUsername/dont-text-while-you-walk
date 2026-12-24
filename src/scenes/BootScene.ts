@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ContentError, loadContent } from '@/content/loadContent';
 import { readDebugParams, type DebugParams } from '@/debug/params';
-import { setMuted } from '@/platform/sfx';
+import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
 import { obstacleModels, photoModels } from '@/render/assetManifest';
 import { VIEW } from '@/render/layout';

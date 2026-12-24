@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import type { GameContent } from '@/content/loadContent';
 import { STRINGS } from '@/i18n/fr';
+import { MENU_MOOD } from '@/music/mood';
+import { playMusic } from '@/music/player';
 import { bestScoreKey, loadNumber } from '@/platform/storage';
-import { unlockAudio } from '@/platform/sfx';
 import {
   loadGodMode,
   loadStartLevelIndex,
@@ -26,6 +27,7 @@ export class MenuScene extends Phaser.Scene {
     const content = this.registry.get(REGISTRY.content) as GameContent;
     const cx = VIEW.width / 2;
     this.cameras.main.setBackgroundColor('#1d1f24');
+    playMusic(content.cityOrder[0] ?? '', MENU_MOOD);
 
     this.add
       .text(cx, 134, STRINGS.title, {
@@ -152,7 +154,6 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private start(data: GameSceneData): void {
-    unlockAudio();
     this.scene.start(SCENES.game, data);
   }
 }
