@@ -1,0 +1,49 @@
+[
+  {
+    "id": "dodge",
+    "caption": "Esquive !",
+    "goal": "avoid",
+    "gestures": ["swipeRight", "swipeLeft"],
+    "obstacle": "lamppost"
+  },
+  {
+    "id": "duck",
+    "caption": "Baisse-toi !",
+    "goal": "avoid",
+    "gestures": ["swipeDown"],
+    "obstacle": "glass-pane"
+  },
+  {
+    "id": "jump",
+    "caption": "Saute !",
+    "goal": "avoid",
+    "gestures": ["tap"],
+    "obstacle": "dog-leash"
+  },
+  {
+    "id": "raise",
+    "caption": "Un message ! Lève ton téléphone",
+    "goal": "raise",
+    "gestures": ["swipeUp"],
+    "notification": "tutorial-mom"
+  },
+  {
+    "id": "answer",
+    "caption": "Réponds à Maman",
+    "goal": "answer",
+    "gestures": ["swipeRight"]
+  },
+  {
+    "id": "lower",
+    "caption": "Attention ! Baisse ton téléphone",
+    "goal": "lower",
+    "gestures": ["swipeDown"],
+    "obstacle": "pedestrian"
+  },
+  {
+    "id": "dodge-again",
+    "caption": "Esquive !",
+    "goal": "avoid",
+    "gestures": ["swipeLeft", "swipeRight"]
+  }
+]

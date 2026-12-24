@@ -6,7 +6,7 @@ import {
   parseContent,
   RAW_CONTENT,
 } from '@/content/loadContent';
-import { ASSET_MANIFEST } from '@/render/assetManifest';
+import { ASSET_MANIFEST, obstacleModels, PHOTO_MANIFEST } from '@/render/assetManifest';
 
 describe('contenu livré', () => {
   it('est valide', () => {
@@ -17,6 +17,15 @@ describe('contenu livré', () => {
     const content = loadContent();
     for (const def of content.obstacles.values()) {
       expect(ASSET_MANIFEST[def.assetKey], `assetKey manquante : ${def.assetKey}`).toBeDefined();
+    }
+  });
+
+  it('a une photo pour chaque notification illustrée, et son modèle', () => {
+    for (const { id, image } of loadContent().notifications.values()) {
+      if (image) expect(PHOTO_MANIFEST[image], `${id} : photo manquante`).toBeDefined();
+    }
+    for (const { model } of Object.values(PHOTO_MANIFEST)) {
+      expect(obstacleModels()).toContain(model);
     }
   });
 
@@ -76,5 +85,26 @@ describe('validation saut / accroupi', () => {
       ],
     });
     expect(() => parseContent({ ...RAW_CONTENT, cities })).toThrow(/« duck » et un « jump »/);
+  });
+});
+
+describe('validation du tutoriel', () => {
+  type RawStep = { gestures: string[]; obstacle?: string };
+  const withStep = (index: number, change: Partial<RawStep>) => {
+    const tutorial = structuredClone(RAW_CONTENT.tutorial) as RawStep[];
+    Object.assign(tutorial[index]!, change);
+    return { ...RAW_CONTENT, tutorial };
+  };
+
+  it('signale une étape impossible à réussir avec ses gestes', () => {
+    expect(() => parseContent(withStep(1, { gestures: ['tap'] }))).toThrow(
+      /étape « duck » : impossible à réussir sans le geste swipeDown/,
+    );
+  });
+
+  it('signale un obstacle inconnu', () => {
+    expect(() => parseContent(withStep(0, { obstacle: 'licorne' }))).toThrow(
+      /étape « dodge » : obstacle inconnu « licorne »/,
+    );
   });
 });

@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import type { GameContent } from '@/content/loadContent';
 import { STRINGS } from '@/i18n/fr';
+import { MENU_MOOD } from '@/music/mood';
+import { playMusic } from '@/music/player';
 import { bestScoreKey, loadNumber } from '@/platform/storage';
-import { unlockAudio } from '@/platform/sfx';
 import {
   loadGodMode,
   loadStartLevelIndex,
@@ -26,9 +27,10 @@ export class MenuScene extends Phaser.Scene {
     const content = this.registry.get(REGISTRY.content) as GameContent;
     const cx = VIEW.width / 2;
     this.cameras.main.setBackgroundColor('#1d1f24');
+    playMusic(content.cityOrder[0] ?? '', MENU_MOOD);
 
     this.add
-      .text(cx, 170, STRINGS.title, {
+      .text(cx, 134, STRINGS.title, {
         fontFamily: UI_FONT,
         fontSize: '72px',
         fontStyle: 'bold',
@@ -38,7 +40,7 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.add
-      .text(cx, 300, 'prototype', {
+      .text(cx, 242, 'prototype', {
         fontFamily: UI_FONT,
         fontSize: '26px',
         color: '#8e8e93',
@@ -46,7 +48,7 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(cx, 390, STRINGS.tapToStart, {
+      .text(cx, 304, STRINGS.tapToStart, {
         fontFamily: UI_FONT,
         fontSize: '32px',
         color: '#ffffff',
@@ -55,7 +57,7 @@ export class MenuScene extends Phaser.Scene {
     content.cityOrder.forEach((cityId, i) => {
       const city = content.cities.get(cityId);
       if (!city) return;
-      const y = 490 + i * 200;
+      const y = 388 + i * 206;
       makeButton(
         this,
         cx,
@@ -81,13 +83,31 @@ export class MenuScene extends Phaser.Scene {
         .setOrigin(0.5, 0);
     });
 
+    const half = { width: 250, height: 84, color: 0x3a3a3c, fontSize: 30 };
+    makeButton(
+      this,
+      cx - 135,
+      774,
+      STRINGS.tutorial,
+      () => this.start({ cityId: content.cityOrder[0] ?? '', tutorial: true }),
+      half,
+    );
+    makeButton(
+      this,
+      cx + 135,
+      774,
+      STRINGS.settingsTitle,
+      () => this.scene.start(SCENES.settings),
+      half,
+    );
+
     // Réglages de test : démarrer directement dans une situation chargée, être invincible.
     this.startLevel = loadStartLevelIndex();
     this.god = loadGodMode();
     makeToggle(
       this,
       cx,
-      880,
+      876,
       () => `${STRINGS.startLevel} : ${START_LEVELS[this.startLevel]?.label ?? ''}`,
       () => {
         this.startLevel = (this.startLevel + 1) % START_LEVELS.length;
@@ -97,7 +117,7 @@ export class MenuScene extends Phaser.Scene {
     makeToggle(
       this,
       cx,
-      960,
+      952,
       () => `${STRINGS.invincible} : ${this.god ? STRINGS.yes : STRINGS.no}`,
       () => {
         this.god = !this.god;
@@ -105,7 +125,7 @@ export class MenuScene extends Phaser.Scene {
       },
     );
 
-    const controlsY = 1040;
+    const controlsY = 1034;
     this.add
       .text(cx, controlsY, STRINGS.controlsTitle, {
         fontFamily: UI_FONT,
@@ -134,7 +154,6 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private start(data: GameSceneData): void {
-    unlockAudio();
     this.scene.start(SCENES.game, data);
   }
 }

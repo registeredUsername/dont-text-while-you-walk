@@ -36,6 +36,14 @@ export const GAME_CONFIG = {
     jumpSeconds: 0.7,
   },
 
+  answers: {
+    /** Délai maximal entre les deux taps d'un « j'aime » (s). */
+    doubleTapSeconds: 0.4,
+    /** Code à recopier : nombre de chiffres, et nombre de touches sur le pavé. */
+    codeDigits: 4,
+    codeKeys: 6,
+  },
+
   stress: {
     max: 10,
     /** Baisse de la jauge par seconde quand la file de notifs est vide. */
@@ -57,6 +65,29 @@ export const GAME_CONFIG = {
 
   /** Une vie regagnée toutes les N notifs parfaites d'affilée. */
   healEveryPerfectNotifications: 10,
+
+  /** Compte à rebours avant de repartir (« 3, 2, 1 »), le temps de se remettre en position. */
+  pause: {
+    beats: 3,
+    beatSeconds: 0.8,
+  },
+
+  /**
+   * Tutoriel : la rue ralentit puis s'arrête tant que le geste n'est pas fait. Les distances sont
+   * en secondes de marche avant le choc, pour convenir à toutes les villes.
+   */
+  tutorial: {
+    /** Un obstacle apparaît à cette distance. */
+    spawnSeconds: 3.2,
+    /** La rue s'arrête à cette distance. Moins qu'un saut ou qu'un accroupissement. */
+    holdSeconds: 0.45,
+    /** Longueur du ralenti qui précède l'arrêt. */
+    slowSeconds: 0.6,
+    /** Quand un message attend, la rue s'arrête en douceur sur cette durée. */
+    messageSlowSeconds: 1.2,
+    /** Le geste à faire est montré quand l'allure tombe sous ce seuil (0 à 1). */
+    promptPace: 0.25,
+  },
 
   /**
    * Reconnaissance des gestes, en pixels du jeu (le jeu fait 720 px de large,

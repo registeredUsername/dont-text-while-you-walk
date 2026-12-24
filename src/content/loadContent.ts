@@ -3,14 +3,18 @@ import newYork from './data/cities/new-york.json';
 import geneva from './data/cities/geneva.json';
 import notifications from './data/notifications.json';
 import obstacles from './data/obstacles.json';
+import tutorial from './data/tutorial.json';
 import {
   citySchema,
   notificationSchema,
   obstacleSchema,
+  tutorialStepSchema,
   type CityDef,
+  type Gesture,
   type NotificationDef,
   type ObstacleDef,
   type PatternDef,
+  type TutorialStepDef,
   SIMULTANEOUS_DZ,
 } from './schemas';
 
@@ -19,6 +23,7 @@ export interface RawContent {
   obstacles: unknown;
   notifications: unknown;
   cities: unknown[];
+  tutorial: unknown;
 }
 
 /** Contenu validé, prêt pour le jeu. */
@@ -28,6 +33,8 @@ export interface GameContent {
   cities: ReadonlyMap<string, CityDef>;
   /** Ordre d'affichage des villes dans le menu. */
   cityOrder: readonly string[];
+  /** Étapes du tutoriel, dans l'ordre. */
+  tutorial: readonly TutorialStepDef[];
 }
 
 export class ContentError extends Error {
@@ -108,6 +115,64 @@ export function checkPatternSolvable(
   return problems;
 }
 
+/**
+ * Vérifie que chaque étape du tutoriel peut être réussie avec les gestes qu'elle accepte. Sinon la
+ * rue s'arrêterait pour toujours. Renvoie la liste des problèmes (vide si tout va bien).
+ */
+export function checkTutorialPlayable(
+  steps: readonly TutorialStepDef[],
+  obstacleDefs: ReadonlyMap<string, ObstacleDef>,
+  notificationDefs: ReadonlyMap<string, NotificationDef>,
+): string[] {
+  const problems: string[] = [];
+  let obstacle: ObstacleDef | undefined;
+  let notification: NotificationDef | undefined;
+  for (const step of steps) {
+    const where = `tutoriel, étape « ${step.id} »`;
+    if (step.obstacle !== undefined) {
+      obstacle = obstacleDefs.get(step.obstacle);
+      if (!obstacle) problems.push(`${where} : obstacle inconnu « ${step.obstacle} »`);
+    }
+    if (step.notification !== undefined) {
+      notification = notificationDefs.get(step.notification);
+      if (!notification) problems.push(`${where} : notification inconnue « ${step.notification} »`);
+    }
+    const missing = gesturesFor(step.goal, obstacle, notification).filter(
+      (gesture) => !step.gestures.includes(gesture),
+    );
+    if (missing.length > 0) {
+      problems.push(`${where} : impossible à réussir sans le geste ${missing.join(', ')}`);
+    }
+    if (step.goal === 'avoid' && !obstacle) problems.push(`${where} : aucun obstacle à éviter`);
+    if (step.goal === 'answer' && !notification) problems.push(`${where} : aucun message`);
+  }
+  return problems;
+}
+
+/** Les gestes sans lesquels on ne peut pas atteindre l'objectif. */
+function gesturesFor(
+  goal: TutorialStepDef['goal'],
+  obstacle: ObstacleDef | undefined,
+  notification: NotificationDef | undefined,
+): Gesture[] {
+  switch (goal) {
+    case 'raise':
+      return ['swipeUp'];
+    case 'lower':
+      return ['swipeDown'];
+    case 'avoid':
+      if (obstacle?.response === 'duck') return ['swipeDown'];
+      if (obstacle?.response === 'jump') return ['tap'];
+      // Depuis un couloir du bord, un seul des deux côtés est possible.
+      return obstacle ? ['swipeLeft', 'swipeRight'] : [];
+    case 'answer': {
+      if (!notification) return [];
+      const { expected } = notification;
+      return expected === 'doubleTap' || expected === 'code' ? ['tap'] : [expected];
+    }
+  }
+}
+
 /** Valide et assemble le contenu. Lève ContentError avec la liste de tous les problèmes. */
 export function parseContent(raw: RawContent): GameContent {
   const problems: string[] = [];
@@ -118,6 +183,10 @@ export function parseContent(raw: RawContent): GameContent {
   const notificationsResult = z.array(notificationSchema).safeParse(raw.notifications);
   if (!notificationsResult.success)
     problems.push(...formatZodError('notifications.json', notificationsResult.error));
+
+  const tutorialResult = z.array(tutorialStepSchema).safeParse(raw.tutorial);
+  if (!tutorialResult.success)
+    problems.push(...formatZodError('tutorial.json', tutorialResult.error));
 
   const cityList: CityDef[] = [];
   raw.cities.forEach((rawCity, i) => {
@@ -131,6 +200,8 @@ export function parseContent(raw: RawContent): GameContent {
   const obstacleMap = indexById('obstacles.json', obstaclesResult.data ?? [], problems);
   const notificationMap = indexById('notifications.json', notificationsResult.data ?? [], problems);
   const cityMap = indexById('cities', cityList, problems);
+  const tutorialSteps = tutorialResult.data ?? [];
+  problems.push(...checkTutorialPlayable(tutorialSteps, obstacleMap, notificationMap));
 
   for (const city of cityList) {
     for (const notifId of city.notifications) {
@@ -167,6 +238,7 @@ export function parseContent(raw: RawContent): GameContent {
     notifications: notificationMap,
     cities: cityMap,
     cityOrder: cityList.map((c) => c.id),
+    tutorial: tutorialSteps,
   };
 }
 
@@ -175,6 +247,7 @@ export const RAW_CONTENT: RawContent = {
   obstacles,
   notifications,
   cities: [geneva, newYork],
+  tutorial,
 };
 
 let cached: GameContent | undefined;

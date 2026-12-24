@@ -12,7 +12,8 @@ et remplacer ce fichier, pour garder l'historique dans Git.
 
 ## Résumé des règles implémentées dans le prototype
 
-Ces règles sont dans `src/core/` et couvertes par `tests/simulation.test.ts`.
+Ces règles sont dans `src/core/` et couvertes par `tests/simulation.test.ts`,
+`tests/notifications.test.ts`, `tests/tutorial.test.ts` et `tests/pause.test.ts`.
 
 - **Deux états du téléphone**, baissé et levé, avec 150 ms de transition. Téléphone levé, la
   rue proche est cachée : seule une bande lointaine, assombrie, et des alertes (« Attention la vitre ! »)
@@ -28,8 +29,17 @@ Ces règles sont dans `src/core/` et couvertes par `tests/simulation.test.ts`.
   après un choc, qui fait aussi baisser le téléphone.
 - **Notifications** : durée de vie, bonne réponse, stress si ignorée ou mauvaise réponse.
   5 en attente au maximum. Une vie regagnée toutes les 10 bonnes réponses d'affilée.
+- **Réponses en plusieurs temps** : une photo se like en deux taps rapprochés (0,4 s), un tap seul ne
+  compte pas. Un code se recopie chiffre par chiffre sur un pavé mélangé. Les chiffres justes restent
+  quand on baisse le téléphone pour esquiver, un chiffre faux efface tout, casse le combo et stresse.
+  Swiper un code revient à l'abandonner. « Batterie faible » : la bonne réponse est de ranger le
+  téléphone.
 - **Score** : distance + notifs × combo (x1, x2, x3, x5) + bonus de frôlement (esquive au
   dernier moment).
 - **Difficulté** par ville (vitesse, densité, fréquence des notifs) sur une courbe de 2 à 3 min.
+- **Tutoriel** à la première partie : esquiver, se baisser, sauter, lever, répondre, baisser,
+  esquiver encore. Un geste à la fois, la rue s'arrête tant qu'il n'est pas fait. Rien n'y compte, et
+  la courbe de difficulté ne démarre qu'après.
+- **Pause** : tout se fige, les gestes sont ignorés, et la partie repart après « 3, 2, 1 ».
 - **Jamais de mur infranchissable** : le directeur vérifie qu'il reste un couloir libre au
   moment où les obstacles arrivent, y compris ceux qui marchent vers le joueur.

@@ -1,3 +1,6 @@
+import { duckMusic, runningAudio } from './audio';
+import { getSettings } from './settings';
+
 /**
  * Sons placeholders générés (bips), en attendant de vrais fichiers audio.
  * Chaque catégorie de notification a son propre son : on doit pouvoir jouer « à l'oreille ».
@@ -19,7 +22,10 @@ export type SfxName =
   | 'phone'
   | 'lane'
   | 'jump'
-  | 'duck';
+  | 'duck'
+  | 'key'
+  | 'tick'
+  | 'cheer';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -81,27 +87,22 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [360, 0.05, 'triangle'],
     [240, 0.08, 'triangle'],
   ],
+  key: [[1318, 0.04, 'triangle']],
+  tick: [[784, 0.09, 'triangle']],
+  cheer: [
+    [784, 0.07, 'triangle'],
+    [988, 0.07, 'triangle'],
+    [1318, 0.14, 'triangle'],
+  ],
 };
 
-let ctx: AudioContext | null = null;
-let muted = false;
-
-export function setMuted(value: boolean): void {
-  muted = value;
-}
-
-/** À appeler lors d'un geste du joueur (les navigateurs bloquent l'audio avant). */
-export function unlockAudio(): void {
-  try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
-  } catch {
-    ctx = null;
-  }
-}
+/** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
+const FOREGROUND = /^(notif\.|collision|fall|wrong|expired|cheer|pickup)/;
 
 export function playSfx(name: SfxName, volume = 0.15): void {
-  if (muted || !ctx || ctx.state !== 'running') return;
+  const audio = runningAudio();
+  if (!audio || !getSettings().sound) return;
+  const { ctx } = audio;
   let t = ctx.currentTime;
   for (const [frequency, duration, type = 'sine', slideTo = frequency] of SOUNDS[name]) {
     const osc = ctx.createOscillator();
@@ -116,4 +117,5 @@ export function playSfx(name: SfxName, volume = 0.15): void {
     osc.stop(t + duration);
     t += duration * 0.9;
   }
+  if (FOREGROUND.test(name)) duckMusic(t - ctx.currentTime);
 }

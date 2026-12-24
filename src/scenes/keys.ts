@@ -4,7 +4,9 @@ import type { GameStats } from '@/core/types';
 export const SCENES = {
   boot: 'Boot',
   menu: 'Menu',
+  settings: 'Settings',
   game: 'Game',
+  pause: 'Pause',
   gameOver: 'GameOver',
 } as const;
 
@@ -20,6 +22,14 @@ export interface GameSceneData {
   startDifficulty?: number;
   /** Invincible (réglage de test). */
   god?: boolean;
+  /** Commence par le tutoriel. Par défaut : seulement si le joueur ne l'a jamais fini. */
+  tutorial?: boolean;
+}
+
+export interface PauseData {
+  onResume: () => void;
+  /** Pour recommencer la partie avec les mêmes options. */
+  replay: GameSceneData;
 }
 
 export interface GameOverData {

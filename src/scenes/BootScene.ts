@@ -1,17 +1,19 @@
 import Phaser from 'phaser';
 import { ContentError, loadContent } from '@/content/loadContent';
-import { readDebugParams } from '@/debug/params';
-import { setMuted } from '@/platform/sfx';
+import { readDebugParams, type DebugParams } from '@/debug/params';
+import { setMuted } from '@/platform/audio';
 import { STRINGS } from '@/i18n/fr';
-import { obstacleModels } from '@/render/assetManifest';
+import { obstacleModels, photoModels } from '@/render/assetManifest';
 import { VIEW } from '@/render/layout';
 import { HANDS_MODEL, photographHands } from '@/render/PhoneHands';
+import { takePhotos } from '@/render/photos';
+import { PhotoStudio } from '@/render/PhotoStudio';
 import { LOST_PHONE_MODEL } from '@/render/street3d/PlayerFall';
 import { loadModels } from '@/render/street3d/models';
 import { getStage } from '@/render/street3d/Stage';
 import { sceneryModels } from '@/render/street3d/streetSets';
 import { UI_FONT } from '@/render/ui';
-import { REGISTRY, SCENES } from './keys';
+import { REGISTRY, SCENES, type GameSceneData } from './keys';
 
 /**
  * Démarrage : lit les paramètres de debug, valide le contenu, charge les modèles 3D.
@@ -54,11 +56,33 @@ export class BootScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const player = [HANDS_MODEL, LOST_PHONE_MODEL];
-    void loadModels([...obstacleModels(), ...sceneryModels(), ...player]).then(() => {
-      photographHands(this.textures);
-      if (city) this.scene.start(SCENES.game, { cityId: city, seed: params.seed ?? undefined });
+    const models = [...obstacleModels(), ...photoModels(), ...sceneryModels(), ...player];
+    void loadModels(models).then(() => {
+      this.photograph();
+      if (city) this.startIn(city, params);
       else this.scene.start(SCENES.menu);
     });
+  }
+
+  /** Démarrage direct dans une ville (?city=...), pour tester : sans tutoriel, sauf demande. */
+  private startIn(cityId: string, { seed, tutorial }: DebugParams): void {
+    const data: GameSceneData = { cityId, seed: seed ?? undefined, tutorial: tutorial ?? false };
+    this.scene.start(SCENES.game, data);
+  }
+
+  /** Les mains et les photos des amis. Si c'est impossible, le jeu s'en passe. */
+  private photograph(): void {
+    try {
+      const studio = new PhotoStudio();
+      photographHands(this.textures, studio);
+      takePhotos(this.textures, studio);
+      studio.close();
+    } catch (error) {
+      console.error(
+        'Les mains et les photos ne peuvent pas être dessinées sur cet appareil',
+        error,
+      );
+    }
   }
 
   private showError(error: unknown, title: string, lines: string[]): void {

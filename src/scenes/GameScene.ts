@@ -8,18 +8,25 @@ import { DebugOverlay } from '@/debug/DebugOverlay';
 import type { DebugParams } from '@/debug/params';
 import { GestureRecognizer, KEYBOARD_GESTURES } from '@/input/GestureRecognizer';
 import { STRINGS } from '@/i18n/fr';
+import { moodOf } from '@/music/mood';
+import { playMusic } from '@/music/player';
 import { vibrate } from '@/platform/haptics';
-import { playSfx, unlockAudio, type SfxName } from '@/platform/sfx';
+import { getSettings, isTutorialDone, markTutorialDone } from '@/platform/settings';
+import { playSfx, type SfxName } from '@/platform/sfx';
 import { Hud } from '@/render/Hud';
 import { PHONE, VIEW } from '@/render/layout';
 import { PhoneView } from '@/render/PhoneView';
 import { StreetView } from '@/render/StreetView';
-import { REGISTRY, SCENES, type GameOverData, type GameSceneData } from './keys';
+import { TutorialView } from '@/render/TutorialView';
+import { REGISTRY, SCENES, type GameOverData, type GameSceneData, type PauseData } from './keys';
 
 /** Pas de rattrapage au-delà de ce délai (onglet en arrière-plan, gros ralentissement). */
 const MAX_FRAME_MS = 100;
 /** Le temps de tomber et de tendre la main vers le téléphone, avant l'écran de fin. */
 const FALL_MS = 1700;
+/** L'appli passe en arrière-plan (HIDDEN), ou autre chose s'affiche par-dessus (BLUR). */
+const { HIDDEN, BLUR } = Phaser.Core.Events;
+const PAUSE_KEYS = ['Escape', 'KeyP'];
 
 /**
  * La scène de jeu fait le lien entre les trois mondes :
@@ -30,6 +37,7 @@ export class GameScene extends Phaser.Scene {
   private street!: StreetView;
   private phone!: PhoneView;
   private hud!: Hud;
+  private tutorial!: TutorialView;
   private debug?: DebugOverlay;
   private recognizer!: GestureRecognizer;
   private params!: DebugParams;
@@ -37,6 +45,8 @@ export class GameScene extends Phaser.Scene {
   private startDifficulty = 0;
   private god = false;
   private ending = false;
+  /** Temps affiché du compte à rebours, 0 quand la partie tourne. */
+  private beat = 0;
 
   constructor() {
     super(SCENES.game);
@@ -48,24 +58,30 @@ export class GameScene extends Phaser.Scene {
     const seed = data.seed ?? this.params.seed ?? randomSeed(Math.random);
     this.startDifficulty = this.params.start ?? data.startDifficulty ?? 0;
     this.god = this.params.god || (data.god ?? false);
+    const testing = this.god || this.startDifficulty > 0;
     this.sim = new Simulation(content, data.cityId, seed, GAME_CONFIG, {
       god: this.god,
       startDifficulty: this.startDifficulty,
+      tutorial: data.tutorial ?? this.params.tutorial ?? (!testing && !isTutorialDone()),
     });
     this.accumulator = 0;
     this.ending = false;
+    this.beat = 0;
 
     this.street = new StreetView(this, this.sim.city);
     this.phone = new PhoneView(this);
-    this.hud = new Hud(this);
+    this.hud = new Hud(this, () => this.pauseGame());
+    this.tutorial = new TutorialView(this, () => this.skipTutorial());
     this.debug = this.params.debug ? new DebugOverlay(this) : undefined;
     if (this.params.debug) console.info(`[debug] seed=${seed} city=${data.cityId}`);
 
+    this.applySettings();
     this.setupInput();
+    this.pauseInBackground();
   }
 
-  override update(time: number, delta: number): void {
-    const longPress = this.recognizer.update(time);
+  override update(_time: number, delta: number): void {
+    const longPress = this.recognizer.update(performance.now());
     if (longPress) this.onGesture(longPress);
 
     const dt = GAME_CONFIG.fixedDt;
@@ -75,29 +91,37 @@ export class GameScene extends Phaser.Scene {
       this.accumulator -= dt;
     }
 
-    this.street.update(this.sim.state, delta);
-    this.phone.update(this.sim.state, delta);
-    this.hud.update(this.sim.state, this.sim.multiplier);
+    const { state } = this.sim;
+    this.countDown(state.resumeIn);
+    this.street.update(state, delta);
+    this.phone.update(state, delta);
+    this.hud.update(state, this.sim.multiplier);
+    this.tutorial.update(state, delta);
     this.debug?.update(this.sim);
+    this.updateMusic();
 
-    if (this.sim.state.over && !this.ending) this.endGame();
+    if (state.over && !this.ending) this.endGame();
   }
 
   private setupInput(): void {
     this.recognizer = new GestureRecognizer(GAME_CONFIG.gestures);
-    const now = (): number => this.game.loop.time;
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      unlockAudio();
-      this.recognizer.pointerDown(p.id, p.x, p.y, now());
+    // Les gestes sont chronométrés à l'heure du toucher, pas à celle de l'image en cours : un tap
+    // reste un tap sur un téléphone qui rame.
+    type Pointer = Phaser.Input.Pointer;
+    this.input.on('pointerdown', (p: Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      // Un doigt posé sur un bouton (pause, passer) n'est pas un geste de jeu.
+      if (over.length === 0) this.recognizer.pointerDown(p.id, p.x, p.y, p.downTime);
     });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+    this.input.on('pointermove', (p: Pointer) => {
       if (!p.isDown) return;
-      const gesture = this.recognizer.pointerMove(p.id, p.x, p.y, now());
+      const gesture = this.recognizer.pointerMove(p.id, p.x, p.y, p.moveTime);
       if (gesture) this.onGesture(gesture);
     });
-    const release = (p: Phaser.Input.Pointer): void => {
-      const gesture = this.recognizer.pointerUp(p.id, p.x, p.y, now());
-      if (gesture) this.onGesture(gesture);
+    const release = (p: Pointer): void => {
+      const gesture = this.recognizer.pointerUp(p.id, p.x, p.y, p.upTime);
+      const key = gesture === 'tap' ? this.phone.keyAt(p.x, p.y) : undefined;
+      if (key !== undefined) this.typeKey(key);
+      else if (gesture) this.onGesture(gesture);
     };
     this.input.on('pointerup', release);
     this.input.on('pointerupoutside', release);
@@ -105,10 +129,9 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       if (event.repeat) return;
       const gesture = KEYBOARD_GESTURES[event.code];
-      if (gesture) {
-        unlockAudio();
-        this.onGesture(gesture);
-      }
+      if (gesture) this.onGesture(gesture);
+      else if (PAUSE_KEYS.includes(event.code)) this.pauseGame();
+      else if (/^\d$/.test(event.key)) this.typeKey(event.key);
     });
   }
 
@@ -118,9 +141,83 @@ export class GameScene extends Phaser.Scene {
     this.handleEvents(this.sim.step(0));
   }
 
+  /** Une touche du pavé pour recopier un code (ou du clavier de l'ordinateur). */
+  private typeKey(key: string): void {
+    const { notifications, phone } = this.sim.state;
+    if (!notifications[0]?.code || phone.position !== 'up') return;
+    this.sim.pressKey(key);
+    const events = this.sim.step(0);
+    const wrong = events.some((event) => event.type === 'answerProgress' && !event.correct);
+    this.phone.pressKey(key, !wrong);
+    this.handleEvents(events);
+  }
+
+  // ---------------------------------------------------------------- pause, réglages, tutoriel
+
+  /** Bouton, clavier, ou appli qui passe en arrière-plan. */
+  private pauseGame(): void {
+    if (this.sim.state.over || this.scene.isPaused()) return;
+    this.sim.pause();
+    this.updateMusic();
+    this.recognizer.cancel();
+    const { cityId } = this.sim.state;
+    const { startDifficulty, god } = this;
+    const data: PauseData = {
+      onResume: () => this.resumeGame(),
+      // Recommencer pendant le tutoriel le reprend au début.
+      replay: { cityId, startDifficulty, god, tutorial: this.sim.state.tutorial !== null },
+    };
+    this.scene.launch(SCENES.pause, data);
+    this.scene.pause();
+  }
+
+  private resumeGame(): void {
+    this.sim.resume();
+    this.applySettings();
+    this.scene.resume();
+  }
+
+  private pauseInBackground(): void {
+    const { events } = this.game;
+    // Avec ?debug=1, on doit pouvoir cliquer dans la console sans arrêter la partie.
+    const signals = this.params.debug ? [HIDDEN] : [HIDDEN, BLUR];
+    for (const signal of signals) events.on(signal, this.pauseGame, this);
+    this.events.once('shutdown', () => {
+      for (const signal of signals) events.off(signal, this.pauseGame, this);
+    });
+  }
+
+  private applySettings(): void {
+    const settings = getSettings();
+    this.street.setCalm(settings.calm);
+    this.phone.applySettings(settings);
+    this.hud.setLeftHanded(settings.leftHanded);
+    this.tutorial.setLeftHanded(settings.leftHanded);
+  }
+
+  private countDown(resumeIn: number): void {
+    const beat = Math.ceil(resumeIn / GAME_CONFIG.pause.beatSeconds);
+    if (beat === this.beat) return;
+    this.beat = beat;
+    this.hud.countdown(beat);
+    if (beat > 0) playSfx('tick');
+  }
+
+  /** L'air de la ville suit la partie : vitesse, téléphone, combo, stress, dernière vie. */
+  private updateMusic(): void {
+    playMusic(this.sim.state.cityId, moodOf(this.sim.state, this.sim.multiplier));
+  }
+
+  private skipTutorial(): void {
+    this.sim.skipTutorial();
+    this.handleEvents(this.sim.step(0));
+  }
+
+  // ---------------------------------------------------------------- feedback
+
   /** Feedback visuel, sonore et haptique. Aucune règle de jeu ici. */
   private handleEvents(events: GameEvent[]): void {
-    const cam = this.cameras.main;
+    const cx = VIEW.width / 2;
     const phoneTextY = PHONE.upTop - 60;
     for (const event of events) {
       switch (event.type) {
@@ -132,7 +229,7 @@ export class GameScene extends Phaser.Scene {
           playSfx('lane');
           break;
         case 'laneBlocked':
-          cam.shake(80, 0.004);
+          this.shake(80, 0.004);
           break;
         case 'notificationArrived':
           playSfx(`notif.${event.notification.def.category}` as SfxName);
@@ -141,48 +238,42 @@ export class GameScene extends Phaser.Scene {
         case 'notificationAnswered':
           this.phone.answered(event.notification, event.gesture, event.correct);
           playSfx(event.correct ? 'correct' : 'wrong');
-          if (event.correct)
-            this.hud.popup(`+${event.points}`, VIEW.width / 2, phoneTextY, '#34c759');
+          if (event.correct) this.hud.popup(`+${event.points}`, cx, phoneTextY, '#34c759');
           else vibrate('medium');
+          break;
+        case 'answerProgress':
+          this.phone.progress(event.notification, event.correct);
+          playSfx(event.correct ? 'key' : 'wrong');
+          if (!event.correct) vibrate('medium');
           break;
         case 'notificationExpired':
           this.phone.expired(event.notification);
           playSfx('expired');
           break;
         case 'notificationOverflow':
-          this.hud.popup('File pleine !', VIEW.width / 2, phoneTextY, '#ff9f0a');
+          this.hud.popup(STRINGS.stackFull, cx, phoneTextY, '#ff9f0a');
           break;
         case 'stressOverflow':
-          cam.flash(250, 255, 60, 60);
+          this.redFlash(250);
           vibrate('heavy');
           playSfx('collision');
-          this.hud.popup(STRINGS.phoneSmashed, VIEW.width / 2, VIEW.height / 2, '#ff3b30');
+          this.hud.popup(STRINGS.phoneSmashed, cx, VIEW.height / 2, '#ff3b30');
           break;
         case 'collision':
           this.street.flash(event.obstacle.uid);
-          cam.shake(250, 0.02);
-          cam.flash(150, 255, 0, 0);
+          this.shake(250, 0.02);
+          this.redFlash(150);
           vibrate('heavy');
           playSfx('collision');
-          this.hud.popup(
-            event.obstacle.def.label + ' !',
-            VIEW.width / 2,
-            VIEW.height * 0.45,
-            '#ff3b30',
-          );
+          this.hud.popup(`${event.obstacle.def.label} !`, cx, VIEW.height * 0.45, '#ff3b30');
           break;
         case 'nearMiss':
           playSfx('nearMiss');
-          this.hud.popup(
-            `${STRINGS.nearMiss} +${event.points}`,
-            VIEW.width / 2,
-            VIEW.height * 0.5,
-            '#ffd60a',
-          );
+          this.hud.popup(`${STRINGS.nearMiss} +${event.points}`, cx, VIEW.height * 0.5, '#ffd60a');
           break;
         case 'pickup':
           playSfx('pickup');
-          this.hud.popup(event.obstacle.def.label, VIEW.width / 2, VIEW.height * 0.5, '#34c759');
+          this.hud.popup(event.obstacle.def.label, cx, VIEW.height * 0.5, '#34c759');
           break;
         case 'lifeGained':
           this.hud.popup('+1 ♥', 120, 140, '#ff5a5f');
@@ -193,11 +284,32 @@ export class GameScene extends Phaser.Scene {
         case 'jumped':
           playSfx('jump');
           break;
+        case 'tutorialStepDone':
+          if (event.step.goal === 'avoid') {
+            playSfx('cheer');
+            this.hud.popup(Phaser.Math.RND.pick([...STRINGS.cheers]), cx, 430, '#34c759');
+          }
+          break;
+        case 'tutorialEnded':
+          markTutorialDone();
+          playSfx('pickup');
+          this.hud.popup(STRINGS.tutorialEnd, cx, VIEW.height * 0.5, '#ffd60a', 72);
+          break;
         case 'gameOver':
           playSfx('fall');
           break;
       }
     }
+  }
+
+  private shake(ms: number, intensity: number): void {
+    if (!getSettings().calm) this.cameras.main.shake(ms, intensity);
+  }
+
+  private redFlash(ms: number): void {
+    const cam = this.cameras.main;
+    cam.flashEffect.alpha = getSettings().calm ? 0.35 : 1;
+    cam.flash(ms, 255, 30, 30);
   }
 
   private endGame(): void {
@@ -209,8 +321,8 @@ export class GameScene extends Phaser.Scene {
       god: this.god,
       seed: s.seed,
       score: Math.floor(s.score),
-      distance: Math.floor(s.distance),
-      time: s.time,
+      distance: Math.floor(s.distance - s.runStart.distance),
+      time: s.time - s.runStart.time,
       stats: s.stats,
     };
     this.time.delayedCall(FALL_MS, () => this.scene.start(SCENES.gameOver, data));

@@ -34,6 +34,16 @@ export class Rng {
     return items[Math.floor(this.next() * items.length)] as T;
   }
 
+  /** Copie mélangée (Fisher-Yates). */
+  shuffle<T>(items: readonly T[]): T[] {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = this.int(0, i);
+      [out[i], out[j]] = [out[j] as T, out[i] as T];
+    }
+    return out;
+  }
+
   /** Tirage pondéré. */
   weighted<T>(items: readonly T[], weight: (item: T) => number): T {
     const total = items.reduce((sum, item) => sum + weight(item), 0);

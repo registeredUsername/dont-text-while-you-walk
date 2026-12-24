@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
+import { watchAudio } from '@/platform/audio';
 import { VIEW } from '@/render/layout';
 import { BootScene } from '@/scenes/BootScene';
 import { GameOverScene } from '@/scenes/GameOverScene';
 import { GameScene } from '@/scenes/GameScene';
 import { MenuScene } from '@/scenes/MenuScene';
+import { PauseScene } from '@/scenes/PauseScene';
+import { SettingsScene } from '@/scenes/SettingsScene';
 import './style.css';
+
+watchAudio();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -18,7 +23,10 @@ const game = new Phaser.Game({
     height: VIEW.height,
   },
   input: { activePointers: 2 },
-  scene: [BootScene, MenuScene, GameScene, GameOverScene],
+  // Bruitages et musique ont déjà leur contexte audio (src/platform/audio.ts) : un seul suffit.
+  audio: { noAudio: true },
+  // Dans cet ordre à l'écran : la pause se pose sur la partie.
+  scene: [BootScene, MenuScene, SettingsScene, GameScene, PauseScene, GameOverScene],
 });
 
 // Accès depuis la console du navigateur pour débugger : window.__game

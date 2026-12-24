@@ -2,38 +2,72 @@ import type Phaser from 'phaser';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameState } from '@/core/types';
 import { VIEW } from './layout';
+import { onTap, UI_FONT } from './ui';
 
-const FONT = 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif';
 const STYLE = {
-  fontFamily: FONT,
+  fontFamily: UI_FONT,
   fontSize: '34px',
   fontStyle: 'bold',
   color: '#ffffff',
   stroke: '#000000',
   strokeThickness: 6,
 };
+const MARGIN = 24;
+const STRESS_WIDTH = 200;
+/** Le dessin du bouton est discret, la zone à toucher est large. */
+const PAUSE = { size: 60, touch: 112 } as const;
 
-/** Vies, score, combo et jauge de stress, en haut de l'écran. */
+/** Vies, score, combo, jauge de stress et bouton de pause, en haut de l'écran. */
 export class Hud {
   private readonly lives: Phaser.GameObjects.Text;
   private readonly score: Phaser.GameObjects.Text;
   private readonly combo: Phaser.GameObjects.Text;
   private readonly stressBar: Phaser.GameObjects.Graphics;
+  private readonly pauseButton: Phaser.GameObjects.Container;
+  private readonly count: Phaser.GameObjects.Text;
+  private stressX: number = MARGIN;
 
-  constructor(private readonly scene: Phaser.Scene) {
-    this.lives = scene.add.text(24, 20, '', { ...STYLE, color: '#ff5a5f' }).setDepth(3000);
-    this.score = scene.add
-      .text(VIEW.width - 24, 20, '', STYLE)
-      .setOrigin(1, 0)
-      .setDepth(3000);
+  constructor(
+    private readonly scene: Phaser.Scene,
+    onPause: () => void,
+  ) {
+    this.lives = scene.add.text(0, 20, '', { ...STYLE, color: '#ff5a5f' }).setDepth(3000);
+    this.score = scene.add.text(0, 20, '', STYLE).setDepth(3000);
     this.combo = scene.add
-      .text(VIEW.width - 24, 62, '', { ...STYLE, fontSize: '28px', color: '#ffd60a' })
-      .setOrigin(1, 0)
+      .text(0, 62, '', { ...STYLE, fontSize: '28px', color: '#ffd60a' })
       .setDepth(3000);
     this.stressBar = scene.add.graphics().setDepth(3000);
+    this.pauseButton = this.createPauseButton(onPause);
+    this.count = scene.add
+      .text(VIEW.width / 2, VIEW.height * 0.42, '', {
+        ...STYLE,
+        fontSize: '220px',
+        strokeThickness: 18,
+      })
+      .setOrigin(0.5)
+      .setDepth(3200);
+    this.setLeftHanded(false);
+  }
+
+  /** Le bouton de pause passe du côté du pouce, les vies de l'autre. */
+  setLeftHanded(leftHanded: boolean): void {
+    const mirror = (x: number): number => (leftHanded ? VIEW.width - x : x);
+    const side = leftHanded ? 1 : 0;
+    const scoreX = VIEW.width - MARGIN - PAUSE.size - 20;
+    this.pauseButton.setX(mirror(VIEW.width - MARGIN - PAUSE.size / 2));
+    this.score.setX(mirror(scoreX)).setOrigin(1 - side, 0);
+    this.combo.setX(mirror(scoreX)).setOrigin(1 - side, 0);
+    this.lives.setX(mirror(MARGIN)).setOrigin(side, 0);
+    this.stressX = leftHanded ? VIEW.width - MARGIN - STRESS_WIDTH : MARGIN;
   }
 
   update(state: GameState, multiplier: number): void {
+    // Pendant le tutoriel, rien à compter : on ne montre qu'une chose à la fois.
+    const counting = state.tutorial === null;
+    for (const part of [this.lives, this.score, this.combo, this.stressBar]) {
+      part.setVisible(counting);
+    }
+    this.pauseButton.setVisible(!state.over);
     const max = GAME_CONFIG.player.maxLives;
     this.lives.setText(
       '♥'.repeat(Math.max(0, state.lives)) + '♡'.repeat(Math.max(0, max - state.lives)),
@@ -43,26 +77,24 @@ export class Hud {
     );
     this.score.setText(`${Math.floor(state.score)}`);
     this.combo.setText(multiplier > 1 ? `combo x${multiplier}` : '');
+    this.drawStress(Math.min(1, state.stress / GAME_CONFIG.stress.max));
+  }
 
-    const ratio = Math.min(1, state.stress / GAME_CONFIG.stress.max);
-    const g = this.stressBar;
-    g.clear();
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(24, 72, 200, 16, 8);
-    if (ratio > 0) {
-      g.fillStyle(ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a).fillRoundedRect(
-        24,
-        72,
-        Math.max(16, 200 * ratio),
-        16,
-        8,
-      );
-    }
+  /** « 3, 2, 1 » en grand avant de repartir. 0 : c'est reparti. */
+  countdown(beat: number): void {
+    this.count.setText(beat > 0 ? `${beat}` : '');
+    this.scene.tweens.add({
+      targets: this.count,
+      scale: { from: 1.25, to: 0.85 },
+      duration: GAME_CONFIG.pause.beatSeconds * 1000,
+      ease: 'Cubic.easeOut',
+    });
   }
 
   /** Texte qui monte et disparaît (points, « Ouf ! »...). */
-  popup(text: string, x: number, y: number, color = '#ffffff'): void {
+  popup(text: string, x: number, y: number, color = '#ffffff', size = 40): void {
     const label = this.scene.add
-      .text(x, y, text, { ...STYLE, fontSize: '40px', color })
+      .text(x, y, text, { ...STYLE, fontSize: `${size}px`, color })
       .setOrigin(0.5)
       .setDepth(3100);
     this.scene.tweens.add({
@@ -73,5 +105,29 @@ export class Hud {
       ease: 'Cubic.easeOut',
       onComplete: () => label.destroy(),
     });
+  }
+
+  private drawStress(ratio: number): void {
+    const g = this.stressBar;
+    g.clear();
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(this.stressX, 72, STRESS_WIDTH, 16, 8);
+    if (ratio > 0) {
+      g.fillStyle(ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a).fillRoundedRect(
+        this.stressX,
+        72,
+        Math.max(16, STRESS_WIDTH * ratio),
+        16,
+        8,
+      );
+    }
+  }
+
+  private createPauseButton(onPause: () => void): Phaser.GameObjects.Container {
+    const { size, touch } = PAUSE;
+    const zone = this.scene.add.zone(0, 0, touch, touch);
+    onTap(zone.setInteractive({ useHandCursor: true }), onPause);
+    const disc = this.scene.add.circle(0, 0, size / 2, 0x000000, 0.4);
+    const bars = [-9, 9].map((x) => this.scene.add.rectangle(x, 0, 8, 26, 0xffffff));
+    return this.scene.add.container(0, 50, [disc, ...bars, zone]).setDepth(3000);
   }
 }

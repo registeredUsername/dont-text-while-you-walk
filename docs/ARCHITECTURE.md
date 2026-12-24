@@ -21,22 +21,24 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
                        │        ├─ PhoneView, Hud   Phaser, canvas transparent du dessus
                        │        └─ StreetView       three.js, canvas du dessous
                        │
-                       └──► src/platform (vibrations, sons, sauvegarde)
+                       ├──► src/music (l'air de la ville, arrangé selon GameState)
+                       └──► src/platform (vibrations, bruitages, réglages, sauvegarde)
 ```
 
 ## Les couches
 
-| Dossier               | Rôle                                                                    | Dépend de Phaser ?    | Testé ?            |
-| --------------------- | ----------------------------------------------------------------------- | --------------------- | ------------------ |
-| `src/config`          | réglages globaux (`GAME_CONFIG`)                                        | non                   | indirectement      |
-| `src/content`         | schémas Zod, JSON, chargement et validation croisée                     | non                   | oui                |
-| `src/core`            | règles : `Simulation`, `Director`, `difficultyAt`, `Rng`                | **interdit**          | oui                |
-| `src/input`           | gestes à partir des pointeurs, raccourcis clavier                       | non                   | oui                |
-| `src/render`          | téléphone, HUD, manifeste d'assets, et `StreetView` qui dessine la rue  | oui                   | en partie          |
-| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chutes, modèles              | non (types seulement) | cadrage et modèles |
-| `src/scenes`          | écrans Phaser : Boot, Menu, Game, GameOver                              | oui                   | non                |
-| `src/platform`        | vibrations (Capacitor ou navigateur), sons placeholders, stockage local | non                   | non                |
-| `src/debug`           | paramètres d'URL, overlay                                               | partiel               | non                |
+| Dossier               | Rôle                                                                                | Dépend de Phaser ?    | Testé ?                |
+| --------------------- | ----------------------------------------------------------------------------------- | --------------------- | ---------------------- |
+| `src/config`          | réglages globaux (`GAME_CONFIG`)                                                    | non                   | indirectement          |
+| `src/content`         | schémas Zod, JSON, chargement et validation croisée                                 | non                   | oui                    |
+| `src/core`            | règles : `Simulation`, `Tutorial`, `Director`, `difficultyAt`, `Rng`                | **interdit**          | oui                    |
+| `src/input`           | gestes à partir des pointeurs, raccourcis clavier                                   | non                   | oui                    |
+| `src/render`          | téléphone, HUD, tutoriel, manifeste d'assets, et `StreetView` qui dessine la rue    | oui                   | en partie              |
+| `src/render/street3d` | scène three.js : caméra, décor, obstacles, chutes, modèles                          | non (types seulement) | cadrage et modèles     |
+| `src/scenes`          | écrans Phaser : Boot, Menu, Settings, Game, Pause, GameOver                         | oui                   | non                    |
+| `src/music`           | partitions, ambiance selon l'état de la partie, instruments synthétisés             | non                   | partitions et ambiance |
+| `src/platform`        | vibrations (Capacitor ou navigateur), contexte audio, bruitages, réglages, stockage | non                   | non                    |
+| `src/debug`           | paramètres d'URL, overlay                                                           | partiel               | non                    |
 
 ## Boucle de jeu
 
@@ -50,7 +52,32 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
 4. Les vues dessinent `sim.state`. Elles ne modifient jamais l'état.
 
 Un geste appelle `sim.handleGesture(g)` puis `sim.step(0)` pour récupérer immédiatement les
-événements qu'il a produits.
+événements qu'il a produits. Un tap sur une touche du pavé appelle `sim.pressKey(chiffre)` : la vue
+dit quelle touche est sous le doigt, le cœur dit si c'est la bonne.
+
+## Pause
+
+`sim.pause()` fige la partie : plus rien n'avance, les gestes sont ignorés. `sim.resume()` la relance
+après un compte à rebours (`GAME_CONFIG.pause`), le temps de se remettre en position. Une partie
+coupée par des pauses reste identique à la même partie jouée d'une traite.
+
+`GameScene` appelle `pause()` sur le bouton, sur Échap ou P, et quand l'app passe en arrière-plan ou
+perd le focus (événements `HIDDEN` et `BLUR` de Phaser). Avec `?debug=1`, la perte de focus est
+ignorée, pour pouvoir cliquer dans la console. La scène Phaser s'arrête en même temps, donc les
+animations aussi, et `PauseScene` se pose par-dessus. Son fond est opaque : on ne met pas en pause
+pour lire tranquillement ses notifications.
+
+## Tutoriel
+
+`src/core/Tutorial.ts` joue le scénario de `tutorial.json` avant la vraie partie. À chaque étape, un
+obstacle ou un message arrive, la rue ralentit puis s'arrête tant que le geste attendu n'est pas
+fait, et les autres gestes sont ignorés. On ne peut donc ni se cogner ni rester bloqué, ce que les
+tests vérifient avec des joueurs qui font n'importe quoi.
+
+Le geste n'est montré (`state.tutorial.prompt`) que quand le faire tout de suite suffit : l'obstacle
+est plus près que la durée d'un saut ou d'un accroupissement. Rien ne compte pendant le tutoriel. À
+la fin, `state.runStart` marque le début de la vraie partie et le hasard repart de la graine : même
+graine, avec ou sans tutoriel, même partie.
 
 ## La rue en 3D
 
@@ -77,8 +104,10 @@ ses pièces partent de leur côté, des morceaux giclent. Le joueur trébuche se
 En fin de partie, la caméra se couche et le téléphone file sur le trottoir : `GameScene` attend 1,7 s
 avant l'écran de fin. Les chutes avancent au temps réel, elles continuent quand la simulation s'arrête.
 
-**Mains.** Elles sont modélisées en 3D, puis photographiées une fois au démarrage avec la lumière de
-la rue (`src/render/PhoneHands.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
+**Mains et photos.** Les mains sont modélisées en 3D, puis photographiées une fois au démarrage avec
+la lumière de la rue (`PhotoStudio.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
+Les photos à liker sont prises au même moment, à partir des modèles de la rue (`PHOTO_MANIFEST`).
+En mode gaucher, les deux mains sont dessinées dans un repère retourné (`PhoneHands.ts`).
 
 | Fichier de `src/render/street3d` | Rôle                                                         |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -98,14 +127,45 @@ tronçons. `?debug=1` affiche les images par seconde.
 **Modèles.** Ils sont générés par les scripts de `assets/source/blender` et exportés dans
 `public/assets/models`. Mode d'emploi : [assets/source/blender](../assets/source/blender/README.md).
 
+## La musique
+
+Aucun fichier audio : `src/music` joue des partitions avec des instruments synthétisés (Web Audio).
+Chaque ville a son air, et c'est l'arrangement qui raconte la partie. `moodOf(state, multiplier)`
+(`mood.ts`) traduit l'état du jeu en ambiance, sans rien y changer :
+
+| Dans la partie            | Dans la musique                                                                |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| la vitesse augmente       | le tempo aussi                                                                 |
+| téléphone levé            | la rue s'étouffe, la même mélodie continue en sonnerie sur le téléphone        |
+| combo x2, x3, x5          | percussions, puis clarinette, puis étincelles                                  |
+| le stress monte           | un tic-tac s'installe, la mélodie tangue                                       |
+| dernière vie              | un cœur bat                                                                    |
+| pause, ou tutoriel arrêté | tout est étouffé                                                               |
+| chute finale              | l'orchestre s'arrête comme un disque qu'on freine, il ne reste que la sonnerie |
+
+| Fichier     | Rôle                                                                                |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `tunes.ts`  | les partitions, en texte : accords, mélodie, basse, percussions, tempo              |
+| `mood.ts`   | l'ambiance selon l'état de la partie                                                |
+| `Band.ts`   | les instruments, la « porte » qui étouffe la rue, l'écho des façades                |
+| `player.ts` | le lecteur : place les notes 0,2 s à l'avance, enchaîne les airs, freine à la chute |
+
+Les bruitages passent devant : `playSfx` baisse la musique un instant (`duckMusic`), parce que les
+notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audio
+(`src/platform/audio.ts`), ouvert au premier geste du joueur et suspendu en arrière-plan.
+
 ## Ajouter...
 
 - **Un obstacle, une notif, une ville** : [CONTENT_GUIDE.md](CONTENT_GUIDE.md), sans toucher au code.
 - **Un nouveau type de réponse** (sauter, s'arrêter) : ajouter la valeur dans `obstacleSchema.response`
   (`src/content/schemas.ts`), le geste dans `Simulation.handleGesture`, la règle dans
   `resolveObstacle`, puis un test.
-- **Un nouveau geste** (double tap, diagonale) : `GestureRecognizer` + `Gesture` dans
-  `src/core/types.ts` + `answerGestureSchema` + tests.
+- **Un nouveau geste** (diagonale) : `GestureRecognizer` + `gestureSchema` et `answerGestureSchema`
+  dans `src/content/schemas.ts` + tests.
+- **Une réponse faite de plusieurs gestes** : le double tap et le code ne sont pas des gestes, sinon
+  il faudrait attendre avant chaque tap de savoir si un second arrive. Le recognizer envoie des taps,
+  et `Simulation.answer` ou `pressKey` les juge selon ce que la notification attend. L'événement
+  `answerProgress` signale un pas vers la réponse.
 - **Un modèle 3D pour un obstacle** : écrire sa fonction dans `assets/source/blender/obstacles.py`,
   lancer `build.py`, puis passer l'entrée du manifeste en `model(...)`. `npm test` vérifie que sa
   forme respecte sa règle : un obstacle à sauter reste au ras du sol, un obstacle à esquiver ne
@@ -114,7 +174,13 @@ tronçons. `?debug=1` affiche les images par seconde.
   tournoyant.
 - **Un décor pour une ville** : une entrée dans `STREET_SETS` (`street3d/streetSets.ts`). Sans elle,
   la ville a des blocs gris à ses couleurs.
-- **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications.
+- **Un air pour une ville** : une entrée dans `TUNES` (`src/music/tunes.ts`). Sans elle, la ville
+  joue celui de Genève. `npm test` vérifie que les mesures sont complètes et que les notes tenues
+  vont avec leur accord.
+- **Un réglage du joueur** : un champ dans `Settings` (`src/platform/settings.ts`), son nom dans
+  `STRINGS.settings`, et une clé dans `src/scenes/settingsPanel.ts`.
+- **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications et les
+  `caption` du tutoriel.
 
 ## Choix assumés du prototype
 
