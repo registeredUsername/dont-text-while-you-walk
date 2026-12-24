@@ -32,6 +32,8 @@ const FLASH_MS = 320;
 /** Distance (u) sur laquelle un obstacle surgit à l'horizon, puis s'écarte une fois dépassé. */
 const APPEAR_UNITS = 8;
 const LEAVE_UNITS = 2;
+/** Longueur d'un véhicule qui double (m), par couloir de large. */
+const VEHICLE_METERS = 2.7;
 /** Bas de la vitre et de l'échafaudage (m) : au-dessus de cette hauteur, la caméra les toucherait. */
 const DUCK_CLEARANCE = 1.1;
 
@@ -124,6 +126,7 @@ export class ObstacleActors {
       seen.add(obstacle.uid);
       const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle);
       placeActor(actor, obstacle, sight, proj, deltaMs);
+      if (obstacle.def.moves === 'behind') steer(actor, obstacle, state.distance, proj);
       animate(actor, obstacle, state);
       warn(actor, obstacle, state.time);
       puff(actor, state.time);
@@ -293,11 +296,27 @@ function placeActor(
     actor.body.rotation.y = Math.PI + clamp((last - center) * 1.2, -0.9, 0.9);
   }
   actor.root.position.set(x, 0, -depthOf(d));
-  // Encore loin derrière, on ne le voit pas : la caméra regarde devant.
-  actor.body.visible = d > -10 || def.moves !== 'behind';
   actor.root.scale.setScalar(scale);
   actor.body.position.y = y;
   actor.body.rotation.z = tilt;
+}
+
+/** Un véhicule braque pour se rabattre, puis redresse. */
+function steer(
+  { body, root, def }: Actor,
+  obstacle: ObstacleInstance,
+  distance: number,
+  { cameraLane }: Projection,
+): void {
+  const now = sightingOf(obstacle, distance);
+  const next = sightingOf(obstacle, distance + 1);
+  const advance = (1 + next.ahead - now.ahead) * METERS_PER_UNIT;
+  body.rotation.y = -Math.atan2(next.side - now.side, advance);
+  // Il part de derrière la caméra. Si elle est dans sa file (rien ne l'a arrêté), on ne le montre
+  // qu'une fois passé, plutôt que de l'intérieur.
+  const front = -root.position.z;
+  const inside = Math.abs(root.position.x - cameraLane) < def.width / 2 + 0.1;
+  body.visible = front > (inside ? def.width * VEHICLE_METERS : 0);
 }
 
 /** Démarche de jouet : jambes et bras battent, le corps se dandine. Les bonus flottent. */
@@ -329,13 +348,14 @@ function animate(actor: Actor, obstacle: ObstacleInstance, { time, distance }: G
 }
 
 /** Les chevrons clignotent dans son couloir, du coup de klaxon jusqu'à ce qu'il passe. */
-function warn({ alert, root }: Actor, obstacle: ObstacleInstance, time: number): void {
+function warn({ alert, root, def }: Actor, obstacle: ObstacleInstance, time: number): void {
   if (!alert) return;
   alert.visible = !!obstacle.honked && !obstacle.resolved;
   if (!alert.visible) return;
   alert.position.set(0, 0, -root.position.z); // devant le joueur, pas à côté du véhicule
   alert.children.forEach((chevron, i) => {
-    chevron.scale.setScalar(0.75 + 0.35 * Math.max(0, Math.sin(time * 14 - i * 1.3)));
+    const size = 0.75 + 0.35 * Math.max(0, Math.sin(time * 14 - i * 1.3));
+    chevron.scale.set(size * def.width, 1, size);
   });
 }
 

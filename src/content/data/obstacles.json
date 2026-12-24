@@ -896,5 +896,176 @@
     "effect": {
       "score": 30
     }
+  },
+  {
+    "id": "tuktuk",
+    "label": "Tuk-tuk",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 22,
+    "assetKey": "obstacle.tuktuk",
+    "moves": "behind",
+    "warning": "Tut tut, derrière !"
+  },
+  {
+    "id": "fridge-scooter",
+    "label": "Livreur de frigo",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 26,
+    "assetKey": "obstacle.fridge-scooter",
+    "moves": "behind",
+    "warning": "Un frigo, derrière !"
+  },
+  {
+    "id": "wedding-car",
+    "label": "Voiture des mariés",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 24,
+    "assetKey": "obstacle.wedding-car",
+    "moves": "behind",
+    "warning": "Les mariés, derrière !"
+  },
+  {
+    "id": "bread-rider",
+    "label": "Livreur de pain",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 5,
+    "assetKey": "obstacle.bread-rider",
+    "warning": "Le pain arrive !"
+  },
+  {
+    "id": "tawla",
+    "label": "Partie de tawla",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.tawla",
+    "warning": "Partie en cours !"
+  },
+  {
+    "id": "orange-crates",
+    "label": "Cageots d'oranges",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.orange-crates",
+    "warning": "Les oranges !"
+  },
+  {
+    "id": "carpet-line",
+    "label": "Tapis qui sèchent",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.carpet-line",
+    "warning": "Les tapis !"
+  },
+  {
+    "id": "street-kerb",
+    "label": "Bordure de trottoir",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.street-kerb",
+    "warning": "La marche !"
+  },
+  {
+    "id": "juice-seller",
+    "label": "Vendeur de tamarin",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.juice-seller",
+    "warning": "« Tamarin glacé ! »"
+  },
+  {
+    "id": "tea-waiter",
+    "label": "Garçon et son plateau",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 4,
+    "assetKey": "obstacle.tea-waiter",
+    "warning": "Six thés, chauds !"
+  },
+  {
+    "id": "zaffa-drummer",
+    "label": "Tambour de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.zaffa-drummer",
+    "warning": "Doum, tak, tak !"
+  },
+  {
+    "id": "horn-player",
+    "label": "Trompette de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.horn-player",
+    "warning": "Taratata !"
+  },
+  {
+    "id": "lights-garland",
+    "label": "Guirlande de lanternes",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.lights-garland",
+    "warning": "Les lanternes !"
+  },
+  {
+    "id": "gift-pile",
+    "label": "Cadeaux de mariage",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.gift-pile",
+    "warning": "Les cadeaux !"
+  },
+  {
+    "id": "temple-cat",
+    "label": "Chat au collier doré",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "assetKey": "passage.temple-cat",
+    "damage": 0
+  },
+  {
+    "id": "scarab",
+    "label": "Scarabée doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.scarab",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "scarab-high",
+    "label": "Scarabée doré",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.scarab",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
   }
 ]

@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from '@/config/gameConfig';
-import { approachSpeed, sightingOf } from '@/core/motion';
+import { approachSpeed, isAlongside, sightingOf } from '@/core/motion';
 import { Rng } from '@/core/rng';
 import type { Simulation } from '@/core/Simulation';
 import type { GameEvent, ObstacleInstance } from '@/core/types';
@@ -35,6 +35,8 @@ export const AVERAGE: Skill = {
 
 /** Jusqu'où il anticipe (s). */
 const FORESIGHT = 2.4;
+/** Un véhicule est à côté de lui : il attend qu'il soit passé (s). */
+const ALONGSIDE = 0.35;
 
 /** Un joueur automatique. Il ne voit que l'état de la partie, et ne joue que par gestes. */
 export class Bot {
@@ -150,8 +152,10 @@ export class Bot {
   private danger(lane: number, at: number): number {
     const until = at + this.skill.reaction;
     return this.sim.state.obstacles.reduce((risk, o) => {
-      if (o.resolved || !this.sees(o) || o.def.response === 'duck' || !this.covers(o, lane))
-        return risk;
+      const passing = isAlongside(o, this.sim.state.distance);
+      if ((o.resolved && !passing) || !this.sees(o) || o.def.response === 'duck') return risk;
+      if (!this.covers(o, lane)) return risk;
+      if (passing) return at < ALONGSIDE ? risk + 10 : risk;
       const arrival = this.arrival(o);
       if (arrival < at - 0.04 || arrival > until + 0.04) return risk;
       if (o.def.kind === 'pickup') return risk - 0.3;

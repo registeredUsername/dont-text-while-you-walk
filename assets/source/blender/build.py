@@ -8,6 +8,8 @@ from toykit import export  # avant les modèles : charge Blender
 
 import arrivals
 import boosts
+import cairenes
+import cairo
 import cariocas
 import finals
 import geneva
@@ -25,11 +27,12 @@ import stadium
 import studio
 import tokyo
 import tokyoites
+import tomb
 
 OUT = Path(__file__).resolve().parents[3] / "public" / "assets" / "models"
-CITIES = (geneva, newyork, paris, tokyo, mumbai, rio)
-CROWDS = (obstacles, parisians, tokyoites, mumbaikars, cariocas, finals)
-SECRETS = (passages, pixels, studio, stadium)
+CITIES = (geneva, newyork, paris, tokyo, mumbai, rio, cairo)
+CROWDS = (obstacles, parisians, tokyoites, mumbaikars, cariocas, cairenes, finals)
+SECRETS = (passages, pixels, studio, stadium, tomb)
 MODULES = (*CROWDS, boosts, *SECRETS, arrivals, hands, *CITIES)
 MODELS = {name: make for module in MODULES for name, make in module.MODELS.items()}
 

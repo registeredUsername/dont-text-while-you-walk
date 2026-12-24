@@ -104,6 +104,18 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
       [4, 0.25, 0.05],
     ],
   },
+  // Un oud : des cordes doublées, pincées à la plume, et une caisse ronde.
+  oud: {
+    level: 0.064,
+    attack: 0.003,
+    wave: 'triangle',
+    partials: [
+      [0.997, 1, 0.6],
+      [1.003, 0.8, 0.5],
+      [2, 0.45, 0.28],
+      [3.01, 0.22, 0.12],
+    ],
+  },
   // Une puce de console, qui ne sait faire que « bip ».
   chip: { level: 0.021, attack: 0.002, wave: 'square', held: true, partials: [[1, 1, 0.03]] },
   chipBass: { level: 0.05, attack: 0.002, wave: 'triangle', held: true, partials: [[1, 1, 0.03]] },
@@ -145,8 +157,9 @@ const SKINS: Record<Skin, { from: number; to: number; soft: number } & Hit> = {
   kick: { from: 120, to: 46, soft: 1, level: 0.15, seconds: 0.13 },
   tabla: { from: 190, to: 128, soft: 2.3, level: 0.09, seconds: 0.2 },
   surdo: { from: 96, to: 62, soft: 1.25, level: 0.17, seconds: 0.26 },
+  darbuka: { from: 165, to: 92, soft: 3.4, level: 0.115, seconds: 0.15 },
 };
-type Skin = Extract<Drum, 'kick' | 'tabla' | 'surdo'>;
+type Skin = Extract<Drum, 'kick' | 'tabla' | 'surdo' | 'darbuka'>;
 const isSkin = (drum: Drum): drum is Skin => drum in SKINS;
 
 /** Percussions soufflées : filtre du bruit blanc (Hz), volume et durée (s). */

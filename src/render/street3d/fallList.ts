@@ -3,6 +3,7 @@ import type { Fall } from './falls';
 const GROCERIES = [0xe8b25a, 0x5fae57, 0xe2483d, 0xf58634];
 const HOLI = [0xe83e8c, 0x1fa39a, 0xf2c024, 0x7b4fb0, 0xf2662e, 0x3fa66b];
 const CARNIVAL = [0xe83e8c, 0xf2c024, 0x1fa39a, 0x7b4fb0, 0xf2662e, 0x3bb3e0];
+const PETALS = [0xf39bb0, 0xfbf8f1, 0xf9d3dc, 0xe83e8c];
 const LITTER = [0xfbf8f1, 0xd9a066, 0xffc93c, 0xbfd8e8];
 
 /** La chute de chaque obstacle, par clé d'asset. */
@@ -326,5 +327,75 @@ export const FALLS: Readonly<Record<string, Fall>> = {
     all: 'still',
     parts: { bits: 'gone' },
     debris: { colors: CARNIVAL, count: 90, size: 0.06 },
+  },
+  'obstacle.tuktuk': {
+    all: 'spun',
+    debris: { colors: [0xf2b632, 0xe83e8c, 0x2b2f3a], count: 26, size: 0.07 },
+  },
+  'obstacle.fridge-scooter': {
+    all: 'spun',
+    parts: { fridge: 'tossed', rider: 'thrown' },
+    debris: { colors: [0xdcebf0, 0x7fd3ec, ...GROCERIES], count: 40, size: 0.075 },
+  },
+  'obstacle.wedding-car': {
+    all: 'spun',
+    parts: { cans: 'gone' },
+    debris: { colors: PETALS, count: 60, size: 0.07 },
+  },
+  'obstacle.bread-rider': {
+    all: 'thrown',
+    parts: { bike: 'spun', tray: 'tossed' },
+    debris: { colors: [0xd9a564, 0xe8c27a, 0xc98a3e], count: 60, size: 0.1 },
+  },
+  'obstacle.tawla': {
+    all: 'flipped',
+    parts: { player_l: 'hopped', player_r: 'hopped', tea: 'gone' },
+    debris: { colors: [0xfbf8f1, 0x2b2f3a, 0x9e3f1f, 0xe0b676], count: 40, size: 0.055 },
+  },
+  'obstacle.orange-crates': {
+    all: 'flipped',
+    parts: { fruit: 'gone' },
+    debris: { colors: [0xf58634, 0xf79a45, 0xf2a21e], count: 44, size: 0.12 },
+  },
+  'obstacle.carpet-line': {
+    all: 'shaken',
+    parts: { rugs: 'dropped' },
+    debris: { colors: [0xe9d9b6, 0xd9c29a, 0xf7f0de], count: 44, size: 0.08 },
+  },
+  'obstacle.juice-seller': {
+    all: 'thrown',
+    parts: { jug: 'tossed' },
+    debris: { colors: [0x7a3a20, 0x9e4f28, 0xbfe3ea], count: 40, size: 0.065 },
+  },
+  'obstacle.tea-waiter': {
+    all: 'thrown',
+    parts: { tray: 'tossed' },
+    debris: { colors: [0xb5432a, 0x5b2a1e, 0x7fa84f, 0xfbf8f1], count: 26, size: 0.055 },
+  },
+  'obstacle.street-kerb': {
+    all: 'shaken',
+    parts: { flower: 'tossed' },
+    debris: { colors: [0xfbf8f1, 0x2b2f3a, 0xd9c9a8], count: 16, size: 0.07 },
+  },
+  'obstacle.zaffa-drummer': {
+    all: 'thrown',
+    power: 1.3,
+    parts: { drum: 'spun' },
+    debris: { colors: PETALS, count: 14, size: 0.06 },
+  },
+  'obstacle.horn-player': {
+    all: 'thrown',
+    parts: { horn: 'spun' },
+    debris: { colors: [0xf2c94c, 0xfbf8f1], count: 14, size: 0.06 },
+  },
+  'obstacle.lights-garland': {
+    all: 'shaken',
+    parts: { lights: 'dropped' },
+    debris: { colors: [0xffe08a, 0xf39bb0, 0x9ce8d4, 0xd9a53a], count: 36, size: 0.065 },
+  },
+  'obstacle.gift-pile': {
+    all: 'tossed',
+    parts: { bows: 'gone' },
+    debris: { colors: [0xe83e8c, 0x2fa6a0, 0xf2b632, 0x7b4fb0, 0xfbf8f1], count: 40, size: 0.09 },
   },
 };

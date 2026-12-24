@@ -109,6 +109,21 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.parade-float': model('parade-float', { width: 1.94, height: 2.3 }),
   'obstacle.carnival-banner': model('carnival-banner', { width: 3, height: 1, elevation: 1.44 }),
   'obstacle.confetti-heap': model('confetti-heap', { width: 2.85, height: 0.53 }),
+  // Le Caire et sa noce (assets/source/blender/cairenes.py). Les trois premiers arrivent de derrière.
+  'obstacle.tuktuk': model('tuktuk', { width: 0.95, height: 1.8 }),
+  'obstacle.fridge-scooter': model('fridge-scooter', { width: 0.7, height: 2.1 }),
+  'obstacle.wedding-car': model('wedding-car', { width: 1.9, height: 1.9 }),
+  'obstacle.bread-rider': model('bread-rider', { width: 1.92, height: 2.35 }),
+  'obstacle.tawla': model('tawla', { width: 1.95, height: 1.67 }),
+  'obstacle.orange-crates': model('orange-crates', { width: 1.86, height: 0.48 }),
+  'obstacle.carpet-line': model('carpet-line', { width: 3, height: 0.95, elevation: 1.4 }),
+  'obstacle.juice-seller': model('juice-seller', { width: 0.89, height: 1.86 }),
+  'obstacle.tea-waiter': model('tea-waiter', { width: 0.86, height: 1.75 }),
+  'obstacle.street-kerb': model('street-kerb', { width: 3, height: 0.44 }),
+  'obstacle.zaffa-drummer': model('zaffa-drummer', { width: 0.84, height: 1.83 }),
+  'obstacle.horn-player': model('horn-player', { width: 0.6, height: 1.83 }),
+  'obstacle.lights-garland': model('lights-garland', { width: 3, height: 1, elevation: 1.44 }),
+  'obstacle.gift-pile': model('gift-pile', { width: 1.82, height: 0.54 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -121,6 +136,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.qr-code': model('qr-code', { width: 0.94, height: 0.05 }, 'passages'),
   'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
   'passage.header-ball': model('header-ball', { width: 0.92, height: 2 }, 'passages'),
+  'passage.temple-cat': model('temple-cat', { width: 0.3, height: 0.71 }, 'passages'),
   'pickup.cloud-file': model(
     'cloud-file',
     { width: 0.57, height: 0.48, elevation: 0.8 },
@@ -147,6 +163,7 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     { width: 0.54, height: 0.54, elevation: 0.75 },
     'passages',
   ),
+  'pickup.scarab': model('scarab', { width: 0.7, height: 0.61, elevation: 0.72 }, 'passages'),
 };
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
@@ -171,6 +188,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.beach': arrival('beach'),
   'arrival.goal': arrival('goal'),
   'arrival.parade': arrival('parade'),
+  'arrival.tea': arrival('tea'),
+  'arrival.felucca': arrival('felucca'),
+  'arrival.wedding': arrival('wedding'),
 };
 
 /**
@@ -333,6 +353,26 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#e9e2d3',
     floor: '#d8cdb8',
     horizon: 0.2,
+  },
+  'photo.pyramids': {
+    model: 'assets/models/cairo/backdrop.glb',
+    from: [6, 34, 0],
+    at: [4, 58, -300],
+    fov: 27,
+    roll: -0.06,
+    wall: '#9fd0e8',
+    floor: '#5e9fb3',
+    horizon: 0.95,
+  },
+  'photo.cat': {
+    model: 'assets/models/passages/temple-cat.glb',
+    from: [0.42, 0.78, 1.05],
+    at: [0, 0.4, 0],
+    fov: 36,
+    roll: 0.08,
+    wall: '#f0c98a',
+    floor: '#c98f5a',
+    horizon: 0.7,
   },
   'photo.fuji': {
     model: 'assets/models/tokyo/backdrop.glb',

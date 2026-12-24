@@ -33,7 +33,7 @@ export const STRINGS = {
   },
   locked: 'verrouillé',
   unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
-  moreCities: "D'autres villes sont en chantier.",
+  moreCities: 'Le reste du monde arrive. À pied.',
   arrived: 'Arrivé !',
   /** Ce qui vient de s'ouvrir, annoncé au bilan. */
   news: {
@@ -111,7 +111,7 @@ export const STRINGS = {
     time: '1:07',
     battery: 'Batterie : 1 %',
     message: { sender: 'Maman', text: 'Écris-moi quand tu arrives.', color: '#e76f51' },
-    lines: ['Tiens.', 'Il y avait une ville, autour.'],
+    lines: ['Tiens.', 'Il y avait tout un monde, autour.'],
     title: 'Fin',
     summary: (distance: string, answered: string, grannies: number): string =>
       `${distance} de trottoir, ${answered} messages, ` +

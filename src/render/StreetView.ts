@@ -257,10 +257,14 @@ export class StreetView {
       const laneCenter =
         item.o.lane + item.o.def.width / 2 - GAME_CONFIG.lanes / 2 - this.cameraLane;
       const urgency = 1 - clamp(item.d / 30, 0, 1);
+      text.setText(`⚠ ${item.o.def.warning}`).setScale(0.85 + urgency * 0.25);
+      // Du côté du danger, mais en entier.
+      const reach = (VIEW.width - text.displayWidth) / 2 - 12;
       text
-        .setText(`⚠ ${item.o.def.warning}`)
-        .setPosition(VIEW.width / 2 + laneCenter * 200, phoneTop - 50 - i * 56)
-        .setScale(0.85 + urgency * 0.25)
+        .setPosition(
+          VIEW.width / 2 + clamp(laneCenter * 200, -reach, reach),
+          phoneTop - 50 - i * 56,
+        )
         .setAlpha(0.6 + 0.4 * Math.abs(Math.sin(state.time * (4 + urgency * 8))))
         .setVisible(true);
     });

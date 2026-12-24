@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import type { ObstacleDef } from '@/content/schemas';
-import { isCrossing, sightingOf } from '@/core/motion';
+import { isCrossing, PULL_OVER_ROOM, sightingOf } from '@/core/motion';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent, ObstacleInstance } from '@/core/types';
 import { content, DT, QUIET, raisePhone, run } from './helpers';
@@ -133,14 +133,61 @@ describe('ce qui arrive de derrière', () => {
     expect(sim.state.stats.collisions).toBe(1);
   });
 
-  it('une fois passé, il se rabat sur la chaussée et reste en vue', () => {
-    const sim = street(taxi);
-    const obstacle = sim.spawnObstacle('probe', 0, 30);
-    walkTo(sim, obstacle, -30);
-    const { ahead, side } = sightingOf(obstacle, sim.state.distance);
-    expect(ahead).toBeGreaterThan(10);
-    expect(obstacle.lane + side).toBeGreaterThan(3);
-    expect(sim.state.obstacles).toContain(obstacle);
+  it('blesse aussi qui se jette dessus pendant qu’il passe, une seule fois', () => {
+    const step = (ahead: number): Simulation => {
+      const sim = street(taxi);
+      const obstacle = sim.spawnObstacle('probe', 0, 30);
+      walkTo(sim, obstacle, ahead);
+      expect(sim.state.stats.collisions).toBe(0);
+      sim.handleGesture('swipeLeft');
+      run(sim, 3);
+      return sim;
+    };
+    expect(step(-3).state.stats.collisions).toBe(1);
+    expect(step(-14).state.stats.collisions).toBe(0); // il est loin devant
+  });
+
+  const vehicles = [...content.obstacles.values()].filter(({ moves }) => moves === 'behind');
+
+  it.each(vehicles)('$id attend d’être devant, puis se rabat sur la chaussée', (def) => {
+    for (let lane = 0; lane + def.width <= GAME_CONFIG.lanes; lane++) {
+      const obstacle = { uid: 1, def, lane, z: 100, resolved: true };
+      const at = (distance: number) => sightingOf(obstacle, distance);
+      let distance = 100;
+      while (at(distance).side === 0) distance += 0.5;
+      // Il part de derrière la caméra : tant qu'elle peut le toucher, il file droit.
+      expect(at(distance).ahead).toBeGreaterThanOrEqual(def.width * 7);
+      while (lane + at(distance).side < GAME_CONFIG.lanes) distance += 0.5;
+      expect(distance + at(distance).ahead - 100).toBeLessThan(PULL_OVER_ROOM);
+    }
+  });
+
+  it('ne roule sur personne : le directeur laisse sa route libre', () => {
+    const city = [...content.cities.values()].find(({ patterns }) =>
+      patterns.some(({ spawns }) => spawns.some(({ obstacle }) => obstacle === vehicles[0]!.id)),
+    )!;
+    let overtaken = 0;
+    for (const level of city.levels) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const sim = new Simulation(content, city.id, seed, GAME_CONFIG, { level, god: true });
+        while (!sim.state.arrived) {
+          for (const event of sim.step(DT)) if (event.type === 'honk') overtaken += 1;
+          const { obstacles, distance } = sim.state;
+          for (const vehicle of obstacles) {
+            if (vehicle.def.moves !== 'behind' || vehicle.z > distance) continue;
+            const { side, ahead } = sightingOf(vehicle, distance);
+            const left = vehicle.lane + side;
+            for (const { def, lane, z } of obstacles) {
+              if (def.moves === 'behind' || def.kind === 'pickup' || z < distance) continue;
+              const under = Math.abs(z - distance - ahead) < 1;
+              const beside = left >= lane + def.width || left + vehicle.def.width <= lane;
+              expect(under && !beside, `${vehicle.def.id} sur ${def.id}`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+    expect(overtaken).toBeGreaterThan(60);
   });
 });
 

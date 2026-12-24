@@ -2147,5 +2147,252 @@
     "ttl": 8,
     "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "ca-cousin-2",
+    "category": "social",
+    "sender": "Cousin du marié",
+    "texts": ["Tu ouvres le bal avec l'oncle. Il a 81 ans. Courage."],
+    "expected": "tap",
+    "hint": "tap : gloups",
+    "ttl": 7,
+    "points": 30,
+    "difficulty": 2
+  },
+  {
+    "id": "ca-tea",
+    "category": "social",
+    "sender": "Groupe Café",
+    "texts": [
+      "Avec combien de sucres ? Non, plus que ça.",
+      "On t'a commandé un thé. Et un autre, au cas où."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-route",
+    "category": "system",
+    "sender": "Itinéraire",
+    "texts": ["Arrivée dans 10 minutes. Depuis une heure.", "Dans 200 mètres, renoncez."],
+    "expected": "tap",
+    "hint": "tap : courage",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-horn",
+    "category": "system",
+    "sender": "Traducteur de klaxon",
+    "texts": [
+      "Un coup : bonjour. Deux coups : bonjour aussi.",
+      "Long, court, long : vive les mariés !"
+    ],
+    "expected": "tap",
+    "hint": "tap : tut",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-pyramids",
+    "category": "social",
+    "sender": "Jo",
+    "texts": [
+      "Elles sont juste là. À côté de la pizzeria.",
+      "4 500 ans. Et ma batterie tient 4 heures."
+    ],
+    "image": "photo.pyramids",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "ca-cat",
+    "category": "social",
+    "sender": "Sam",
+    "texts": [
+      "Il m'a adopté. Je n'ai pas eu le choix.",
+      "Il s'est retourné deux fois. Je crois qu'il attend."
+    ],
+    "image": "photo.cat",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "ca-koshary",
+    "category": "social",
+    "sender": "Groupe Midi",
+    "texts": [
+      "Pâtes, riz, lentilles ET pois chiches. Tu viens ?",
+      "Petit, moyen ou déraisonnable ? On commande."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-cousin",
+    "category": "social",
+    "sender": "Cousin du marié",
+    "texts": [
+      "Tu viens ce soir ? Tu es de la famille, maintenant.",
+      "On est 600. Il ne manque que toi."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ j'arrive",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "evening",
+    "followUps": [
+      {
+        "on": "right",
+        "send": "ca-cousin-2",
+        "after": 7
+      }
+    ]
+  },
+  {
+    "id": "ca-felucca",
+    "category": "social",
+    "sender": "La felouque",
+    "texts": [
+      "On part dès qu'il y a du vent. Ou demain.",
+      "Le vent est arrivé. Le capitaine, presque."
+    ],
+    "expected": "tap",
+    "hint": "tap : j'attends",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-mummy",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": [
+      "Assurance momie : couverture intégrale",
+      "Bandelettes : 3 pour 2, jusqu'à la fin des temps"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "ca-museum",
+    "category": "system",
+    "sender": "Audioguide",
+    "texts": [
+      "Vous êtes resté 4 heures dans la salle 1 sur 107",
+      "Vous avez fait « suivant » 212 fois. Tout va bien ?"
+    ],
+    "expected": "tap",
+    "hint": "tap : suivant",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-boss",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": [
+      "On t'entend mal. C'est un mariage, derrière ?",
+      "Tu es dehors ? Ton micro vient de klaxonner."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← couper",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "ca-mom",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Ne touche à rien de plus de mille ans !",
+      "Tu as bu assez d'eau ? Et ton téléphone ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "ca-taxi",
+    "category": "system",
+    "sender": "Taxi",
+    "texts": [
+      "Votre chauffeur arrive. Il est passé prendre le pain.",
+      "Votre chauffeur est à 9 minutes. À pied : 4."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← à pied",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "ca-tawla",
+    "category": "social",
+    "sender": "Club de tawla",
+    "texts": [
+      "C'est à toi de jouer. Depuis lundi.",
+      "Double six ! Tu l'as raté en lisant ce message."
+    ],
+    "expected": "tap",
+    "hint": "tap : je lance",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-glyphs",
+    "category": "system",
+    "sender": "Traduction",
+    "texts": [
+      "Hiéroglyphes détectés : œil, chat, oiseau, mdr",
+      "Traduit du pharaon : « Vu à 14 h 02 »"
+    ],
+    "expected": "tap",
+    "hint": "tap : ah",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "ca-weather",
+    "category": "system",
+    "sender": "Météo",
+    "texts": [
+      "Grand soleil. On a vu un nuage, en mars.",
+      "Vent de sable. Ton écran sera bientôt tout lisse."
+    ],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
   }
 ]

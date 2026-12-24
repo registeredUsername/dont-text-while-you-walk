@@ -21,8 +21,15 @@ const CROSSING = { slope: 0.07, wall: -1.1, kerb: 3.1 } as const;
 const HOP = 16;
 /** Allure du joueur (u/s) à laquelle un véhicule le rattrape exactement à sa vitesse. */
 const REFERENCE_SPEED = 18;
-/** Une fois passé, il se rabat sur la chaussée : distance d'attente, puis durée du virage (u). */
-const PULL_OVER = { after: 2, over: 9, lane: 3.7 } as const;
+/** Longueur d'un véhicule (u) par couloir de large. Sa position est celle de son pare-chocs avant. */
+const VEHICLE_LENGTH = 7.5;
+/**
+ * Une fois devant, avec toute sa longueur d'avance, il se rabat sur la chaussée : milieu de sa file (en
+ * couloirs), et distance prise sur le joueur pour chaque couloir traversé (u).
+ */
+const PULL_OVER = { center: 5.25, perLane: 3.2 } as const;
+/** Rue qu'il faut à un véhicule pour quitter le trottoir, au plus (u). */
+export const PULL_OVER_ROOM = 45;
 
 /** Vitesse à laquelle un obstacle vient à la rencontre du joueur (u/s). */
 export const approachSpeed = ({ moves, speed }: ObstacleDef): number =>
@@ -45,8 +52,10 @@ export function sightingOf(obstacle: ObstacleInstance, distance: number): Sighti
     }
     case 'behind': {
       const past = (-ahead * def.speed) / REFERENCE_SPEED;
-      const turn = Math.min(1, Math.max(0, (past - PULL_OVER.after) / PULL_OVER.over));
-      return { side: turn * (PULL_OVER.lane - lane), lift: 0, ahead: past };
+      const aside = PULL_OVER.center - def.width / 2 - lane;
+      const t = (past - lengthOf(def)) / (aside * PULL_OVER.perLane);
+      const turn = Math.min(1, Math.max(0, t));
+      return { side: turn * turn * (3 - 2 * turn) * aside, lift: 0, ahead: past };
     }
     default:
       return { side: 0, lift: 0, ahead };
@@ -59,3 +68,44 @@ export function isCrossing(obstacle: ObstacleInstance, distance: number): boolea
   const near = sightingOf(obstacle, distance).side;
   return near !== sightingOf(obstacle, distance + 0.5).side;
 }
+
+const lengthOf = ({ width }: ObstacleDef): number => width * VEHICLE_LENGTH;
+
+/** Un véhicule est-il à côté du joueur ? Se jeter dessus à ce moment-là fait mal aussi. */
+export function isAlongside(obstacle: ObstacleInstance, distance: number): boolean {
+  if (obstacle.def.moves !== 'behind') return false;
+  const { ahead } = sightingOf(obstacle, distance);
+  return ahead >= 0 && ahead < lengthOf(obstacle.def);
+}
+
+/** De quoi savoir par où passe un obstacle. */
+type Placed = Pick<ObstacleInstance, 'def' | 'lane' | 'z'>;
+
+/** Allure et position du joueur. */
+export interface PlayerMotion {
+  distance: number;
+  speed: number;
+}
+
+/**
+ * Vrai si ce véhicule, une fois devant le joueur, roulerait sur `other` avant d'avoir quitté le
+ * trottoir. Il ne freine pour personne : c'est au directeur de laisser sa route libre.
+ */
+export function runsOver(vehicle: Placed, other: Placed, player: PlayerMotion): boolean {
+  if (vehicle.def.moves !== 'behind' || other.def.moves === 'behind') return false;
+  const { width } = vehicle.def;
+  const length = lengthOf(vehicle.def);
+  for (let distance = vehicle.z - LOOK_BACK; ; distance += STRIDE) {
+    const { side, ahead } = sightingOf({ ...vehicle, uid: 0, resolved: false }, distance);
+    const left = vehicle.lane + side;
+    if (left >= other.lane + other.def.width) return false; // il est passé à droite pour de bon
+    const front = distance + ahead;
+    const seconds = (distance - player.distance) / player.speed;
+    const at = other.z - approachSpeed(other.def) * seconds;
+    if (left + width > other.lane && at > front - length && at < front + BUFFER) return true;
+  }
+}
+/** On le suit pas à pas (u), depuis qu'il entre dans l'image, avec un peu de vide devant lui. */
+const LOOK_BACK = 4;
+const STRIDE = 0.5;
+const BUFFER = 2;

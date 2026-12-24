@@ -138,4 +138,15 @@ export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
     glow: true,
     rain: false,
   },
+  pyramid: {
+    sky: '#3a2716',
+    fog: [26, 170],
+    sun: { color: 0xffd08a, intensity: 1.7, from: [1.5, 5, 4] },
+    air: { above: 0xffdfae, below: 0x7a4f2a, intensity: 1.5 },
+    lamp: 14,
+    tint: 0xffffff,
+    hands: 0xf0c891,
+    glow: true,
+    rain: false,
+  },
 };

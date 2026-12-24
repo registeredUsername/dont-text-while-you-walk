@@ -28,6 +28,8 @@ export interface ObstacleInstance {
   high?: boolean;
   /** Il arrive de derrière, et il a klaxonné. */
   honked?: boolean;
+  /** Le joueur est rentré dedans. */
+  hit?: boolean;
   /** Le chat d'un passage secret, quand il trotte devant le joueur. */
   leading?: boolean;
 }

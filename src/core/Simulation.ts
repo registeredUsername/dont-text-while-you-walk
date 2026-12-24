@@ -5,7 +5,7 @@ import type { BoostId, CityDef, NotificationDef, ObstacleDef, SmearKind } from '
 import { Conversations } from './Conversations';
 import { Director } from './Director';
 import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
-import { approachSpeed } from './motion';
+import { approachSpeed, isAlongside, PULL_OVER_ROOM } from './motion';
 import { BonusRun, Chase, Passage } from './Passage';
 import { Rng } from './rng';
 import { Tutorial, type TutorialStage } from './Tutorial';
@@ -282,6 +282,9 @@ export class Simulation implements TutorialStage {
       obstacle.z -= approachSpeed(obstacle.def) * dt;
       if (obstacle.def.moves === 'behind') this.honk(obstacle);
       if (!obstacle.resolved && obstacle.z <= s.distance) this.resolveObstacle(obstacle);
+      else if (!obstacle.hit && isAlongside(obstacle, s.distance) && !this.avoids(obstacle)) {
+        this.hit(obstacle);
+      }
     }
     if (this.passage && !this.bonus) this.explore(this.passage);
     s.obstacles = s.obstacles.filter((o) => o.z > s.distance - keptBehind(o.def));
@@ -419,7 +422,8 @@ export class Simulation implements TutorialStage {
       (z) => passage?.isClearedAt(z) ?? false,
     );
     for (const { def, lane, z } of planned) {
-      if (z <= this.lastObstacleAt) this.addObstacle(def, lane, z);
+      const room = def.moves === 'behind' ? PULL_OVER_ROOM : 0;
+      if (z <= this.lastObstacleAt - room) this.addObstacle(def, lane, z);
     }
     this.placeBoost(dt, horizon);
     if (!passage) return;
@@ -812,6 +816,7 @@ export class Simulation implements TutorialStage {
 
   private hit(obstacle: ObstacleInstance): void {
     const s = this.state;
+    obstacle.hit = true;
     if (s.boost?.id === 'scooter') {
       this.events.push({ type: 'swept', obstacle });
       return;
