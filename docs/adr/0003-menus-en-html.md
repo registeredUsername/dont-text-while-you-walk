@@ -29,6 +29,8 @@ défilent, du texte long et net, des boutons qu'un lecteur d'écran sait annonce
 - Texte net sur tous les écrans, défilement et boutons du navigateur, lecture d'écran possible.
 - Deux façons de dessiner : le téléphone existe en Phaser (`PhoneView`) et en HTML (`Phone`). Leurs
   mesures viennent toutes de `src/render/layout.ts`.
+- Phaser écoute les touchers de toute la page. Le calque les arrête (`src/ui/layer.ts`), sinon un
+  bouton HTML activerait aussi le bouton du jeu qui se trouve dessous.
 - `src/ui` n'est pas testé automatiquement. Ce qui se calcule reste dans `src/core`, avec ses tests.
 - À revoir si les pages se mettent à dépendre les unes des autres : un petit framework deviendrait
   alors rentable.
