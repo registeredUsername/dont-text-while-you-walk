@@ -33,6 +33,8 @@ export const STRINGS = {
   nearMiss: 'Ouf !',
   phoneSmashed: 'Trop de stress !',
   contentError: 'Erreur dans le contenu du jeu',
+  loading: 'Chargement de la rue…',
+  noWebgl: "Impossible d'afficher la rue en 3D sur cet appareil",
 } as const;
 
 /** Titre humoristique de fin de partie selon le style de jeu. */

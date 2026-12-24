@@ -45,8 +45,15 @@ export const EYE = {
   jumpApex: 0.9,
 } as const;
 
-/** Profondeur la plus proche dessinée (derrière le joueur), pour couvrir le bas de l'écran. */
-export const NEAR_DEPTH = -7;
+/**
+ * Rue 3D : latéralement 1 couloir = 1 m, en profondeur 1 u = 0,35 m. Ce rapport ne change pas le
+ * cadrage (voir street3d/camera.ts), seulement la profondeur apparente des objets : à 0,35, un
+ * piéton (4 u/s) marche à 1,4 m/s et le joueur trottine à 3,5 m/s.
+ */
+export const METERS_PER_UNIT = 0.35;
+
+/** Décalage (u) entre la position réelle d'un obstacle et l'endroit où il est dessiné. Réglable au ressenti. */
+export const OBSTACLE_VISUAL_OFFSET = 4;
 
 /**
  * Ligne d'horizon. Quand on lève le téléphone, on baisse la tête : l'horizon monte.

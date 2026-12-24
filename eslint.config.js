@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    // Le cœur du jeu doit rester indépendant du moteur : pas de Phaser, pas de DOM.
+    // Le cœur du jeu doit rester indépendant du moteur : pas de Phaser, pas de three.js, pas de DOM.
     files: ['src/core/**/*.ts', 'src/input/GestureRecognizer.ts'],
     rules: {
       'no-restricted-imports': [
@@ -31,6 +31,10 @@ export default tseslint.config(
             },
           ],
           patterns: [
+            {
+              group: ['three', 'three/*'],
+              message: 'src/core doit rester sans three.js (voir docs/ARCHITECTURE.md).',
+            },
             {
               group: ['@/scenes/*', '@/render/*', '@/platform/*'],
               message: "Le cœur ne dépend pas de l'affichage.",

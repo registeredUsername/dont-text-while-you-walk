@@ -3,11 +3,11 @@
   "name": "Genève",
   "description": "Les quais, le jet d'eau, peu de monde. Parfait pour apprendre.",
   "colors": {
-    "sky": "#8fb8de",
+    "sky": "#9ccbec",
     "skyline": "#5c6b7a",
-    "sidewalk": "#b9b4aa",
-    "road": "#6b6e73",
-    "laneLine": "#d8d3c8"
+    "sidewalk": "#d3cab9",
+    "road": "#7f8693",
+    "laneLine": "#fbf5e8"
   },
   "curve": {
     "rampSeconds": 150,
