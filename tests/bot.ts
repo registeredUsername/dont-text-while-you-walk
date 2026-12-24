@@ -1,8 +1,9 @@
 import { GAME_CONFIG } from '@/config/gameConfig';
 import { approachSpeed, isAlongside, sightingOf } from '@/core/motion';
 import { Rng } from '@/core/rng';
-import type { Simulation } from '@/core/Simulation';
+import { Simulation } from '@/core/Simulation';
 import type { GameEvent, ObstacleInstance } from '@/core/types';
+import { content } from './helpers';
 
 /** Ce qui distingue un bon joueur d'un débutant. */
 export interface Skill {
@@ -190,4 +191,17 @@ export class Bot {
     }
     return lane >= left && lane < left + o.def.width;
   }
+}
+
+/** Part des parties où ce joueur automatique arrive au bout du niveau. */
+export function arrivals(id: string, skill: Skill, seeds: number): number {
+  const level = content.levels.get(id)!;
+  const city = [...content.cities.values()].find(({ levels }) => levels.includes(level))!;
+  let arrived = 0;
+  for (let seed = 1; seed <= seeds; seed++) {
+    const sim = new Simulation(content, city.id, seed, GAME_CONFIG, { level });
+    new Bot(sim, skill, seed).play(300);
+    if (sim.state.arrived) arrived += 1;
+  }
+  return arrived / seeds;
 }
