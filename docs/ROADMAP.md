@@ -26,7 +26,8 @@ Premier objectif : savoir si le dilemme écran/rue est amusant, avec des carrés
 - [ ] Obstacles : vélo/trottinette rapide, feu rouge (arrêt ?)
 - [x] Réglages : son, musique, vibrations, mode gaucher, moins de secousses
 - [x] Musique contextuelle : un air par ville, qui suit la partie
-- [ ] Faire écouter la musique : volume face aux bruitages, airs, lassitude au bout de 10 parties
-- [ ] Mesurer la fluidité sur de vrais téléphones
+- [ ] Vérifier que la musique ne lasse pas au bout de 10 parties (son validé sur un Fairphone 4)
+- [x] Mesurer la fluidité sur un vrai téléphone : jamais sous 59 images/s sur un Fairphone 4
+- [ ] Tester sur un iPhone : fluidité et son
 - [ ] Partager le score de fin de partie
 - [ ] Analytics de playtest minimalistes (durée de partie, cause de mort), sans données personnelles
