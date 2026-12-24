@@ -87,7 +87,8 @@ export class PhoneHands {
       return [scene.add.image(x, 0, key).setOrigin(ox, oy)];
     };
     this.behind = part('arm', 0);
-    const grip = [...part('thumb', 0), ...part('fingers', PHONE.width)];
+    // Un peu en retrait, pour ne pas cacher le geste attendu, écrit à droite de la notification.
+    const grip = [...part('thumb', 0), ...part('fingers', PHONE.width + 16)];
     const pointer = part('pointer', 0);
     this.holding = [...this.behind, ...grip];
     this.front = [...grip, ...pointer];

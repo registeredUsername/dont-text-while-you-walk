@@ -9,6 +9,8 @@ export const LOST_PHONE_MODEL = 'assets/models/player/phone.glb';
 const STUMBLE_SECONDS = 0.65;
 /** À terre : hauteur des yeux (m) et inclinaison (rad). */
 const LYING = { eye: 0.32, roll: 1.25, horizon: VIEW.height * 0.44 } as const;
+/** Le temps que le téléphone du premier plan (PhoneView) sorte de l'écran (s). */
+const PHONE_LEAVES_AFTER = 0.15;
 /** Le téléphone s'arrête à cette distance (m) : hors de portée. */
 const OUT_OF_REACH = 1.9;
 
@@ -89,11 +91,11 @@ export class PlayerFall {
     view.horizon = lerp(view.horizon, LYING.horizon, fallen);
 
     // Le téléphone file devant en tournoyant, retombe sur sa tranche et vibre encore.
-    const flight = clamp((t - 0.05) / 0.75, 0, 1);
+    const flight = clamp((t - PHONE_LEAVES_AFTER) / 0.7, 0, 1);
     const ahead = 1 - (1 - flight) ** 2;
     const spin = (1 - flight) ** 1.5;
     const buzz = flight === 1 && (t * 2.2) % 1 < 0.45 ? 0.03 * sin(t * 95) : 0;
-    this.phone.visible = t > 0.05;
+    this.phone.visible = t > PHONE_LEAVES_AFTER;
     this.phone.position.set(
       view.cameraLane + 0.12 * side * flight,
       lerp(0.5, 0.3, flight) + 3 * flight * (1 - flight),

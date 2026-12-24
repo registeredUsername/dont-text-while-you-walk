@@ -153,7 +153,7 @@ export class PhoneView {
   /** Partie finie : le téléphone échappe au joueur (il réapparaît dans la rue, voir PlayerFall). */
   private letGo(dt: number): void {
     this.lostFor += dt;
-    const drop = 1400 * (this.lostFor / 0.4) ** 2;
+    const drop = 1400 * (this.lostFor / 0.28) ** 2;
     this.device.setPosition(0, drop).setRotation(-0.9 * this.lostFor);
     this.hands.reachOut(this.lostFor, drop, this.container);
   }
