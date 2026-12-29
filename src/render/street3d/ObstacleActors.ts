@@ -92,6 +92,8 @@ interface Actor {
   hops: Array<{ node: Object3D; from: number }>;
   /** Flammes (nœuds `flame`) : elles vacillent, et éclairent même la nuit. */
   flames: Object3D[];
+  /** Ce qui vibre (nœud `drill`) : un marteau-piqueur. */
+  drills: Array<{ node: Object3D; from: number }>;
   /** Les chevrons qui l'annoncent, s'il arrive de derrière. */
   alert?: Group;
   /** Le paquet d'un cadeau, son couvercle, et à quel point il est ouvert (0 à 1). */
@@ -136,6 +138,7 @@ export class ObstacleActors {
       puff(actor, state.time);
       flicker(actor, state.time);
       hop(actor, state.time);
+      hammer(actor, state.time);
       unwrap(actor, state.bonus?.open ? deltaMs / 1000 : 0);
     }
     for (const [uid, actor] of this.actors) {
@@ -238,6 +241,7 @@ export class ObstacleActors {
     const puffs = named('puff').map((node) => ({ node, from: node.position.clone() }));
     const hops = named('hop').map((node) => ({ node, from: node.position.y }));
     const flames = named('flame');
+    const drills = named('drill').map((node) => ({ node, from: node.position.y }));
     const shadow = layShadow(meshes);
     // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
@@ -258,6 +262,7 @@ export class ObstacleActors {
       puffs,
       hops,
       flames,
+      drills,
       alert,
       // La jauge était déjà pleine quand il est apparu : il attend grand ouvert.
       wrapping: box && { lid, from: lid?.position.y ?? 0, opened: bonus?.open ? 1 : 0 },
@@ -412,6 +417,15 @@ function unwrap({ body, wrapping }: Actor, seconds: number): void {
   const out = 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
   body.scale.setScalar(Math.max(0.001, out));
   body.position.y -= INSIDE * (1 - out);
+}
+
+/** Il travaille par à-coups : une longue rafale, une petite pause. */
+function hammer({ drills }: Actor, time: number): void {
+  const working = time % 1.7 < 1.35;
+  for (const { node, from } of drills) {
+    node.position.y = from + (working ? 0.028 * Math.abs(Math.sin(time * 58)) : 0);
+    node.rotation.z = working ? 0.025 * Math.sin(time * 71) : 0;
+  }
 }
 
 function flicker({ flames }: Actor, time: number): void {

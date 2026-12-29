@@ -42,7 +42,8 @@ const souvenir = (name: string): AssetEntry => model(name, TREASURE, 'souvenirs'
 export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.pedestrian': model('pedestrian', { width: 0.55, height: 1.75 }),
   'obstacle.granny': model('granny', { width: 0.6, height: 1.6 }),
-  'obstacle.lamppost': model('lamppost', { width: 0.4, height: 4 }),
+  'obstacle.jackhammer': model('jackhammer', { width: 0.95, height: 1.77 }),
+  'obstacle.menu-board': model('menu-board', { width: 0.68, height: 1.16 }),
   'obstacle.trash-bin': model('trash-bin', { width: 0.55, height: 1 }),
   'obstacle.double-stroller': model('double-stroller', { width: 1.7, height: 1.75 }),
   // À hauteur de tête : il faut se baisser.

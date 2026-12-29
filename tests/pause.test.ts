@@ -8,7 +8,7 @@ const resumeSeconds = GAME_CONFIG.pause.beats * GAME_CONFIG.pause.beatSeconds;
 describe('pause', () => {
   it("fige la partie et ignore les gestes jusqu'à la reprise", () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
-    sim.spawnObstacle('lamppost', 1, 5);
+    sim.spawnObstacle('trash-bin', 1, 5);
     sim.spawnNotification('spam-prize');
     run(sim, 0.2);
     sim.pause();

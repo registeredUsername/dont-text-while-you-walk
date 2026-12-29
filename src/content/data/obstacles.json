@@ -20,12 +20,21 @@
     "warning": "Cling ! (déambulateur)"
   },
   {
-    "id": "lamppost",
-    "label": "Lampadaire",
+    "id": "jackhammer",
+    "label": "Marteau-piqueur",
     "kind": "hazard",
     "response": "dodge",
     "width": 1,
-    "assetKey": "obstacle.lamppost"
+    "assetKey": "obstacle.jackhammer",
+    "warning": "Tacatacatac !"
+  },
+  {
+    "id": "menu-board",
+    "label": "Plat du jour",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.menu-board"
   },
   {
     "id": "trash-bin",

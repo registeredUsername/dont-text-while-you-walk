@@ -15,9 +15,14 @@ export const FALLS: Readonly<Record<string, Fall>> = {
     parts: { walker: 'tossed' },
     debris: { colors: GROCERIES, count: 12, size: 0.075 },
   },
-  'obstacle.lamppost': {
-    all: 'toppled',
-    debris: { colors: [0xffc93c, 0x2b2f3a], count: 10, size: 0.07 },
+  'obstacle.jackhammer': {
+    all: 'thrown',
+    parts: { drill: 'tossed', cone: 'tossed', rubble: 'gone', puff: 'gone' },
+    debris: { colors: [0x9a8f80, 0xc9bda9, 0x7d7366], count: 34, size: 0.08 },
+  },
+  'obstacle.menu-board': {
+    all: 'flipped',
+    debris: { colors: [0xfbf8f1, 0xffc93c, 0xe2483d], count: 16, size: 0.05 },
   },
   'obstacle.trash-bin': {
     all: 'tossed',

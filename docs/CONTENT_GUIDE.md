@@ -133,9 +133,9 @@ Dans une ville, `patterns` :
   "minDifficulty": 0.3,
   "weight": 1,
   "spawns": [
-    { "obstacle": "lamppost", "lane": 0, "dz": 0 },
+    { "obstacle": "jackhammer", "lane": 0, "dz": 0 },
     { "obstacle": "trash-bin", "lane": 2, "dz": 12 },
-    { "obstacle": "lamppost", "lane": "random", "dz": 24 }
+    { "obstacle": "menu-board", "lane": "random", "dz": 24 }
   ]
 }
 ```

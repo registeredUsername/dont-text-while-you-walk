@@ -31,11 +31,21 @@
       ]
     },
     {
-      "id": "lamppost",
-      "weight": 2,
+      "id": "roadworks",
+      "weight": 1.2,
       "spawns": [
         {
-          "obstacle": "lamppost",
+          "obstacle": "jackhammer",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "weight": 1,
+      "spawns": [
+        {
+          "obstacle": "menu-board",
           "lane": "random"
         }
       ]
@@ -90,7 +100,7 @@
       "minDifficulty": 0.3,
       "spawns": [
         {
-          "obstacle": "lamppost",
+          "obstacle": "jackhammer",
           "lane": 0,
           "dz": 0
         },
@@ -100,7 +110,7 @@
           "dz": 12
         },
         {
-          "obstacle": "lamppost",
+          "obstacle": "menu-board",
           "lane": 0,
           "dz": 24
         }

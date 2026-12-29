@@ -126,9 +126,9 @@ describe('validation', () => {
     cities[0]!.patterns.push({
       id: 'mur',
       spawns: [
-        { obstacle: 'lamppost', lane: 0 },
-        { obstacle: 'lamppost', lane: 1 },
-        { obstacle: 'lamppost', lane: 2 },
+        { obstacle: 'trash-bin', lane: 0 },
+        { obstacle: 'trash-bin', lane: 1 },
+        { obstacle: 'trash-bin', lane: 2 },
       ],
     });
     expect(() => parseContent({ ...RAW_CONTENT, cities })).toThrow(/les 3 couloirs sont bouchés/);
