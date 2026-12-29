@@ -82,6 +82,9 @@ export const STRINGS = {
     missing: (count: number): string => `Il en manquait ${count}`,
   },
   finale: 'Grand final',
+  /** La rue s'est vidée, le temps de recopier un code. Bien recopié, il remet le stress à zéro. */
+  lull: 'Voie libre',
+  calmed: 'Zéro stress',
   novelty: 'Nouveau',
   /** Sur l'écran du téléphone, quand il est couvert d'eau ou de couleur. */
   wipe: '← Essuie →',

@@ -46,6 +46,17 @@ export const GAME_CONFIG = {
     codeKeys: 6,
   },
 
+  /** L'accalmie : la rue se vide devant un code à recopier. */
+  lull: {
+    /** Le temps de le recopier (s). */
+    seconds: 6,
+    /** Un peu avant, les autres messages se taisent (s). */
+    hush: 1.5,
+    /** Quand y penser pour la première fois, puis après la précédente (s). */
+    first: [12, 26],
+    every: [28, 45],
+  },
+
   stress: {
     max: 10,
     /** Baisse de la jauge par seconde quand la file de notifs est vide. */

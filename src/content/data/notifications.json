@@ -216,10 +216,12 @@
     ],
     "expected": "code",
     "hint": "recopie le code",
-    "ttl": 10,
-    "points": 40,
-    "difficulty": 3,
-    "stressOnExpire": 2
+    "ttl": 8,
+    "points": 50,
+    "difficulty": 1,
+    "stressOnExpire": 2,
+    "stressOnWrong": 2,
+    "calms": true
   },
   {
     "id": "battery-low",
@@ -732,10 +734,12 @@
     "texts": ["Prouve que tu n'es pas un robot", "Mot de passe trop court. Trop long. Déjà pris."],
     "expected": "code",
     "hint": "recopie le code",
-    "ttl": 10,
-    "points": 40,
-    "difficulty": 3,
-    "stressOnExpire": 2
+    "ttl": 8,
+    "points": 50,
+    "difficulty": 1,
+    "stressOnExpire": 2,
+    "stressOnWrong": 2,
+    "calms": true
   },
   {
     "id": "bank-code",
@@ -747,10 +751,12 @@
     ],
     "expected": "code",
     "hint": "recopie le code",
-    "ttl": 10,
-    "points": 40,
-    "difficulty": 3,
-    "stressOnExpire": 2
+    "ttl": 8,
+    "points": 50,
+    "difficulty": 1,
+    "stressOnExpire": 2,
+    "stressOnWrong": 2,
+    "calms": true
   },
   {
     "id": "reminder",

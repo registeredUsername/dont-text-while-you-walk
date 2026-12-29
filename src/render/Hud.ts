@@ -14,6 +14,8 @@ const STYLE = {
 };
 const MARGIN = 24;
 const STRESS_WIDTH = 200;
+/** Une jauge qui se vide d'un coup : sa couleur, et le temps que ça prend (s). */
+const RELIEF = { color: 0x5ee6b0, seconds: 0.6 } as const;
 /** Le trajet d'un niveau : entre les vies et le score. */
 const TRIP = { x: 172, y: 40, width: 300, height: 14 } as const;
 /** Un boost ou un niveau bonus en cours : son nom, et le temps qu'il reste. */
@@ -33,6 +35,9 @@ export class Hud {
   private readonly pauseButton: Phaser.GameObjects.Container;
   private readonly count: Phaser.GameObjects.Text;
   private stressX: number = MARGIN;
+  /** Part de la jauge remplie, et ce qu'il reste à vider d'un coup. */
+  private stress = 0;
+  private relief = 0;
   private leftHanded = false;
 
   constructor(
@@ -76,7 +81,7 @@ export class Hud {
     this.stressX = leftHanded ? VIEW.width - MARGIN - STRESS_WIDTH : MARGIN;
   }
 
-  update(state: GameState, multiplier: number): void {
+  update(state: GameState, multiplier: number, deltaMs: number): void {
     // Pendant le tutoriel, rien à compter : on ne montre qu'une chose à la fois.
     const counting = state.tutorial === null;
     for (const part of [this.lives, this.score, this.combo, this.stressBar, this.trip]) {
@@ -93,7 +98,14 @@ export class Hud {
     );
     this.score.setText(`${Math.floor(state.score)}`);
     this.combo.setText(multiplier > 1 ? `combo x${multiplier}` : '');
+    this.relief = Math.max(0, this.relief - deltaMs / 1000 / RELIEF.seconds);
     this.drawStress(Math.min(1, state.stress / GAME_CONFIG.stress.max));
+  }
+
+  /** Tout le stress retombe : la jauge se vide sous les yeux du joueur. */
+  relieve(text: string): void {
+    this.relief = this.stress;
+    this.popup(text, this.stressX + STRESS_WIDTH / 2, 190, '#5ee6b0', 30);
   }
 
   /** Ce qui ne dure pas : `ratio` = part du temps qu'il reste. Sans argument, rien à montrer. */
@@ -140,17 +152,16 @@ export class Hud {
   }
 
   private drawStress(ratio: number): void {
-    const g = this.stressBar;
-    g.clear();
+    this.stress = ratio;
+    const g = this.stressBar.clear();
+    const bar = (part: number): number => Math.max(16, STRESS_WIDTH * part);
     g.fillStyle(0x000000, 0.35).fillRoundedRect(this.stressX, 72, STRESS_WIDTH, 16, 8);
+    if (this.relief > ratio) {
+      g.fillStyle(RELIEF.color).fillRoundedRect(this.stressX, 72, bar(this.relief), 16, 8);
+    }
     if (ratio > 0) {
-      g.fillStyle(ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a).fillRoundedRect(
-        this.stressX,
-        72,
-        Math.max(16, STRESS_WIDTH * ratio),
-        16,
-        8,
-      );
+      const color = ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a;
+      g.fillStyle(color).fillRoundedRect(this.stressX, 72, bar(ratio), 16, 8);
     }
   }
 

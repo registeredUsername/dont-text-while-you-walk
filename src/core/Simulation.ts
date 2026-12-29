@@ -132,6 +132,7 @@ export class Simulation implements TutorialStage {
       boost: null,
       smear: null,
       signal: 3,
+      lull: 0,
       bonus: null,
       finale: false,
       arrived: false,
@@ -188,7 +189,7 @@ export class Simulation implements TutorialStage {
 
   /**
    * Touche du pavé affiché sous un code à recopier. Un chiffre juste reste acquis, même si on
-   * baisse le téléphone entre-temps. Un chiffre faux efface tout, casse le combo et stresse.
+   * baisse le téléphone entre-temps. Un chiffre faux efface tout : c'est déjà bien assez puni.
    */
   pressKey(key: string): void {
     const s = this.state;
@@ -203,10 +204,6 @@ export class Simulation implements TutorialStage {
       return;
     }
     this.events.push({ type: 'answerProgress', notification: top, correct });
-    if (!correct) {
-      this.penalize(top.def.stressOnWrong);
-      this.checkStress();
-    }
   }
 
   // ---------------------------------------------------------------- pause et tutoriel
@@ -304,6 +301,7 @@ export class Simulation implements TutorialStage {
     // Notifications : arrivée, expiration, stress. En mode avion, tout attend.
     const quiet = s.boost?.id === 'airplane';
     if (!this.tutorial && !this.bonus && !quiet) this.receiveNotifications(dt, difficulty);
+    s.lull = this.bonus || quiet ? 0 : this.director.lullLeft(s.distance);
     this.updateNotifications(quiet ? 0 : dt);
     if (quiet) this.relax(dt);
     if (s.bonus) this.followBonus(s.bonus, dt);
@@ -366,7 +364,7 @@ export class Simulation implements TutorialStage {
 
   private followTrip(trip: Trip): void {
     const s = this.state;
-    if (s.bonus) return; // on n'avance pas dans le Cloud
+    if (s.bonus) return; // là-bas, on n'avance pas vers l'arrivée
     trip.progress = Math.min(1, (s.distance - s.runStart.distance) / trip.level.length);
     if (!s.finale && trip.level.finale && trip.progress >= trip.level.finale.from) {
       s.finale = true;
@@ -407,6 +405,7 @@ export class Simulation implements TutorialStage {
       this.rng,
       this.conversations,
       config.lanes,
+      config.lull,
       from + config.firstObstacleAt,
       config.firstNotificationAfter,
       finale,
@@ -460,7 +459,8 @@ export class Simulation implements TutorialStage {
     const { boosts = [] } = this.options;
     if (boosts.length === 0) return;
     this.boostIn -= dt;
-    if (this.boostIn > 0 || z >= this.lastObstacleAt || this.passage?.isClearedAt(z)) return;
+    if (this.boostIn > 0 || z >= this.lastObstacleAt) return;
+    if (this.passage?.isClearedAt(z) || this.director.isCalmAt(z)) return;
     const { min, max, clearance } = this.config.boostEvery;
     const lane = this.director.freeLaneAt(z, clearance, this.state.obstacles);
     if (lane === undefined) return; // la place est prise : on réessaie au pas suivant
@@ -657,7 +657,7 @@ export class Simulation implements TutorialStage {
 
   /** Sous la mousson, une rafale mouille l'écran de temps en temps. */
   private blow(dt: number): void {
-    if (this.tutorial || this.bonus) return;
+    if (this.tutorial || this.bonus || this.director.isHushedAt(this.state.distance)) return;
     this.gustIn -= dt;
     if (this.gustIn > 0) return;
     this.gustIn = this.rng.range(...(this.city.monsoon?.every ?? [Infinity, Infinity]));
@@ -807,6 +807,10 @@ export class Simulation implements TutorialStage {
       points = top.def.points * this.multiplier;
       s.score += points;
       s.stats.notificationsAnswered += 1;
+      if (top.def.calms && s.stress > 0) {
+        s.stress = 0;
+        this.events.push({ type: 'calmed' });
+      }
       const healEvery = this.config.healEveryPerfectNotifications;
       if (s.perfectStreak % healEvery === 0) this.gainLife();
     } else {
@@ -924,7 +928,9 @@ export class Simulation implements TutorialStage {
       this.checkStress();
       return null;
     }
-    const ttl = def.ttl * ttlScale;
+    // Le temps d'un code est celui de l'accalmie : la vitesse n'y change rien.
+    const isCode = def.expected === 'code';
+    const ttl = isCode ? def.ttl : def.ttl * ttlScale;
     const notification: NotificationInstance = {
       uid: this.nextUid++,
       def,
@@ -932,9 +938,11 @@ export class Simulation implements TutorialStage {
       ttl,
       remaining: ttl,
       tappedAt: -Infinity,
-      ...(def.expected === 'code' ? { code: this.drawCode() } : {}),
+      ...(isCode ? { code: this.drawCode() } : {}),
     };
-    s.notifications.push(notification);
+    // Un code n'attend pas derrière les autres. Mais on ne le glisse pas sous un doigt qui répond.
+    const rank = !isCode ? s.notifications.length : s.phone.position === 'down' ? 0 : 1;
+    s.notifications.splice(rank, 0, notification);
     this.events.push({ type: 'notificationArrived', notification });
     return notification;
   }
@@ -948,13 +956,20 @@ export class Simulation implements TutorialStage {
 
   /** Les suites d'abord, puis le hasard. */
   private receiveNotifications(dt: number, difficulty: DifficultySnapshot): void {
-    const room = this.state.notifications.length < this.config.phone.maxStack;
+    const { distance, notifications } = this.state;
+    const hushed = this.director.isHushedAt(distance);
+    const room = !hushed && notifications.length < this.config.phone.maxStack;
     const reply = this.conversations.tick(dt, room);
     if (reply) {
       this.pushNotification(reply, difficulty.ttlScale);
       this.director.skipNotification(difficulty);
     }
-    const incoming = this.director.tickNotifications(dt, difficulty);
+    const incoming = this.director.tickNotifications(
+      dt,
+      difficulty,
+      distance,
+      (from, to) => to > this.lastObstacleAt || (this.passage?.isBetween(from, to) ?? false),
+    );
     if (incoming) this.pushNotification(incoming, difficulty.ttlScale);
   }
 

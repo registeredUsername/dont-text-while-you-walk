@@ -54,6 +54,12 @@ export class Passage {
     return z > this.z - before && z < this.z + after;
   }
 
+  /** Se trouve-t-il, avec la rue vide autour, entre ces deux endroits ? */
+  isBetween(from: number, to: number): boolean {
+    const [before = 0, after = 0] = this.clear;
+    return to > this.z - before && from < this.z + after;
+  }
+
   /** Le joueur l'a-t-il laissé derrière lui ? */
   isPast(distance: number): boolean {
     return distance > this.z + (this.clear[1] ?? 0);

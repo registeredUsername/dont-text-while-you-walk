@@ -161,6 +161,8 @@ export const notificationSchema = z.object({
   difficulty: z.number().int().min(1).max(3),
   stressOnExpire: z.number().min(0).default(1),
   stressOnWrong: z.number().min(0).default(1),
+  /** Bien traité, il remet la jauge de stress à zéro. */
+  calms: z.boolean().default(false),
   /** Les suites : un autre message, qui dépend de la réponse du joueur. */
   followUps: z
     .array(

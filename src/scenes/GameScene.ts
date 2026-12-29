@@ -135,7 +135,7 @@ export class GameScene extends Phaser.Scene {
     this.countDown(state.resumeIn);
     this.street.update(state, delta);
     this.phone.update(state, delta);
-    this.hud.update(state, this.sim.multiplier);
+    this.hud.update(state, this.sim.multiplier, delta);
     this.hud.showTimer(this.timer());
     this.tutorial.update(state, delta);
     this.debug?.update(this.sim);
@@ -151,14 +151,14 @@ export class GameScene extends Phaser.Scene {
 
   /** Une jauge en haut de l'écran : celle des cadeaux d'un niveau bonus, ou le temps d'un boost. */
   private timer(): { label: string; color: number; ratio: number } | undefined {
-    const { boost, bonus } = this.sim.state;
+    const { boost, bonus, lull } = this.sim.state;
     if (bonus) {
       const { collected, goal, open, gift } = bonus;
       const filling = open ? STRINGS.bonus.choose : STRINGS.bonus.gauge(collected, goal);
       const label = gift?.label ?? filling;
       return { label, color: open ? 0x34c759 : 0xffc93c, ratio: collected / goal };
     }
-    if (!boost) return undefined;
+    if (!boost) return lull > 0 ? { label: STRINGS.lull, color: 0x5ee6b0, ratio: lull } : undefined;
     const { name } = STRINGS.boosts[boost.id];
     return { label: name, color: BOOST_COLORS[boost.id], ratio: boost.remaining / boost.total };
   }
@@ -360,6 +360,10 @@ export class GameScene extends Phaser.Scene {
           this.phone.progress(event.notification, event.correct);
           playSfx(event.correct ? 'key' : 'wrong');
           if (!event.correct) vibrate('medium');
+          break;
+        case 'calmed':
+          this.hud.relieve(STRINGS.calmed);
+          playSfx('calm');
           break;
         case 'notificationExpired':
           this.phone.expired(event.notification);

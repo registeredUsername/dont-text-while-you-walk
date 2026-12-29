@@ -1,3 +1,4 @@
+import type { GameConfig } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
 import { SIMULTANEOUS_DZ } from '@/content/schemas';
 import type { CityDef, NotificationDef, ObstacleDef, PatternDef } from '@/content/schemas';
@@ -13,16 +14,37 @@ export interface PlannedObstacle {
   z: number;
 }
 
+/** Une accalmie : un bout de rue vide, et le code qui y attend le joueur. Positions en u. */
+interface Lull {
+  code: NotificationDef;
+  /** Les autres messages se taisent. */
+  hush: number;
+  /** Plus rien ne croise le joueur entre ces deux endroits. */
+  from: number;
+  to: number;
+  sent: boolean;
+}
+
+/** Il doit rester au moins cette part de l'accalmie pour que le code vaille la peine d'arriver. */
+const LULL_LEFT = 0.7;
+
 /**
  * Le « directeur » décide quoi faire apparaître et quand, en fonction de la difficulté.
  * Il assemble des patterns écrits à la main (JSON) plutôt que du hasard pur, et garantit
  * qu'il reste toujours un couloir libre.
+ *
+ * Un message demande plus qu'un geste : le code à recopier. On ne peut pas esquiver téléphone levé,
+ * alors il a son propre minuteur, et une accalmie : il n'arrive qu'une fois le dernier obstacle passé,
+ * et la rue reste vide le temps de le recopier.
  */
 export class Director {
   /** Position (z absolu) du prochain pattern. */
   nextPatternZ: number;
   /** Secondes avant la prochaine notification. */
   notificationTimer: number;
+  private lull: Lull | undefined;
+  /** Secondes avant de préparer la prochaine accalmie. */
+  private untilLull: number;
 
   constructor(
     private readonly content: GameContent,
@@ -30,6 +52,7 @@ export class Director {
     private readonly rng: Rng,
     private readonly conversations: Conversations,
     private readonly lanes: number,
+    private readonly lullConfig: GameConfig['lull'],
     firstObstacleAt: number,
     firstNotificationAfter: number,
     /** Le grand final d'un niveau : à partir d'ici (u), ces patterns remplacent ceux de la ville. */
@@ -37,12 +60,34 @@ export class Director {
   ) {
     this.nextPatternZ = firstObstacleAt;
     this.notificationTimer = firstNotificationAfter;
+    this.untilLull = firstNotificationAfter + this.draw(lullConfig.first);
   }
 
   /** Le joueur s'est absenté (niveau bonus) : la rue reprend `walked` plus loin, libre au début. */
   shift(walked: number, resumeAt: number): void {
     this.nextPatternZ = Math.max(this.nextPatternZ + walked, resumeAt);
     if (this.finale) this.finale.z += walked;
+    if (this.lull) {
+      this.lull.hush += walked;
+      this.lull.from += walked;
+      this.lull.to += walked;
+    }
+  }
+
+  /** Un code arrive, ou le joueur le recopie : le reste attend. */
+  isHushedAt(distance: number): boolean {
+    return this.lull !== undefined && distance >= this.lull.hush;
+  }
+
+  /** Part de l'accalmie qu'il reste, de 1 à 0. Tant que le code n'est pas là, elle n'a pas commencé. */
+  lullLeft(distance: number): number {
+    const { lull } = this;
+    return lull?.sent ? Math.max(0, (lull.to - distance) / (lull.to - lull.from)) : 0;
+  }
+
+  /** La rue doit-elle rester vide à cet endroit, pour un code ? */
+  isCalmAt(z: number): boolean {
+    return this.lull !== undefined && z > this.lull.from && z < this.lull.to;
   }
 
   /**
@@ -81,10 +126,11 @@ export class Director {
       const length = Math.max(0, ...pattern.spawns.map((s) => s.dz));
       this.nextPatternZ += shift + length + difficulty.patternGap * this.rng.range(0.85, 1.25);
     }
+    const isClear = (z: number): boolean => keepClear(z) || this.isCalmAt(z);
     return planned.filter((o) => {
       const at = meetingPoint(o, player);
       // Un véhicule traverse aussi ce qui suit.
-      return !keepClear(at) && !(o.def.moves === 'behind' && keepClear(at + PULL_OVER_ROOM));
+      return !isClear(at) && !(o.def.moves === 'behind' && isClear(at + PULL_OVER_ROOM));
     });
   }
 
@@ -100,15 +146,72 @@ export class Director {
     return lanes.length > 0 ? this.rng.pick(lanes) : undefined;
   }
 
-  /** Avance le minuteur des notifications. Renvoie une notification à envoyer, ou null. */
-  tickNotifications(dt: number, difficulty: DifficultySnapshot): NotificationDef | null {
+  /**
+   * Avance le minuteur des notifications. Renvoie une notification à envoyer, ou null. `isTaken` : ce
+   * bout de rue a déjà un rôle, on ne peut pas y faire le vide.
+   */
+  tickNotifications(
+    dt: number,
+    difficulty: DifficultySnapshot,
+    distance: number,
+    isTaken: (from: number, to: number) => boolean = () => false,
+  ): NotificationDef | null {
+    if (this.lull) {
+      const code = this.followLull(this.lull, distance);
+      if (code || this.isHushedAt(distance)) return code;
+    } else {
+      this.untilLull -= dt;
+      if (this.untilLull <= 0) this.planLull(difficulty, isTaken);
+    }
     this.notificationTimer -= dt;
     if (this.notificationTimer > 0) return null;
     this.notificationTimer = difficulty.notificationInterval * this.rng.range(0.7, 1.3);
-    const eligible = this.city.notifications
-      .map((id) => this.content.notifications.get(id))
-      .filter((n): n is NotificationDef => !!n && n.difficulty <= difficulty.level);
+    const eligible = this.messages(difficulty).filter(({ expected }) => expected !== 'code');
     return eligible.length > 0 ? this.conversations.pick(eligible) : null;
+  }
+
+  /** Les messages que cette ville peut envoyer à ce stade. */
+  private messages({ level }: DifficultySnapshot): NotificationDef[] {
+    return this.city.notifications
+      .map((id) => this.content.notifications.get(id))
+      .filter((n): n is NotificationDef => !!n && n.difficulty <= level);
+  }
+
+  /** Choisit un code, et l'endroit où la rue se videra pour lui. Si la place est prise, plus tard. */
+  private planLull(
+    difficulty: DifficultySnapshot,
+    isTaken: (from: number, to: number) => boolean,
+  ): void {
+    const codes = this.messages(difficulty).filter(({ expected }) => expected === 'code');
+    if (codes.length === 0) return;
+    const { seconds, hush } = this.lullConfig;
+    const { speed, patternGap } = difficulty;
+    // Rien n'est encore posé au-delà du prochain pattern : c'est là qu'on peut faire le vide.
+    const from = this.nextPatternZ - patternGap / 2;
+    const to = from + seconds * speed;
+    if (to > (this.finale?.z ?? Infinity) || isTaken(from, to)) return;
+    const code = this.conversations.pick(codes);
+    this.lull = { code, hush: from - hush * speed, from, to, sent: false };
+    this.nextPatternZ = to;
+  }
+
+  /** Le code arrive quand la rue est vide. Après, tout reprend. */
+  private followLull(lull: Lull, distance: number): NotificationDef | null {
+    const { code, from, to, sent } = lull;
+    if (distance < from) return null;
+    // En mode avion, le joueur a pu passer sans rien recevoir : trop tard pour ce code.
+    const missed = !sent && to - distance < LULL_LEFT * (to - from);
+    if (missed || distance >= to) {
+      this.lull = undefined;
+      this.untilLull = this.draw(this.lullConfig.every);
+      return null;
+    }
+    lull.sent = true;
+    return sent ? null : code;
+  }
+
+  private draw([min = 0, max = 0]: readonly number[]): number {
+    return this.rng.range(min, max);
   }
 
   /** Une suite vient d'arriver : elle prend la place du prochain message au hasard. */

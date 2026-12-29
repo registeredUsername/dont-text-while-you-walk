@@ -162,6 +162,8 @@ export interface GameState {
   smear: SmearKind | null;
   /** Barres de réseau, de 0 à 3. Elles baissent à l'approche d'un passage secret. */
   signal: number;
+  /** La rue s'est vidée pour un code : part du temps qu'il reste, de 1 à 0. 0 le reste du temps. */
+  lull: number;
   /** Dans un niveau bonus : pas de réseau, pas de danger. */
   bonus: BonusState | null;
   /** Le grand final du trajet a commencé. */
@@ -197,6 +199,8 @@ export type GameEvent =
     }
   /** Un pas vers la réponse : premier tap d'un « j'aime », chiffre juste ou faux d'un code. */
   | { type: 'answerProgress'; notification: NotificationInstance; correct: boolean }
+  /** Le stress retombe d'un coup. */
+  | { type: 'calmed' }
   | { type: 'notificationExpired'; notification: NotificationInstance }
   | { type: 'notificationOverflow' }
   | { type: 'stressOverflow' }

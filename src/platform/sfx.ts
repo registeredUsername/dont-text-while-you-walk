@@ -42,7 +42,8 @@ export type SfxName =
   | 'splat'
   | 'wipe'
   | 'drum'
-  | 'meow';
+  | 'meow'
+  | 'calm';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -186,6 +187,7 @@ const SOUNDS: Record<SfxName, Note[]> = {
     [640, 0.1, 'triangle', 960],
     [960, 0.24, 'triangle', 540],
   ],
+  calm: [[1760, 0.45, 'sine', 587]],
 };
 
 /** Ces sons doivent s'entendre : la musique s'efface un instant derrière eux. */
