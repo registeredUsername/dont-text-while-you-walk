@@ -36,6 +36,8 @@ export const GAME_CONFIG = {
     duckSeconds: 0.8,
     /** Durée d'un saut (s). On est protégé des obstacles « jump » pendant tout le saut. */
     jumpSeconds: 0.7,
+    /** Un tap juste avant de retomber compte pour le saut suivant (s). */
+    jumpBuffer: 0.2,
   },
 
   answers: {
@@ -103,9 +105,9 @@ export const GAME_CONFIG = {
     every: [1300, 1800],
     /**
      * La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. Plus
-     * longtemps s'il faut danser, ou suivre quelqu'un.
+     * longtemps s'il faut danser, suivre quelqu'un, ou prendre son élan.
      */
-    clear: { usual: [20, 26], dance: [20, 40], follow: [20, 112] },
+    clear: { usual: [20, 26], dance: [20, 40], follow: [20, 112], land: [38, 26] },
     /** Distances (u) où le réseau perd une barre. */
     signal: [320, 210, 110],
     /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */

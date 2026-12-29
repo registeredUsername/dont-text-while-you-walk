@@ -1278,5 +1278,280 @@
     "effect": {
       "souvenir": true
     }
+  },
+  {
+    "id": "crater",
+    "label": "Cratère",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "length": 7,
+    "assetKey": "obstacle.crater",
+    "warning": "Un trou !"
+  },
+  {
+    "id": "crevasse",
+    "label": "Crevasse",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "length": 11,
+    "assetKey": "obstacle.crevasse",
+    "warning": "Une crevasse !"
+  },
+  {
+    "id": "moonwalker",
+    "label": "Moonwalker",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.moonwalker",
+    "warning": "Il recule, et il danse !"
+  },
+  {
+    "id": "flag-planter",
+    "label": "Planteur de drapeau",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.flag-planter",
+    "warning": "Un drapeau de plus !"
+  },
+  {
+    "id": "rover",
+    "label": "Rover",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 1,
+    "assetKey": "obstacle.rover",
+    "warning": "Bip. Caillou. Bip."
+  },
+  {
+    "id": "air-hose",
+    "label": "Tuyau d'air",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.air-hose",
+    "warning": "Son tuyau d'air !"
+  },
+  {
+    "id": "moon-rocks",
+    "label": "Échantillons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.moon-rocks",
+    "warning": "Des cailloux !"
+  },
+  {
+    "id": "air-seller",
+    "label": "Vendeur d'air",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.air-seller",
+    "warning": "« Air des Alpes ! »"
+  },
+  {
+    "id": "satellite",
+    "label": "Satellite",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.satellite",
+    "warning": "Un satellite !"
+  },
+  {
+    "id": "space-laundry",
+    "label": "Scaphandres qui sèchent",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.space-laundry",
+    "warning": "La lessive !"
+  },
+  {
+    "id": "martian",
+    "label": "Touriste martien",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.martian",
+    "moves": "crosses",
+    "warning": "Il prend des photos !"
+  },
+  {
+    "id": "meteor",
+    "label": "Météorite",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.meteor",
+    "moves": "bounces",
+    "warning": "Météorite !"
+  },
+  {
+    "id": "honeymoon-buggy",
+    "label": "Jeunes mariés",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 24,
+    "assetKey": "obstacle.honeymoon-buggy",
+    "moves": "behind",
+    "silent": true,
+    "warning": "Les mariés, derrière !"
+  },
+  {
+    "id": "space-granny",
+    "label": "Grand-mère",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 1,
+    "assetKey": "obstacle.space-granny",
+    "warning": "Cling ! (elle aussi)"
+  },
+  {
+    "id": "space-selfie",
+    "label": "Touriste selfie",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.space-selfie",
+    "warning": "« Cheese ! », encore !"
+  },
+  {
+    "id": "space-baguette",
+    "label": "Monsieur aux baguettes",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.space-baguette",
+    "warning": "Attention, pain !"
+  },
+  {
+    "id": "space-yukata",
+    "label": "Passante en yukata",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.space-yukata",
+    "moves": "crosses",
+    "warning": "Ça traverse, ici aussi !"
+  },
+  {
+    "id": "space-dabbawala",
+    "label": "Livreur de déjeuners",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.space-dabbawala",
+    "warning": "Même ici, à l'heure !"
+  },
+  {
+    "id": "space-samba",
+    "label": "Danseuse de samba",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.space-samba",
+    "warning": "Attention, plumes !"
+  },
+  {
+    "id": "space-drummer",
+    "label": "Tambour de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.space-drummer",
+    "warning": "Doum, tak ! (en silence)"
+  },
+  {
+    "id": "space-pigeons",
+    "label": "Pigeons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.space-pigeons",
+    "warning": "Pigeons ! Oui, des pigeons !"
+  },
+  {
+    "id": "space-banner",
+    "label": "Banderole",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "speed": 2,
+    "assetKey": "obstacle.space-banner",
+    "warning": "Banderole !"
+  },
+  {
+    "id": "footprint",
+    "label": "Empreinte",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "length": 8,
+    "assetKey": "passage.footprint",
+    "damage": 0
+  },
+  {
+    "id": "fondue-bread",
+    "label": "Pain",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.fondue-bread",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "fondue-bread-high",
+    "label": "Pain",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.fondue-bread",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "caquelon",
+    "label": "Caquelon",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.caquelon",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "souvenir-moon",
+    "label": "Un bout de Lune",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.moon",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
   }
 ]

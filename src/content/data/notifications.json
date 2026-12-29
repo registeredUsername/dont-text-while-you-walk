@@ -30,6 +30,7 @@
     "sender": "Promo Flash",
     "texts": [
       "Félicitations ! Vous avez gagné un téléphone !",
+      "Bravo ! Vous avez gagné un voyage sur la Lune !",
       "Votre colis est bloqué, payez 1,99 CHF",
       "Crypto x100 garanti !!!"
     ],
@@ -2400,5 +2401,241 @@
     "ttl": 8,
     "points": 10,
     "difficulty": 1
+  },
+  {
+    "id": "mo-roaming",
+    "category": "system",
+    "sender": "Opérateur",
+    "texts": [
+      "Bienvenue sur la Lune ! 1 Mo : 384 400 francs.",
+      "Vous captez mieux ici que dans l'ascenseur."
+    ],
+    "expected": "tap",
+    "hint": "tap : aïe",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-houston",
+    "category": "work",
+    "sender": "Houston",
+    "texts": [
+      "On a un problème. C'est l'imprimante.",
+      "Ici Houston. Tu as une minute pour un point ?"
+    ],
+    "expected": "swipeLeft",
+    "hint": "← raccrocher",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mo-mom",
+    "category": "family",
+    "sender": "Maman",
+    "texts": [
+      "Mets ton casque. Pas celui pour la musique.",
+      "Il fait moins 170, la nuit. Tu as un pull ?"
+    ],
+    "expected": "swipeRight",
+    "hint": "→ oui, maman",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mo-dreamer",
+    "category": "social",
+    "sender": "Jo",
+    "texts": ["Tu ne réponds plus. Tu es dans la lune ?", "Tu fais quoi ce soir ? À part flotter."],
+    "expected": "tap",
+    "hint": "tap : euh",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-route",
+    "category": "system",
+    "sender": "Itinéraire",
+    "texts": ["Dans 384 400 km, faites demi-tour.", "Vous êtes arrivé. On ne sait pas comment."],
+    "expected": "tap",
+    "hint": "tap : OK",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-rent",
+    "category": "work",
+    "sender": "La régie",
+    "texts": [
+      "Votre loyer augmente : la vue est dégagée.",
+      "Les voisins se plaignent. Vous rebondissez."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← contester",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "mo-selfie",
+    "category": "social",
+    "sender": "Sam",
+    "texts": [
+      "Jolie photo ! C'est quoi le truc bleu, derrière ?",
+      "Tu as encore raté le fond. C'est bleu, non ?"
+    ],
+    "image": "photo.moon",
+    "expected": "doubleTap",
+    "hint": "tap tap : liker",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "tag": "like"
+  },
+  {
+    "id": "mo-match",
+    "category": "dating",
+    "sender": "Match",
+    "texts": [
+      "On se voit ce soir ? Je suis à 384 400 km.",
+      "Je cherche quelqu'un qui a les pieds sur terre."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← raté",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-land",
+    "category": "spam",
+    "sender": "Promo Flash",
+    "texts": [
+      "Terrain à vendre, vue sur la mer. Tranquillité.",
+      "Air à volonté ! Les dix premières minutes."
+    ],
+    "expected": "swipeLeft",
+    "hint": "← supprimer",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "spam"
+  },
+  {
+    "id": "mo-uncle",
+    "category": "family",
+    "sender": "Tonton",
+    "texts": ["Alors, elle est plate ou pas ? Regarde bien.", "Rapporte-moi un caillou. Un beau."],
+    "expected": "swipeLeft",
+    "hint": "← plus tard",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "mo-air",
+    "category": "system",
+    "sender": "Réserve d'air",
+    "texts": ["Il reste 2 heures d'air, et 34 messages.", "Respirez moins fort, s'il vous plaît."],
+    "expected": "tap",
+    "hint": "tap : pffff",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mo-parcel",
+    "category": "system",
+    "sender": "Livraison",
+    "texts": [
+      "Votre colis est chez le voisin. Sur Mars.",
+      "Livreur à 3 jours. Il s'est arrêté pour un café."
+    ],
+    "expected": "tap",
+    "hint": "tap : tant pis",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-granny",
+    "category": "family",
+    "sender": "Mamie",
+    "texts": ["JE TE VOIS ! NON, C'EST UN LAMPADAIRE", "JE TE FAIS COUCOU DEPUIS LE BALCON"],
+    "expected": "swipeRight",
+    "hint": "→ coucou",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1,
+    "tag": "evening"
+  },
+  {
+    "id": "mo-steps",
+    "category": "system",
+    "sender": "Appli Santé",
+    "texts": ["Petit pas détecté. Ou bond de géant ?", "Nouveau record : huit mètres. En un pas."],
+    "expected": "tap",
+    "hint": "tap : ah",
+    "ttl": 8,
+    "points": 10,
+    "difficulty": 1
+  },
+  {
+    "id": "mo-neighbour",
+    "category": "social",
+    "sender": "Voisin de cratère",
+    "texts": [
+      "Barbecue ce soir. Sans feu, sans air, sans bruit.",
+      "Tu sautes sur mon toit. Ça ne s'entend pas, mais bon."
+    ],
+    "expected": "swipeRight",
+    "hint": "→ désolé",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "mo-boss",
+    "category": "work",
+    "sender": "Le chef",
+    "texts": ["Tu es où ? Il est bizarre, ton fond d'écran.", "Réunion à 9 h. Heure de la Terre."],
+    "expected": "swipeLeft",
+    "hint": "← couper",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2,
+    "stressOnExpire": 2
+  },
+  {
+    "id": "mo-network",
+    "category": "system",
+    "sender": "Opérateur",
+    "texts": [
+      "Aucun réseau. Vous avez 12 nouveaux messages.",
+      "Face cachée : même nous, on ne vous trouve plus."
+    ],
+    "expected": "tap",
+    "hint": "tap : évidemment",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
+  },
+  {
+    "id": "mo-couple",
+    "category": "social",
+    "sender": "Les mariés",
+    "texts": ["C'est NOTRE lune de miel. Tu nous suis ?", "Tu es sur toutes nos photos. Toutes."],
+    "expected": "swipeRight",
+    "hint": "→ désolé",
+    "ttl": 7,
+    "points": 20,
+    "difficulty": 2
   }
 ]

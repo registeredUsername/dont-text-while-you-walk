@@ -71,11 +71,17 @@ export function isCrossing(obstacle: ObstacleInstance, distance: number): boolea
 
 const lengthOf = ({ width }: ObstacleDef): number => width * VEHICLE_LENGTH;
 
-/** Un véhicule est-il à côté du joueur ? Se jeter dessus à ce moment-là fait mal aussi. */
+/**
+ * Est-on à côté d'un véhicule, ou au-dessus d'un trou ? Se jeter dessus, ou retomber dedans à ce
+ * moment-là fait mal aussi.
+ */
 export function isAlongside(obstacle: ObstacleInstance, distance: number): boolean {
-  if (obstacle.def.moves !== 'behind') return false;
+  const { def, z } = obstacle;
+  if (def.moves !== 'behind') {
+    return def.kind === 'hazard' && distance >= z && distance < z + def.length;
+  }
   const { ahead } = sightingOf(obstacle, distance);
-  return ahead >= 0 && ahead < lengthOf(obstacle.def);
+  return ahead >= 0 && ahead < lengthOf(def);
 }
 
 /** De quoi savoir par où passe un obstacle. */
@@ -85,6 +91,11 @@ type Placed = Pick<ObstacleInstance, 'def' | 'lane' | 'z'>;
 export interface PlayerMotion {
   distance: number;
   speed: number;
+  /**
+   * Quand on pèse trop peu, un saut engage : durée (s) pendant laquelle on ne peut ni se baisser, ni
+   * sauter encore. Absent là où un saut ne dure qu'un instant.
+   */
+  airtime?: number;
 }
 
 /**

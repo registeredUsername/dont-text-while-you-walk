@@ -304,14 +304,24 @@ export function formsWall(
   only?: Placed,
 ): boolean {
   const window = SIMULTANEOUS_DZ / player.speed;
-  // Se baisser et sauter en même temps est impossible.
+  const { airtime = 0 } = player;
+  // Se baisser et sauter en même temps est impossible. Et là où un saut engage, il faut le temps de
+  // retomber, même devant un trou qu'on aurait pu contourner.
   const ducks = obstacles.filter((o) => o.def.response === 'duck');
-  const fullJumps = obstacles.filter((o) => o.def.response === 'jump' && o.def.width >= lanes);
-  const checkDuckJump = only ? ducks.includes(only) || fullJumps.includes(only) : true;
+  const jumps = obstacles.filter(
+    (o) => o.def.response === 'jump' && (o.def.width >= lanes || airtime > 0),
+  );
+  const checkPosture = only ? ducks.includes(only) || jumps.includes(only) : true;
+  const after = (o: Placed, jump: Placed): number =>
+    arrivalTime(o, player) - arrivalTime(jump, player);
   if (
-    checkDuckJump &&
-    ducks.some((d) =>
-      fullJumps.some((j) => Math.abs(arrivalTime(d, player) - arrivalTime(j, player)) < window),
+    checkPosture &&
+    jumps.some(
+      (jump) =>
+        ducks.some((duck) => {
+          const wait = after(duck, jump);
+          return wait > -window && wait < Math.max(window, airtime);
+        }) || jumps.some((next) => next !== jump && Math.abs(after(next, jump)) < airtime),
     )
   ) {
     return true;

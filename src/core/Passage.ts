@@ -43,9 +43,8 @@ export class Passage {
 
   /** Où la rue reste libre : distances (u) avant et après l'entrée. */
   private get clear(): readonly number[] {
-    const { clear } = this.config;
-    const { enter } = this.def;
-    return enter === 'dance' || enter === 'follow' ? clear[enter] : clear.usual;
+    const { usual, ...special }: Partial<Record<string, readonly number[]>> = this.config.clear;
+    return special[this.def.enter] ?? usual ?? [];
   }
 
   /** La rue doit-elle rester libre à cet endroit ? */

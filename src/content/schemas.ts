@@ -64,7 +64,8 @@ export const obstacleSchema = z
     speed: z.number().min(0).default(0),
     /**
      * Longueur (u) de ce qui s'étend dans le sens de la marche. Il compte, et reste dans la rue, jusqu'à
-     * ce que sa fin soit passée. 0 = tout se joue d'un coup, quand le joueur arrive dessus.
+     * ce que sa fin soit passée : un cratère se saute en entier. 0 = tout se joue d'un coup, quand le
+     * joueur arrive dessus.
      */
     length: z.number().min(0).default(0),
     /** Clé d'asset : le rendu cherche le visuel avec cette clé (voir src/render/assetManifest.ts). */
@@ -75,6 +76,8 @@ export const obstacleSchema = z
      * dos du joueur, après un coup de klaxon ; `speed` est alors la vitesse à laquelle il le rattrape.
      */
     moves: z.enum(['crosses', 'bounces', 'behind']).optional(),
+    /** Son klaxon ne s'entend pas : il n'y a pas d'air. Les flèches au sol, si. */
+    silent: z.boolean().optional(),
     /** Passer à côté couvre l'écran du téléphone d'eau ou de couleur. Il faut l'essuyer. */
     splash: z.enum(['water', 'color']).optional(),
     /** Texte d'alerte montré au-dessus du téléphone levé quand l'obstacle approche. */
@@ -117,6 +120,13 @@ export const obstacleSchema = z
         code: 'custom',
         path: ['moves'],
         message: '« moves » va avec response « dodge » : on peut toujours changer de couloir',
+      });
+    }
+    if (o.kind === 'hazard' && o.length > 0 && o.response !== 'jump') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['length'],
+        message: 'un obstacle long (« length ») se saute : response « jump »',
       });
     }
     if (o.moves === 'behind' && o.speed === 0) {
@@ -222,6 +232,8 @@ export const levelSchema = z
       .string()
       .regex(/^\d{1,2}:\d{2}$/, 'une heure comme 9:05')
       .default('9:41'),
+    /** Batterie du téléphone au départ et à l'arrivée (%). */
+    battery: z.tuple([z.number().min(1).max(100), z.number().min(1).max(100)]).optional(),
     /** Où l'on arrive : une clé `arrival.*` de src/render/assetManifest.ts. */
     arrival: id,
     /** Part des messages à traiter pour l'étoile du téléphone (0 à 1). */
@@ -249,9 +261,10 @@ export const passageSchema = z.object({
   /**
    * bounce = sauter dessus, puis sauter encore pendant le rebond ; edge = pousser plus loin que le
    * bord du trottoir ; duck = se baisser juste au-dessus ; scan = passer dessus téléphone levé ; dance =
-   * changer de couloir plusieurs fois dessus ; header = sauter dessous ; follow = le suivre.
+   * changer de couloir plusieurs fois dessus ; header = sauter dessous ; follow = le suivre ; land =
+   * sauter, et retomber pile dessus.
    */
-  enter: z.enum(['bounce', 'edge', 'duck', 'scan', 'dance', 'header', 'follow']),
+  enter: z.enum(['bounce', 'edge', 'duck', 'scan', 'dance', 'header', 'follow', 'land']),
   /** Le nom de l'endroit, ce qu'on en dit dans l'album, et l'indice avant de l'avoir trouvé. */
   name: z.string().min(1),
   text: z.string().min(1),
@@ -315,6 +328,10 @@ export const citySchema = z.object({
   novelty: z.object({ title: z.string().min(1), text: z.string().min(1) }).optional(),
   /** Quand il pleut, une rafale mouille l'écran toutes les `every` secondes (de... à...). */
   monsoon: z.object({ every: z.tuple([z.number().positive(), z.number().positive()]) }).optional(),
+  /** On y pèse autre chose qu'ailleurs : durée (s) et hauteur d'un saut, 1 = la hauteur habituelle. */
+  gravity: z
+    .object({ jumpSeconds: z.number().min(0.4).max(3), jumpHeight: z.number().min(0.5).max(4) })
+    .optional(),
 });
 
 /** Une étape du tutoriel : quelque chose arrive, le joueur apprend le geste qui va avec. */

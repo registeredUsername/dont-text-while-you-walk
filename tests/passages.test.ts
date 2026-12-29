@@ -74,6 +74,13 @@ function enter(sim: Simulation): GameEvent[] {
     sim.handleGesture('swipeUp');
     return run(sim, 0.2);
   }
+  if (def.enter === 'land') {
+    const { jumpSeconds } = sim.city.gravity!;
+    const reach = (): number => sim.state.distance + jumpSeconds * sim.state.speed;
+    while (reach() < door.z + door.def.length / 2) sim.step(DT);
+    sim.handleGesture('tap');
+    return run(sim, jumpSeconds + 0.1);
+  }
   const gesture = def.enter === 'duck' ? 'swipeDown' : 'tap';
   while ((door.z - sim.state.distance) / sim.state.speed > 0.3) sim.step(DT);
   sim.handleGesture(gesture);
@@ -251,6 +258,23 @@ describe('un passage secret', () => {
     expect(sim.state.bonus).toBeNull();
     sim.handleGesture('swipeRight');
     expect(sim.state.bonus).not.toBeNull();
+  });
+
+  it('une empreinte ne compte que si on y retombe, dans son couloir', () => {
+    /** Saute de façon à retomber à `beyond` unités du début de l'empreinte. */
+    const landAt = (beyond: number, beside = false): boolean => {
+      const sim = play('moon', 'moon-1');
+      const door = walkToDoor(sim, 30);
+      goToLane(sim, beside ? (door.lane === 0 ? 1 : 0) : door.lane);
+      const { jumpSeconds } = sim.city.gravity!;
+      while (sim.state.distance + jumpSeconds * sim.state.speed < door.z + beyond) sim.step(DT);
+      sim.handleGesture('tap');
+      return run(sim, 3).some((e) => e.type === 'bonusStarted');
+    };
+    expect(landAt(4)).toBe(true);
+    expect(landAt(4, true)).toBe(false);
+    expect(landAt(-5)).toBe(false); // trop court : il y marche, sans plus
+    expect(landAt(14)).toBe(false); // trop long : il est passé au-dessus
   });
 
   it('le chat pardonne une erreur, pas deux', () => {

@@ -75,6 +75,8 @@ export class Simulation implements TutorialStage {
   /** Il vient de rebondir : un saut de plus et il s'envole. */
   private bouncing = false;
   private airborneAt = -Infinity;
+  /** Dernier tap donné en l'air (s). */
+  private jumpAskedAt = -Infinity;
   /** Pas de danse faits sur la piste, et le chat qu'on suit. */
   private danceSteps = 0;
   private chase: Chase | undefined;
@@ -277,8 +279,9 @@ export class Simulation implements TutorialStage {
 
     s.duckRemaining = Math.max(0, s.duckRemaining - dt);
     if (s.jumpRemaining > 0) this.airborneAt = s.time;
+    const airborne = s.jumpRemaining > 0;
     s.jumpRemaining = Math.max(0, s.jumpRemaining - dt);
-    if (s.jumpRemaining === 0) this.bouncing = false;
+    if (airborne && s.jumpRemaining === 0) this.land();
     s.invulnerableRemaining = Math.max(0, s.invulnerableRemaining - dt);
 
     // Obstacles : apparition, déplacement, passage à hauteur du joueur.
@@ -431,7 +434,12 @@ export class Simulation implements TutorialStage {
       horizon,
       difficulty,
       s.obstacles,
-      { distance: s.distance, speed: difficulty.speed },
+      // Là où l'on pèse autant qu'ailleurs, un saut n'engage à rien.
+      {
+        distance: s.distance,
+        speed: difficulty.speed,
+        airtime: this.city.gravity && this.jumpSeconds,
+      },
       (z) => passage?.isClearedAt(z) ?? false,
     );
     for (const { def, lane, z } of planned) {
@@ -767,13 +775,30 @@ export class Simulation implements TutorialStage {
   private jump(): void {
     const s = this.state;
     if (s.jumpRemaining > 0) {
+      this.jumpAskedAt = s.time;
       if (this.bouncing && this.passage) this.enterPassage(this.passage);
       return;
     }
     s.duckRemaining = 0; // on se relève pour sauter
-    s.jumpRemaining = this.config.player.jumpSeconds;
-    s.leap = { seconds: s.jumpRemaining, height: 1 };
+    s.jumpRemaining = this.jumpSeconds;
+    s.leap = { seconds: s.jumpRemaining, height: this.city.gravity?.jumpHeight ?? 1 };
     this.events.push({ type: 'jumped' });
+  }
+
+  private get jumpSeconds(): number {
+    return this.city.gravity?.jumpSeconds ?? this.config.player.jumpSeconds;
+  }
+
+  /** Le joueur retombe : pile au bon endroit, ou pour repartir aussitôt. */
+  private land(): void {
+    const s = this.state;
+    const { passage } = this;
+    const eager = s.time - this.jumpAskedAt <= this.config.player.jumpBuffer;
+    this.bouncing = false;
+    this.jumpAskedAt = -Infinity;
+    const onSpot = !this.bonus && s.lane === passage?.lane && passage.isOn(s.distance);
+    if (passage?.def.enter === 'land' && onSpot) this.enterPassage(passage);
+    else if (eager && s.phone.position === 'down') this.jump();
   }
 
   private answer(gesture: Gesture): void {

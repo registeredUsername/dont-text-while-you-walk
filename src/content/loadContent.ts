@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import cairo from './data/cities/cairo.json';
 import geneva from './data/cities/geneva.json';
+import moon from './data/cities/moon.json';
 import mumbai from './data/cities/mumbai.json';
 import newYork from './data/cities/new-york.json';
 import paris from './data/cities/paris.json';
@@ -225,7 +226,7 @@ function checkPassage(
     problems.push(`« ${passage.souvenir} » n'est pas un souvenir (effect.souvenir)`);
   }
   // On les traverse : sans longueur, le geste ne serait jamais possible.
-  const crossed = ['edge', 'scan', 'dance'].includes(passage.enter);
+  const crossed = ['edge', 'scan', 'dance', 'land'].includes(passage.enter);
   if (crossed && !obstacleDefs.get(passage.door)?.length) {
     problems.push(`« ${passage.door} » doit avoir une longueur (length)`);
   }
@@ -346,7 +347,7 @@ export function parseContent(raw: RawContent): GameContent {
 export const RAW_CONTENT: RawContent = {
   obstacles,
   notifications,
-  cities: [geneva, newYork, paris, tokyo, mumbai, rio, cairo],
+  cities: [geneva, newYork, paris, tokyo, mumbai, rio, cairo, moon],
   figures,
   tutorial,
 };

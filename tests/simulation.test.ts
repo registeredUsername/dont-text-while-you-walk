@@ -247,6 +247,22 @@ describe('Simulation : saut et niveau de départ', () => {
     expect(sim.state.duckRemaining).toBe(0);
   });
 
+  it('un tap juste avant de retomber compte pour le saut suivant, pas plus tôt', () => {
+    const { jumpSeconds, jumpBuffer } = GAME_CONFIG.player;
+    for (const [early, again] of [
+      [jumpBuffer / 2, true],
+      [jumpBuffer * 2, false],
+    ] as const) {
+      const sim = new Simulation(content, 'geneva', 1, QUIET);
+      sim.handleGesture('tap');
+      run(sim, jumpSeconds - early);
+      sim.handleGesture('tap');
+      const events = run(sim, early + 0.05);
+      expect(events.some((e) => e.type === 'jumped')).toBe(again);
+      expect(sim.state.jumpRemaining > 0).toBe(again);
+    }
+  });
+
   it('le niveau de départ place la partie plus loin sur la courbe', () => {
     const normal = new Simulation(content, 'geneva', 1, QUIET);
     const chaos = new Simulation(content, 'geneva', 1, QUIET, { startDifficulty: 1 });
