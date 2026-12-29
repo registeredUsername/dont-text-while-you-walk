@@ -12,8 +12,9 @@ export interface Progress {
   scores: Readonly<Record<string, readonly number[]>>;
   /** Niveaux terminés. */
   levels: Readonly<Record<string, LevelRecord>>;
-  /** Villes dont le passage secret est trouvé. */
+  /** Villes dont le passage secret est trouvé, et villes dont on a rapporté le souvenir. */
   passages: readonly string[];
+  souvenirs: readonly string[];
   totals: Totals;
 }
 
@@ -48,8 +49,9 @@ export interface Totals {
 export interface RunSummary extends Omit<Totals, 'runs'> {
   cityId: string;
   score: number;
-  /** Le passage secret de la ville a été emprunté. */
+  /** Le passage secret de la ville a été emprunté, et son souvenir choisi parmi les cadeaux. */
   passage: boolean;
+  souvenir: boolean;
 }
 
 /** Nombre de scores gardés par ville. */
@@ -70,15 +72,19 @@ export const emptyProgress = (): Progress => ({
   scores: {},
   levels: {},
   passages: [],
+  souvenirs: [],
   totals: emptyTotals(),
 });
 
-/** Ce que toute partie laisse, réussie ou non : des totaux, et parfois un secret. */
+/** Ce que toute partie laisse, réussie ou non : des totaux, et parfois un secret et son souvenir. */
 function recordAny(progress: Progress, run: RunSummary): Progress {
-  const found = run.passage && !progress.passages.includes(run.cityId);
+  const { cityId } = run;
+  const adding = (list: readonly string[], found: boolean): readonly string[] =>
+    found && !list.includes(cityId) ? [...list, cityId] : list;
   return {
     ...progress,
-    passages: found ? [...progress.passages, run.cityId] : progress.passages,
+    passages: adding(progress.passages, run.passage),
+    souvenirs: adding(progress.souvenirs, run.souvenir),
     totals: addToTotals(progress.totals, run),
   };
 }

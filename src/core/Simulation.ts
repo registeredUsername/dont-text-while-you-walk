@@ -1,12 +1,21 @@
 import type { GameConfig } from '@/config/gameConfig';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
-import type { BoostId, CityDef, NotificationDef, ObstacleDef, SmearKind } from '@/content/schemas';
+import type {
+  BoostId,
+  CityDef,
+  NotificationDef,
+  ObstacleDef,
+  PassageDef,
+  SmearKind,
+} from '@/content/schemas';
+import { BonusRun, bonusSpeed, worthOf } from './BonusRun';
 import { Conversations } from './Conversations';
 import { Director } from './Director';
 import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
 import { approachSpeed, isAlongside, PULL_OVER_ROOM } from './motion';
-import { BonusRun, Chase, Passage } from './Passage';
+import { Chase, Passage } from './Passage';
+import { BOOSTS } from './progress';
 import { Rng } from './rng';
 import { Tutorial, type TutorialStage } from './Tutorial';
 import type {
@@ -41,6 +50,7 @@ const emptyStats = (): GameStats => ({
   pickups: 0,
   screenTime: 0,
   passages: 0,
+  souvenirs: 0,
 });
 
 /**
@@ -59,8 +69,9 @@ export class Simulation implements TutorialStage {
   private conversations!: Conversations;
   private director!: Director;
   private passage: Passage | undefined;
-  /** Le niveau bonus en cours, et où le joueur a quitté la rue. */
-  private bonus: { run: BonusRun; time: number; distance: number } | undefined;
+  /** Le niveau bonus en cours, où le joueur a quitté la rue, et le boost qu'il en rapporte. */
+  private bonus:
+    { run: BonusRun; time: number; distance: number; boost?: BoostId | undefined } | undefined;
   /** Il vient de rebondir : un saut de plus et il s'envole. */
   private bouncing = false;
   private airborneAt = -Infinity;
@@ -456,10 +467,15 @@ export class Simulation implements TutorialStage {
     // Pas deux fois le même de suite, sauf s'il n'y en a qu'un.
     const others = boosts.filter((id) => id !== this.lastBoost);
     const id = this.rng.pick(others.length > 0 ? others : boosts);
-    const def = [...this.content.obstacles.values()].find((o) => o.effect?.boost === id);
+    const def = this.boostItem(id);
     if (def) this.addObstacle(def, lane, z);
     this.lastBoost = id;
     this.boostIn = this.rng.range(min, max);
+  }
+
+  /** L'objet qui donne ce boost. */
+  private boostItem(id: BoostId): ObstacleDef | undefined {
+    return [...this.content.obstacles.values()].find(({ effect }) => effect?.boost === id);
   }
 
   private startBoost(id: BoostId): void {
@@ -491,7 +507,8 @@ export class Simulation implements TutorialStage {
   }
 
   private speedFor(difficulty: DifficultySnapshot): number {
-    if (this.bonus) return this.config.bonus.speed;
+    const { bonus } = this.state;
+    if (bonus) return bonusSpeed(this.config.bonus, bonus.total - bonus.remaining, bonus.total);
     const riding = this.state.boost?.id === 'scooter';
     return difficulty.speed * (riding ? this.config.boosts.scooter.speed : 1);
   }
@@ -501,12 +518,24 @@ export class Simulation implements TutorialStage {
   /** Le joueur a trouvé : le voilà ailleurs, sans réseau et sans danger. */
   private enterPassage(passage: Passage): void {
     const s = this.state;
-    const { world, seconds } = passage.def;
+    const { def } = passage;
+    const { world, seconds } = def;
     const { bonus: config } = this.config;
     this.stopBoost();
     this.bouncing = false;
     this.chase = undefined;
-    s.bonus = { world, remaining: seconds, total: seconds, collected: 0, passed: 0 };
+    const gifts = this.chooseGifts(def);
+    const run = new BonusRun(this.content, def, config, this.rng, s.distance, gifts);
+    this.bonus = { run, time: s.time, distance: s.distance };
+    s.bonus = {
+      world,
+      remaining: seconds,
+      total: seconds,
+      collected: 0,
+      goal: run.goal,
+      open: false,
+      gift: null,
+    };
     s.obstacles = [];
     s.notifications = [];
     s.stress = 0;
@@ -515,16 +544,44 @@ export class Simulation implements TutorialStage {
     s.lane = this.config.startLane;
     s.stats.passages += 1;
     if (s.phone.position !== 'down') s.phone.position = 'lowering';
-    const end = s.distance + (seconds - 1) * config.speed;
-    const run = new BonusRun(this.content, passage.def, config, this.rng, s.distance, end);
-    this.bonus = { run, time: s.time, distance: s.distance };
     this.events.push({ type: 'bonusStarted', world });
   }
 
+  /**
+   * Trois cadeaux : un cœur, un boost, et le souvenir de la ville, ou des points si on l'a déjà. Qui n'a
+   * encore débloqué aucun boost essaie le premier.
+   */
+  private chooseGifts({ souvenir }: PassageDef): ObstacleDef[] {
+    const { boosts = [], hasSouvenir = false } = this.options;
+    const { heart, points } = this.config.bonus.gifts;
+    const { obstacles } = this.content;
+    const boost = boosts.length > 0 ? this.rng.pick(boosts) : BOOSTS[0]!;
+    return [
+      obstacles.get(heart),
+      this.boostItem(boost),
+      obstacles.get(hasSouvenir ? points : souvenir),
+    ].filter((def) => def !== undefined);
+  }
+
   private fillBonus(run: BonusRun): void {
-    for (const { def, lane, z } of run.plan(this.state.distance + this.config.viewDistance)) {
-      this.addObstacle(def, lane, z);
+    const horizon = this.state.distance + this.config.viewDistance;
+    for (const { def, lane, z, gift } of run.plan(horizon)) {
+      const item = this.addObstacle(def, lane, z);
+      if (gift) item.gift = true;
     }
+  }
+
+  /** Un cadeau : on n'en prend qu'un, il y en a un par couloir. Le boost attendra d'être en ville. */
+  private unwrap(gift: ObstacleInstance): void {
+    const s = this.state;
+    if (!this.bonus || !s.bonus?.open || s.bonus.gift) return;
+    s.bonus.gift = gift.def;
+    const { effect = {} } = gift.def;
+    this.events.push({ type: 'giftTaken', gift });
+    for (let i = 0; i < (effect.life ?? 0); i++) this.gainLife(this.config.player.lifeCap);
+    if (effect.score) s.score += effect.score;
+    if (effect.souvenir) s.stats.souvenirs += 1;
+    this.bonus.boost = effect.boost;
   }
 
   private followBonus(bonus: BonusState, dt: number): void {
@@ -536,16 +593,16 @@ export class Simulation implements TutorialStage {
     s.runStart.time += s.time - this.bonus.time;
     s.runStart.distance += walked;
     if (s.trip) s.trip.end += walked;
-    const { perfect, grace, clearDistance } = this.config.bonus;
+    const { grace, clearDistance } = this.config.bonus;
     this.director.shift(walked, s.distance + clearDistance);
     this.passage?.moveOn(s.distance);
+    const { boost } = this.bonus;
     this.bonus = undefined;
     s.bonus = null;
     s.obstacles = [];
     s.invulnerableRemaining = grace;
-    const all = bonus.passed > 0 && bonus.collected === bonus.passed;
-    if (all) s.score += perfect;
-    this.events.push({ type: 'bonusEnded', collected: bonus.collected, perfect: all });
+    this.events.push({ type: 'bonusEnded', missing: Math.max(0, bonus.goal - bonus.collected) });
+    if (boost) this.startBoost(boost);
   }
 
   /** Le joueur passe sur l'entrée. Sans le bon geste, il ne se passe rien. */
@@ -788,9 +845,9 @@ export class Simulation implements TutorialStage {
 
     if (def.response === 'enter') return this.passDoor(obstacle);
     if (def.response === 'collect') {
-      if (s.bonus) s.bonus.passed += 1;
-      const reached = !def.high || s.jumpRemaining > 0;
-      if (reached && this.occupies(obstacle, s.lane)) this.collect(obstacle);
+      const reached = (!def.high || s.jumpRemaining > 0) && this.occupies(obstacle, s.lane);
+      if (reached && obstacle.gift) this.unwrap(obstacle);
+      else if (reached) this.collect(obstacle);
       return;
     }
     // Un pas de côté ne suffit pas à rester au sec : il en faut deux.
@@ -842,15 +899,19 @@ export class Simulation implements TutorialStage {
     if (effect.heal) for (let i = 0; i < effect.heal; i++) this.gainLife();
     if (effect.stress) s.stress = Math.max(0, s.stress + effect.stress);
     if (effect.score) s.score += effect.score;
-    if (s.bonus) s.bonus.collected += 1;
     s.stats.pickups += 1;
+    if (s.bonus) s.bonus.collected += worthOf(obstacle.def);
     this.events.push({ type: 'pickup', obstacle });
     if (effect.boost) this.startBoost(effect.boost);
+    if (s.bonus && !s.bonus.open && s.bonus.collected >= s.bonus.goal) {
+      s.bonus.open = true;
+      this.events.push({ type: 'giftsOpened' });
+    }
   }
 
-  private gainLife(): void {
+  private gainLife(max = this.config.player.maxLives): void {
     const s = this.state;
-    if (s.lives >= this.config.player.maxLives) return;
+    if (s.lives >= max) return;
     s.lives += 1;
     this.events.push({ type: 'lifeGained' });
   }

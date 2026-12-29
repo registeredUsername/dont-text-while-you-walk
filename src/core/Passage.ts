@@ -1,5 +1,4 @@
 import type { GameConfig } from '@/config/gameConfig';
-import type { GameContent } from '@/content/loadContent';
 import type { ObstacleDef, PassageDef } from '@/content/schemas';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
@@ -122,48 +121,5 @@ export class Chase {
       cat.leading = false;
     } else cat.lane = this.rng.pick([0, 1, 2].filter((l) => Math.abs(l - cat.lane) === 1));
     return { followed: this.followed, lost, found };
-  }
-}
-
-/** Le niveau bonus : des files d'objets, de couloir en couloir. Rien d'autre. */
-export class BonusRun {
-  private nextRow: number;
-  private lane = 1;
-  private rows = 0;
-  private readonly item: ObstacleDef;
-  private readonly highItem: ObstacleDef;
-
-  constructor(
-    content: GameContent,
-    { item, highItem }: PassageDef,
-    private readonly config: GameConfig['bonus'],
-    private readonly rng: Rng,
-    /** D'où l'on part, et jusqu'où l'on ira (u). */
-    from: number,
-    private readonly end: number,
-  ) {
-    this.item = content.obstacles.get(item)!;
-    this.highItem = content.obstacles.get(highItem)!;
-    this.nextRow = from + 22;
-  }
-
-  /** Les objets à poser pour remplir le chemin jusqu'à `horizon`. */
-  plan(horizon: number): Array<{ def: ObstacleDef; lane: number; z: number }> {
-    const planned: Array<{ def: ObstacleDef; lane: number; z: number }> = [];
-    const { row, gap, between, highEvery } = this.config;
-    while (this.nextRow <= horizon) {
-      this.rows += 1;
-      const high = this.rows % highEvery === 0;
-      // En l'air, juste ce qu'un saut permet d'attraper.
-      const count = high ? 2 : row;
-      for (let i = 0; i < count; i++) {
-        const z = this.nextRow + i * gap;
-        if (z < this.end)
-          planned.push({ def: high ? this.highItem : this.item, lane: this.lane, z });
-      }
-      this.nextRow += (count - 1) * gap + between;
-      this.lane = this.rng.pick([0, 1, 2].filter((l) => Math.abs(l - this.lane) === 1));
-    }
-    return planned;
   }
 }

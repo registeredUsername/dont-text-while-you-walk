@@ -12,9 +12,9 @@ const { ending: words } = STRINGS;
 
 interface EndingOptions {
   progress: Progress;
-  /** Ce qu'il y a à trouver dans tout le jeu. */
+  /** Ce qu'il y a à trouver dans tout le jeu : étoiles, et lieux secrets, chacun avec son souvenir. */
   stars: number;
-  photos: number;
+  places: number;
   /** Le joueur lève les yeux. */
   onLookUp: () => void;
   onEnd: () => void;
@@ -94,16 +94,17 @@ export class Ending {
 
   /** Une vie de marcheur en une phrase, et ce qu'il reste à trouver. */
   private summary(): HTMLElement {
-    const { progress, stars, photos, onEnd } = this.options;
+    const { progress, stars, places, onEnd } = this.options;
     const { distance, answered, grannies } = progress.totals;
     const missingStars = stars - countStars(progress);
-    const missingPhotos = photos - progress.passages.length;
+    const missingPhotos = places - progress.passages.length;
+    const missingSouvenirs = places - progress.souvenirs.length;
     return h(
       'section',
       { class: 'card' },
       h('h1', {}, words.title),
       h('p', {}, words.summary(formatDistance(distance), formatNumber(answered), grannies)),
-      h('p', { class: 'left' }, words.left(missingStars, missingPhotos)),
+      h('p', { class: 'left' }, words.left(missingStars, missingPhotos, missingSouvenirs)),
       button(words.go, onEnd, { look: 'main' }),
     );
   }

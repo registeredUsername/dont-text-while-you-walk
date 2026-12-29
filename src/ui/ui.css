@@ -832,6 +832,47 @@
   color: var(--soft);
 }
 
+/* Ce qu'on a rapporté de là-bas, ou la place qui l'attend. */
+.photo .souvenir {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 24px;
+  background: var(--screen);
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+.photo .souvenir img,
+.photo .souvenir i {
+  width: 116px;
+  height: 116px;
+}
+
+.photo .souvenir i {
+  display: grid;
+  place-items: center;
+  border: 4px dashed #c3c8d3;
+  border-radius: 20px;
+  color: #a3a8b5;
+  font-size: 54px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.photo .souvenir strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.photo .souvenir.none p {
+  color: var(--soft);
+}
+
 /* ---------------------------------------------------------------- fiche d'un niveau */
 
 .level {

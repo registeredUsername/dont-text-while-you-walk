@@ -264,33 +264,8 @@
     "damage": 0
   },
   {
-    "id": "cloud-file",
-    "label": "Fichier",
-    "kind": "pickup",
-    "response": "collect",
-    "width": 1,
-    "assetKey": "pickup.cloud-file",
-    "damage": 0,
-    "effect": {
-      "score": 15
-    }
-  },
-  {
-    "id": "cloud-file-high",
-    "label": "Fichier",
-    "kind": "pickup",
-    "response": "collect",
-    "width": 1,
-    "high": true,
-    "assetKey": "pickup.cloud-file",
-    "damage": 0,
-    "effect": {
-      "score": 30
-    }
-  },
-  {
     "id": "subway-token",
-    "label": "Jeton",
+    "label": "Objet trouvé",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -302,7 +277,7 @@
   },
   {
     "id": "subway-token-high",
-    "label": "Jeton",
+    "label": "Objet trouvé",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -569,7 +544,7 @@
   },
   {
     "id": "arcade-coin",
-    "label": "Pièce d'arcade",
+    "label": "Bonus d'arcade",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -581,7 +556,7 @@
   },
   {
     "id": "arcade-coin-high",
-    "label": "Pièce d'arcade",
+    "label": "Bonus d'arcade",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -718,7 +693,7 @@
   },
   {
     "id": "marigold",
-    "label": "Œillet d'Inde",
+    "label": "Accessoire",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -730,7 +705,7 @@
   },
   {
     "id": "marigold-high",
-    "label": "Œillet d'Inde",
+    "label": "Accessoire",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -877,7 +852,7 @@
   },
   {
     "id": "golden-ball",
-    "label": "Ballon doré",
+    "label": "Trophée",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -889,7 +864,7 @@
   },
   {
     "id": "golden-ball-high",
-    "label": "Ballon doré",
+    "label": "Trophée",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1048,7 +1023,7 @@
   },
   {
     "id": "scarab",
-    "label": "Scarabée doré",
+    "label": "Trésor",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1060,7 +1035,7 @@
   },
   {
     "id": "scarab-high",
-    "label": "Scarabée doré",
+    "label": "Trésor",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1069,6 +1044,230 @@
     "damage": 0,
     "effect": {
       "score": 30
+    }
+  },
+  {
+    "id": "lake-watch",
+    "label": "Montre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.lake-watch",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "lake-watch-high",
+    "label": "Montre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.lake-watch",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "lake-safe",
+    "label": "Coffre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.lake-safe",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "saxophone",
+    "label": "Saxophone",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.saxophone",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "dial-phone",
+    "label": "Téléphone à cadran",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.dial-phone",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "pixel-star",
+    "label": "Étoile",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.pixel-star",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "clapperboard",
+    "label": "Clap",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.clapperboard",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "world-cup",
+    "label": "Coupe",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.world-cup",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "cat-mask",
+    "label": "Masque d'or",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.cat-mask",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "gift-heart",
+    "label": "Un cœur de plus",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "gift.heart",
+    "damage": 0,
+    "effect": {
+      "life": 1
+    }
+  },
+  {
+    "id": "gift-points",
+    "label": "500 points",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "gift.points",
+    "damage": 0,
+    "effect": {
+      "score": 500
+    }
+  },
+  {
+    "id": "souvenir-perch",
+    "label": "Une perche",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.perch",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-rat",
+    "label": "Un rat de quai",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.rat",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-minitel",
+    "label": "Un Minitel",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.minitel",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-lucky-cat",
+    "label": "Un chat porte-bonheur",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.lucky-cat",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-cow",
+    "label": "Une vache en carton",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.cow",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-turf",
+    "label": "Un bout de pelouse",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.turf",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-papyrus",
+    "label": "Un papyrus",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.papyrus",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
     }
   }
 ]

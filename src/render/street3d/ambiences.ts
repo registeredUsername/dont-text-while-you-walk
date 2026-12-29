@@ -17,6 +17,8 @@ export interface Ambience {
   /** Vitrines, fenêtres et enseignes allumées. */
   glow: boolean;
   rain: boolean;
+  /** Sous l'eau : des bulles montent. */
+  bubbles?: boolean;
   /** Dessiné en gros pixels : nombre de points en largeur. */
   pixels?: number;
 }
@@ -75,12 +77,18 @@ export const ambienceOf = (light: Light, citySky: string): Ambience =>
 
 /** Les mondes des passages secrets ont chacun leur lumière, quelle que soit l'heure en ville. */
 export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
-  cloud: {
-    ...DAY,
-    sky: '#8fcdf4',
-    fog: [34, 230],
-    sun: { color: 0xfff1d6, intensity: 1.55, from: [4, 5, 4] },
-    air: { above: 0xf4faff, below: 0x9cc8ec, intensity: 2.05 },
+  rade: {
+    sky: '#2f9db6',
+    fog: [10, 105],
+    // Le sable renvoie la lumière : le ventre des cygnes doit rester blanc.
+    sun: { color: 0xf0fcff, intensity: 1.5, from: [1.5, 5, 4] },
+    air: { above: 0xcdf1f4, below: 0xa9dfe6, intensity: 1.95 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xbfe4ea,
+    glow: true,
+    rain: false,
+    bubbles: true,
   },
   subway: {
     sky: '#1b1c22',

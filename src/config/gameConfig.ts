@@ -30,6 +30,8 @@ export const GAME_CONFIG = {
   player: {
     lives: 3,
     maxLives: 3,
+    /** Les cœurs offerts passent ce maximum, jusqu'ici. */
+    lifeCap: 5,
     invulnerableSeconds: 1.5,
     duckSeconds: 0.8,
     /** Durée d'un saut (s). On est protégé des obstacles « jump » pendant tout le saut. */
@@ -110,17 +112,24 @@ export const GAME_CONFIG = {
   /** Un véhicule klaxonne quand il va rattraper le joueur dans cette distance (u). */
   honkDistance: 32,
 
-  /** Le niveau bonus : on ne risque rien, on ramasse. */
+  /** Le niveau bonus : on ne risque rien, on ramasse, et il y a des cadeaux au bout. */
   bonus: {
-    speed: 15,
-    /** Objets par file, écart entre eux, et entre deux files (u). */
-    row: 6,
+    /** Vitesse à l'entrée, et à la sortie (u/s). */
+    speed: { start: 15, end: 19 },
+    /** Chemin libre avant la première figure (u). */
+    start: 22,
+    /** Écart entre deux lignes d'une figure, et entre deux figures (u). */
     gap: 4.5,
-    between: 11,
-    /** Une file sur trois se ramasse en sautant. */
-    highEvery: 3,
-    /** Récompense si l'on a tout pris. */
-    perfect: 200,
+    between: 10,
+    /** Ce qu'il faut ramasser pour ouvrir les cadeaux, en part du meilleur parcours possible. */
+    goal: 0.6,
+    /** Le meilleur parcours change de couloir au plus tous les... (u). */
+    stride: 4,
+    /** Le temps de choisir son cadeau (u), puis de l'avoir en main avant de rentrer (s). */
+    beforeGifts: 30,
+    afterGifts: 1.1,
+    /** Les cadeaux de tous les mondes, dans obstacles.json. Les points remplacent un souvenir déjà trouvé. */
+    gifts: { heart: 'gift-heart', points: 'gift-points' },
     /** Répit au retour dans la rue (s), et distance libre (u). */
     grace: 2,
     clearDistance: 45,

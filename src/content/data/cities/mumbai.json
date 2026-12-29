@@ -420,7 +420,10 @@
     "world": "studio",
     "item": "marigold",
     "highItem": "marigold-high",
-    "seconds": 20
+    "bigItem": "clapperboard",
+    "souvenir": "souvenir-cow",
+    "souvenirText": "Suisse, comme le décor. Elle a joué sans doublure.",
+    "seconds": 15
   },
   "novelty": {
     "title": "Écran mouillé",

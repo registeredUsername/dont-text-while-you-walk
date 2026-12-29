@@ -42,9 +42,9 @@ export type Place = Pick<CityDef, 'id'> & {
 
 /** Les couleurs du sol des mondes secrets. Leur lumière est dans ambiences.ts. */
 export const WORLDS: Readonly<Record<string, Place>> = {
-  cloud: {
-    id: 'cloud',
-    colors: { sidewalk: '#e4f1fb', road: '#ffffff', laneLine: '#7fbfe8', skyline: '#ffffff' },
+  rade: {
+    id: 'rade',
+    colors: { sidewalk: '#ecd9a2', road: '#1c6b84', laneLine: '#7fe0ea', skyline: '#1c6b84' },
   },
   subway: {
     id: 'subway',
@@ -80,7 +80,7 @@ export const STREET_SETS: Readonly<Record<string, StreetSet>> = {
   mumbai: MUMBAI,
   rio: RIO,
   cairo: CAIRO,
-  cloud: world('cloud'),
+  rade: world('rade'),
   subway: world('subway'),
   catacombs: world('catacombs'),
   arcade: world('arcade'),

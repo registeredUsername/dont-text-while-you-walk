@@ -371,6 +371,9 @@
     "world": "subway",
     "item": "subway-token",
     "highItem": "subway-token-high",
-    "seconds": 20
+    "bigItem": "saxophone",
+    "souvenir": "souvenir-rat",
+    "souvenirText": "Il partage son métro. Pas sa pizza.",
+    "seconds": 15
   }
 }

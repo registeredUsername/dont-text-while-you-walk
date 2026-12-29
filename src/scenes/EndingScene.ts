@@ -32,7 +32,7 @@ export class EndingScene extends Phaser.Scene {
     const ending = new Ending(this.textures, {
       progress: getProgress(),
       stars: allStars(content.levels.size),
-      photos: [...content.cities.values()].filter(({ passage }) => passage).length,
+      places: [...content.cities.values()].filter(({ passage }) => passage).length,
       onLookUp: () => {
         this.mood = LOOKING_UP;
         this.street.lookUp();

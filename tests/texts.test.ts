@@ -22,9 +22,10 @@ describe('typographie', () => {
 describe('textes du bilan', () => {
   it('accorde ce qu’il reste à trouver', () => {
     const { left } = STRINGS.ending;
-    expect(left(1, 0)).toBe('Il te manque 1 étoile.');
-    expect(left(4, 2)).toBe('Il te manque 4 étoiles et 2 photos.');
-    expect(left(0, 0)).toMatch(/tout trouvé/);
+    expect(left(1, 0, 0)).toBe('Il te manque 1 étoile.');
+    expect(left(4, 2, 0)).toBe('Il te manque 4 étoiles et 2 photos.');
+    expect(left(4, 1, 3)).toBe('Il te manque 4 étoiles, 1 photo et 3 souvenirs.');
+    expect(left(0, 0, 0)).toMatch(/tout trouvé/);
   });
 
   it('compte les grands-mères comme il faut', () => {

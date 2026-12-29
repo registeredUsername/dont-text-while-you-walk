@@ -164,7 +164,8 @@ describe('les boosts dans la rue', () => {
   it('se débloquent au nombre d’étoiles', () => {
     const all: Star[] = ['arrival', 'phone', 'street'];
     const run = { cityId: 'geneva', score: 1, distance: 1, time: 1, answered: 1, missed: 0 };
-    const summary = { ...run, collisions: 0, grannies: 0, screenTime: 0, passage: false };
+    const rest = { collisions: 0, grannies: 0, screenTime: 0, passage: false, souvenir: false };
+    const summary = { ...run, ...rest };
     let progress = emptyProgress();
     const counts = [accessOf(content, progress).boosts.size];
     for (const id of ['geneva-1', 'geneva-2', 'geneva-3']) {

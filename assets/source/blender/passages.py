@@ -1,6 +1,7 @@
 """Les passages secrets : leur entrée dans la rue, leur décor, et ce qu'on y ramasse.
 
-Un décor est un tronçon de 21 m, comme ceux des villes (voir street.py), en deux variantes.
+Un décor est un tronçon de 21 m, comme ceux des villes (voir street.py), en deux variantes. Celui de
+Genève, au fond du lac, est dans lake.py.
 """
 
 import math
@@ -86,89 +87,6 @@ def manhole():
         spark.box(0.07, 0.03, 0.07, at, (WARM, YELLOW, WHITE)[k % 3], rot=(0, 45, 0))
         parts.append(spark)
     return [parts]
-
-
-# ---------------------------------------------------------------------------- le Cloud
-
-
-def puffs(p, rng, x0, x1, y0, y1, count, low, high, z=-0.25):
-    """Des bosses de nuage, serrées, sous un plan."""
-    for _ in range(count):
-        r = rng.uniform(low, high)
-        at = (rng.uniform(x0, x1), rng.uniform(y0, y1), z - r * 0.35)
-        tint = rng.choice((WHITE, 0xF1F7FC, 0xE3EFF8))
-        p.ball(r, at, tint, scale=(1.25, 1.25, 0.62))
-
-
-def server(p, x, y, turn, rng):
-    """Une armoire de serveurs : le Cloud, c'est l'ordinateur de quelqu'un d'autre."""
-    s = Part("rack")
-    s.box(1.0, 0.9, 2.5, (0, 0.45, 0), 0x3A4A66, bevel=0.05)
-    s.box(0.86, 0.03, 2.3, (0, 0.0, 0.1), 0x1E2738)
-    for k in range(9):
-        z = 0.18 + k * 0.245
-        s.box(0.8, 0.04, 0.2, (0, -0.02, z), 0x55678A if k % 3 else 0x6C7FA5)
-        for j in range(3):
-            tint = rng.choice((0x7CF29A, 0x7CF29A, YELLOW, RED, SKY))
-            s.front(-0.3 + j * 0.1, z + 0.07, 0.055, 0.055, tint, y=-0.045)
-        s.front(0.2, z + 0.06, 0.3, 0.07, 0x1E2738, y=-0.045)
-    p.join(s.moved((x, y, -0.05), turn))
-
-
-def folder(p, x, z, y=0.0, k=1.0):
-    p.prism([(-0.3 * k, -0.2 * k), (0.3 * k, -0.2 * k), (0.3 * k, 0.17 * k), (0.02 * k, 0.17 * k), (-0.05 * k, 0.25 * k), (-0.3 * k, 0.25 * k)], 0.08 * k, (x, y, z), GOLD)
-    p.box(0.6 * k, 0.05 * k, 0.33 * k, (x, y - 0.03 * k, z - 0.2 * k), YELLOW, bevel=0.01)
-
-
-def picture(p, x, z, y=0.0, k=1.0):
-    p.box(0.56 * k, 0.06 * k, 0.48 * k, (x, y, z - 0.24 * k), WHITE, bevel=0.012)
-    p.front(x, z - 0.18 * k, 0.46 * k, 0.36 * k, 0x8FD3F0, y=y - 0.034 * k)
-    front = y - 0.037 * k
-    hill = [(x - 0.23 * k, front, z - 0.18 * k), (x + 0.23 * k, front, z - 0.18 * k), (x + 0.1 * k, front, z + 0.03 * k), (x - 0.02 * k, front, z - 0.07 * k), (x - 0.1 * k, front, z + 0.0 * k)]
-    p.poly(hill, GREEN)
-    p.front(x + 0.1 * k, z + 0.06 * k, 0.08 * k, 0.08 * k, YELLOW, y=front)
-
-
-def heart(p, x, z, y=0.0, k=1.0):
-    half = [(0, -0.26), (0.24, 0.0), (0.27, 0.14), (0.18, 0.25), (0.06, 0.22), (0, 0.13)]
-    outline = half + [(-px, pz) for px, pz in half[-2:0:-1]]
-    p.prism([(px * k, pz * k) for px, pz in outline], 0.12 * k, (x, y - 0.06 * k, z), RED, side=shade(RED, 0.75))
-
-
-def cloud(variant):
-    """Un tronçon de nuages : une allée blanche entre des serveurs."""
-    rng = random.Random(11 + variant)
-    walk, line, detail = Part("sidewalk"), Part("line"), Part("detail")
-    for i in range(10):
-        for x0, x1 in ((-1.46, -0.52), (-0.48, 0.48), (0.52, 1.46)):
-            strip(walk, x0, x1, i * 2.1 + 0.04, (i + 1) * 2.1, shade(0xFFFFFF, rng.uniform(0.95, 1)))
-    for x in (-1.5, -0.5, 0.5, 1.5):
-        strip(line, x - 0.03, x + 0.03, 0, CHUNK, 0xFFFFFF)
-    for side in (-1, 1):
-        a, b = sorted((side * 1.6, side * 3.2))
-        puffs(detail, rng, a, b, 0, CHUNK, 26, 0.5, 0.95, 0.12)
-        a, b = sorted((side * 3.0, side * 11))
-        puffs(detail, rng, a, b, 0, CHUNK, 34, 1.0, 2.2, -0.2)
-        for k in range(4):
-            server(detail, side * 3.0, 2.2 + k * 5.25 + rng.uniform(-0.4, 0.4), -side * 90, rng)
-        for k in range(3):  # des fichiers géants qui flottent
-            x, y, z = side * rng.uniform(4.4, 7.5), 3 + k * 7 + rng.uniform(-1.5, 1.5), rng.uniform(3, 6)
-            (folder, picture, heart)[(k + variant) % 3](detail, x, z, y, rng.uniform(2.2, 3.2))
-    return [walk, line, detail]
-
-
-def cloud_horizon():
-    """Le ciel du Cloud : des cumulus très loin, et la flèche du téléchargement."""
-    p = Part("backdrop")
-    rng = random.Random(8)
-    for k in range(26):
-        x = rng.uniform(-190, 190)
-        r = rng.uniform(9, 24)
-        p.ball(r, (x, 300 + rng.uniform(0, 30), rng.uniform(-14, 10)), rng.choice((WHITE, 0xEAF4FB, 0xDCEBF6)), scale=(1.6, 0.5, 0.7))
-    arrow = [(-9, 100), (9, 100), (9, 66), (24, 66), (0, 38), (-24, 66), (-9, 66)]
-    p.prism(arrow, 6, (0, 320, 0), 0x3B78C4)
-    p.box(56, 6, 7, (0, 322, 24), 0x3B78C4)
-    return [[p]]
 
 
 # ---------------------------------------------------------------------------- le quai fantôme
@@ -358,25 +276,61 @@ def crypt_end():
 # ---------------------------------------------------------------------------- objets
 
 
+def flip_phone():
+    """Un téléphone à clapet. On raccrochait en le fermant d'un coup sec."""
+    p, shell = Part("body"), 0xE0567A
+    for low, tilt in ((0.74, 0), (1.05, 14)):
+        half = Part("half")
+        half.box(0.27, 0.06, 0.31, (0, 0, 0), shell, bevel=0.02)
+        if tilt:
+            half.box(0.2, 0.02, 0.2, (0, -0.03, 0.07), INK)
+            half.box(0.17, 0.02, 0.16, (0, -0.036, 0.09), 0x9FE0F7)
+            half.box(0.05, 0.05, 0.11, (0.09, 0, 0.29), shade(shell, 0.7))
+        else:
+            for i in range(12):
+                half.box(0.06, 0.02, 0.042, (-0.075 + 0.075 * (i % 3), -0.032, 0.03 + 0.062 * (i // 3)), 0xF7D3DE)
+        a = math.radians(-tilt)
+        for vert in half.bm.verts:
+            y, z = vert.co.y, vert.co.z
+            vert.co.y, vert.co.z = y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a) + low
+        p.join(half)
+    p.cyl(0.035, 0.24, (-0.12, 0.0, 1.05), shade(shell, 0.8), rot=(0, 90, 0), sides=8)
+    return p
+
+
 def old_phone():
     out = []
-    for color, screen in ((0x3B5F8F, 0xA9D66B), (0xC2483B, 0xA9D66B), (0xF2B632, 0x8FC95A)):
+    for color, screen in ((0x3B5F8F, 0xA9D66B), (0xF2B632, 0x8FC95A)):
         p = Part("body")
         brick_phone(p, 0, 1.05, 0, 1.12, color, screen, lean=-10)
         out.append([p])
-    return out
+    return [*out, [flip_phone()]]
 
 
-def cloud_file():
-    out = []
-    for draw in (folder, picture, heart):
-        p = Part("body")
-        draw(p, 0, 1.05, 0, 0.95)
-        out.append([p])
-    return out
+def ticket():
+    """Un ticket jaune, avec la bande noire qu'il ne faut pas plier."""
+    p, z = Part("body"), 0.84
+    p.box(0.66, 0.03, 0.42, (0, 0, z), 0xF7C948, bevel=0.01)
+    p.front(0, z + 0.05, 0.66, 0.075, INK, y=-0.017)
+    write(p, "METRO", -0.03, z + 0.2, 0.13, 0x2F4FA0, y=-0.018)
+    p.poly([(0.2, -0.018, z + 0.37), (0.28, -0.018, z + 0.345), (0.2, -0.018, z + 0.32)][::-1], 0x2F4FA0)
+    return p
 
 
-def subway_token():
+def umbrella():
+    """Un parapluie oublié. Il y en a un par rame."""
+    p = Part("body")
+    p.lathe([(0.012, 0.0), (0.03, 0.06), (0.11, 0.4), (0.085, 0.52), (0.02, 0.56)], (0, 0, 0.72), [STEEL, 0x7B5BC0, 0x9374D8, 0x7B5BC0], sides=8)
+    p.cyl(0.118, 0.03, (0, 0, 1.02), YELLOW, sides=8)
+    p.tube([(0, 0, 1.26), (0, 0, 1.38), (0.04, 0, 1.43), (0.1, 0, 1.42), (0.12, 0, 1.36)], 0.022, WOOD, sides=6)
+    for vert in p.bm.verts:
+        a = math.radians(-18)
+        x, z = vert.co.x, vert.co.z - 1.05
+        vert.co.x, vert.co.z = x * math.cos(a) - z * math.sin(a), x * math.sin(a) + z * math.cos(a) + 1.05
+    return p
+
+
+def token():
     """Un jeton de métro troué, à l'ancienne."""
     p = Part("body")
     brass = 0xE0B040
@@ -391,18 +345,20 @@ def subway_token():
             r = math.radians(a)
             cx, cz = 0.14 * math.cos(r), 0.14 * math.sin(r)
             p.poly([(cx + 0.03 * math.cos(t), y * 1.1, 1.05 + cz + 0.03 * math.sin(t)) for t in (0, 1.57, 3.14, 4.71)][::flip], shade(brass, 0.72))
-    return [[p]]
+    return p
+
+
+def subway_token():
+    """Les objets trouvés du quai."""
+    return [[token()], [ticket()], [umbrella()]]
 
 
 MODELS = {
     "passages/bubbling-puddle": bubbling_puddle,
     "passages/subway-door": subway_door,
     "passages/manhole": manhole,
-    "passages/cloud-file": cloud_file,
     "passages/subway-token": subway_token,
     "passages/old-phone": old_phone,
-    "worlds/cloud": lambda: [cloud(0), cloud(1)],
-    "worlds/cloud-horizon": cloud_horizon,
     "worlds/subway": lambda: [tunnel(0), tunnel(1)],
     "worlds/subway-horizon": tunnel_end,
     "worlds/catacombs": lambda: [crypt(0), crypt(1)],

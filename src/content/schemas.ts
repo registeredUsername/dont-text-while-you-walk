@@ -88,6 +88,12 @@ export const obstacleSchema = z
         stress: z.number().optional(),
         score: z.number().int().optional(),
         boost: boostSchema.optional(),
+        /** Vies de plus, même quand elles y sont toutes. */
+        life: z.number().int().min(1).optional(),
+        /** Un souvenir de la ville, à garder dans l'album. */
+        souvenir: z.boolean().optional(),
+        /** Ce qu'il compte dans la jauge d'un niveau bonus (1 par défaut). */
+        worth: z.number().int().min(1).optional(),
       })
       .optional(),
   })
@@ -250,10 +256,26 @@ export const passageSchema = z.object({
   hint: z.string().min(1),
   /** Décor du niveau bonus, voir src/render/street3d/streetSets.ts. */
   world: id,
-  /** Ce qu'on y ramasse, au sol et en l'air. */
+  /** Ce qu'on y ramasse, au sol et en l'air, et le gros lot. */
   item: id,
   highItem: id,
-  seconds: z.number().positive(),
+  bigItem: id,
+  /** Un des trois cadeaux du bout : ce qu'on rapporte dans l'album, et ce qu'on en dit. */
+  souvenir: id,
+  souvenirText: z.string().min(1),
+  seconds: z.number().min(10),
+});
+
+/**
+ * Une figure des niveaux bonus, dessinée en texte : une ligne par pas, un caractère par couloir. `o` =
+ * un objet, `^` = un objet en l'air, `*` = le gros lot, `.` = rien, et `???` = un objet quelque part sur
+ * la ligne. Le jeu la retourne une fois sur deux.
+ */
+export const figureSchema = z.object({
+  id,
+  rows: z
+    .array(z.string().regex(/^([.o^*]{3}|\?{3})$/, 'trois cases par ligne : . o ^ * ou ???'))
+    .min(2),
 });
 
 export const citySchema = z.object({
@@ -316,6 +338,7 @@ export type CityDef = z.infer<typeof citySchema>;
 export type LevelDef = z.infer<typeof levelSchema>;
 export type Light = z.infer<typeof lightSchema>;
 export type PassageDef = z.infer<typeof passageSchema>;
+export type FigureDef = z.infer<typeof figureSchema>;
 export type BoostId = z.infer<typeof boostSchema>;
 export type SmearKind = NonNullable<ObstacleDef['splash']>;
 export type Lane = z.infer<typeof laneSchema>;

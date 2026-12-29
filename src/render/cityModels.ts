@@ -1,6 +1,7 @@
-import type { GameContent } from '@/content/loadContent';
+import { GAME_CONFIG } from '@/config/gameConfig';
+import { passageItems, type GameContent } from '@/content/loadContent';
 import type { ObstacleDef } from '@/content/schemas';
-import { ARRIVALS, ASSET_MANIFEST } from './assetManifest';
+import { ARRIVALS, ASSET_MANIFEST, GIFT_BOX } from './assetManifest';
 import { HANDS_MODEL } from './PhoneHands';
 import { forgetModels, loadModels } from './street3d/models';
 import { LOST_PHONE_MODEL } from './street3d/PlayerFall';
@@ -14,6 +15,7 @@ export const CORE_MODELS: readonly string[] = [
   LOST_PHONE_MODEL,
   HANDLEBAR_MODEL,
   PLAIN_GROUND,
+  GIFT_BOX,
 ];
 
 /** Tout ce qu'on peut croiser dans une ville : ses rues, ses finals, son passage, les boosts. */
@@ -28,7 +30,7 @@ function obstaclesOf({ cities, obstacles, tutorial }: GameContent, cityId: strin
   const ids = new Set([
     ...patterns.flatMap(({ spawns }) => spawns.map(({ obstacle }) => obstacle)),
     ...tutorial.flatMap(({ obstacle }) => obstacle ?? []),
-    ...(passage ? [passage.door, passage.item, passage.highItem] : []),
+    ...(passage ? [...passageItems(passage), ...Object.values(GAME_CONFIG.bonus.gifts)] : []),
   ]);
   return [...obstacles.values()].filter(({ id, effect }) => ids.has(id) || effect?.boost);
 }

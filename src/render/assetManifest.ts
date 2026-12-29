@@ -34,6 +34,11 @@ const model = (name: string, size: AssetSize, folder = 'obstacles'): AssetEntry 
   ...size,
 });
 
+/** Tous flottent à la même hauteur, et ont à peu près la même taille. */
+const TREASURE: AssetSize = { width: 0.8, height: 0.8, elevation: 0.7 };
+const gift = (name: string): AssetEntry => model(name, TREASURE, 'gifts');
+const souvenir = (name: string): AssetEntry => model(name, TREASURE, 'souvenirs');
+
 export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.pedestrian': model('pedestrian', { width: 0.55, height: 1.75 }),
   'obstacle.granny': model('granny', { width: 0.6, height: 1.6 }),
@@ -137,9 +142,9 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
   'passage.header-ball': model('header-ball', { width: 0.92, height: 2 }, 'passages'),
   'passage.temple-cat': model('temple-cat', { width: 0.3, height: 0.71 }, 'passages'),
-  'pickup.cloud-file': model(
-    'cloud-file',
-    { width: 0.57, height: 0.48, elevation: 0.8 },
+  'pickup.lake-watch': model(
+    'lake-watch',
+    { width: 0.64, height: 0.78, elevation: 0.66 },
     'passages',
   ),
   'pickup.old-phone': model(
@@ -164,7 +169,27 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     'passages',
   ),
   'pickup.scarab': model('scarab', { width: 0.7, height: 0.61, elevation: 0.72 }, 'passages'),
+  // Les gros lots, les cadeaux du bout et les souvenirs (assets/source/blender/treasures.py).
+  'pickup.lake-safe': gift('lake-safe'),
+  'pickup.saxophone': gift('saxophone'),
+  'pickup.dial-phone': gift('dial-phone'),
+  'pickup.pixel-star': gift('pixel-star'),
+  'pickup.clapperboard': gift('clapperboard'),
+  'pickup.world-cup': gift('world-cup'),
+  'pickup.cat-mask': gift('cat-mask'),
+  'gift.heart': gift('heart'),
+  'gift.points': gift('points'),
+  'souvenir.perch': souvenir('perch'),
+  'souvenir.rat': souvenir('rat'),
+  'souvenir.minitel': souvenir('minitel'),
+  'souvenir.lucky-cat': souvenir('lucky-cat'),
+  'souvenir.cow': souvenir('cow'),
+  'souvenir.turf': souvenir('turf'),
+  'souvenir.papyrus': souvenir('papyrus'),
 };
+
+/** Le paquet d'où sort un cadeau, au bout d'un niveau bonus. */
+export const GIFT_BOX = 'assets/models/gifts/box.glb';
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
 

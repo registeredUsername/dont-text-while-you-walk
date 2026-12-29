@@ -122,15 +122,19 @@ export class ResultScene extends Phaser.Scene {
     return `${STRINGS.best} : ${formatNumber(bestScore(getProgress(), cityId))}`;
   }
 
-  /** Ce que cette partie a ouvert : une ville, un boost, une photo dans l'album. */
+  /** Ce que cette partie a ouvert : une ville, un boost, une photo ou un souvenir dans l'album. */
   private newsSince(before: Progress): string[] {
     const { news, boosts } = STRINGS;
     const after = getProgress();
     const opened = newlyOpen(accessOf(this.content, before), accessOf(this.content, after));
     const cityOf = (id: string): CityDef => this.content.cities.get(id)!;
     const photos = after.passages.filter((id) => !before.passages.includes(id));
+    const souvenirs = after.souvenirs.filter((id) => !before.souvenirs.includes(id));
+    const nameOf = (id: string): string =>
+      this.content.obstacles.get(cityOf(id).passage?.souvenir ?? '')?.label ?? '';
     return [
       ...photos.map((id) => news.photo(cityOf(id).passage?.name ?? '')),
+      ...souvenirs.map((id) => news.souvenir(nameOf(id))),
       ...opened.cities.map((id) => news.city(cityOf(id).name)),
       ...opened.boosts.map((id) => news.boost(boosts[id].name)),
       ...opened.endless.map((id) => news.endless(cityOf(id).name)),
@@ -168,5 +172,6 @@ function summaryOf({ cityId, score, distance, time, stats }: ResultData): RunSum
     grannies: stats.collisionsByObstacle['granny'] ?? 0,
     screenTime: stats.screenTime,
     passage: stats.passages > 0,
+    souvenir: stats.souvenirs > 0,
   };
 }

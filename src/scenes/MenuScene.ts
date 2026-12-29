@@ -71,7 +71,7 @@ export class MenuScene extends Phaser.Scene {
     onInstallChange(() => this.home());
     const { apps } = STRINGS;
     const { cities, boosts } = this.access();
-    const { passages } = getProgress();
+    const { passages, souvenirs } = getProgress();
     const icons: AppIcon[] = [
       {
         icon: 'map',
@@ -84,7 +84,7 @@ export class MenuScene extends Phaser.Scene {
         icon: 'photos',
         label: apps.photos,
         color: '#e36f8e',
-        badge: unseen('photos', passages.length),
+        badge: unseen('photos', passages.length + souvenirs.length),
         open: () => this.photos(),
       },
       {
@@ -160,8 +160,8 @@ export class MenuScene extends Phaser.Scene {
 
   private photos(): void {
     const progress = getProgress();
-    saveNumber(seenKey('photos'), progress.passages.length);
-    const page = photosPage({ cities: this.cities(), progress, access: this.access() });
+    saveNumber(seenKey('photos'), progress.passages.length + progress.souvenirs.length);
+    const page = photosPage({ content: this.content, progress, access: this.access() });
     this.open(STRINGS.apps.photos, page);
   }
 

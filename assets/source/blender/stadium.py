@@ -38,11 +38,37 @@ def header_ball():
     return [[p, up]]
 
 
+def whistle():
+    """Le sifflet de l'arbitre. On l'entend encore."""
+    p, z, gold = Part("body"), 1.02, 0xF2B632
+    p.cyl(0.17, 0.17, (-0.07, 0.085, z), gold, rot=(90, 0, 0), sides=14)
+    p.cyl(0.075, 0.175, (-0.07, 0.0875, z), 0xA86A12, rot=(90, 0, 0), sides=12)
+    p.box(0.36, 0.17, 0.12, (0.14, 0, z + 0.05), gold)
+    p.box(0.09, 0.12, 0.06, (0.05, 0, z + 0.13), INK)
+    ring(p, (-0.27, 0, z + 0.06), 0.06, 0.016, STEEL, rot=(90, 0, 0), sides=10)
+    p.tube([(-0.33, 0, z + 0.06), (-0.38, 0.02, z + 0.24), (-0.24, 0.03, z + 0.34)], 0.018, 0xE2483D, sides=5)
+    return p
+
+
+def golden_boot():
+    """Une chaussure à crampons, en or. Pointure 42."""
+    p, z, gold = Part("body"), 0.88, 0xF2B632
+    shoe = [(-0.3, 0.0), (0.3, 0.0), (0.35, 0.07), (0.27, 0.15), (0.1, 0.2), (0.0, 0.36), (-0.24, 0.36), (-0.31, 0.12)]
+    p.prism(shoe, 0.19, (0, -0.095, z), gold, side=0xD9982A)
+    p.box(0.64, 0.2, 0.045, (0.01, 0, z - 0.03), WHITE)
+    for x in (-0.25, -0.13, 0.08, 0.2, 0.3):
+        p.cyl(0.03, 0.06, (x, -0.05, z - 0.085), INK, sides=6)
+    for k in range(3):
+        p.box(0.09, 0.2, 0.024, (0.075 - 0.035 * k, 0, z + 0.2 + 0.055 * k), WHITE, rot=(0, 55, 0))
+    p.prism([(-0.2, 0.08), (-0.14, 0.08), (0.0, 0.2), (-0.06, 0.2)], 0.01, (0, -0.1, z), WHITE)
+    return p
+
+
 def golden_ball():
-    """Un ballon doré, à la hauteur des genoux ou de la tête."""
+    """Les trophées du stade : le ballon, la chaussure, le sifflet."""
     p = Part("body")
     ball(p, (0, 0, 1.02), 0.27, 0xA86A12, 0xFFD24A)
-    return [[p]]
+    return [[p], [golden_boot()], [whistle()]]
 
 
 def fan(p, x, y, z, side, shirt, skin, look):

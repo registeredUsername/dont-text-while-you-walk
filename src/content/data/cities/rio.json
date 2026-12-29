@@ -421,7 +421,10 @@
     "world": "stadium",
     "item": "golden-ball",
     "highItem": "golden-ball-high",
-    "seconds": 20
+    "bigItem": "world-cup",
+    "souvenir": "souvenir-turf",
+    "souvenirText": "Celui du but. Personne ne l'a filmé.",
+    "seconds": 15
   },
   "novelty": {
     "title": "Des ballons",

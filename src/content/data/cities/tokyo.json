@@ -397,7 +397,10 @@
     "world": "arcade",
     "item": "arcade-coin",
     "highItem": "arcade-coin-high",
-    "seconds": 20
+    "bigItem": "pixel-star",
+    "souvenir": "souvenir-lucky-cat",
+    "souvenirText": "Il ne salue pas. Il fait défiler.",
+    "seconds": 15
   },
   "novelty": {
     "title": "La foule traverse",

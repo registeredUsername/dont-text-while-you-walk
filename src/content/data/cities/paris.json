@@ -413,6 +413,9 @@
     "world": "catacombs",
     "item": "old-phone",
     "highItem": "old-phone-high",
-    "seconds": 20
+    "bigItem": "dial-phone",
+    "souvenir": "souvenir-minitel",
+    "souvenirText": "Dernière mise à jour : 1982.",
+    "seconds": 15
   }
 }

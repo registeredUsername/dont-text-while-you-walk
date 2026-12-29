@@ -35,6 +35,7 @@ const STATS: GameStats = {
   pickups: 0,
   screenTime: 10,
   passages: 0,
+  souvenirs: 0,
 };
 const RUN: RunSummary = {
   cityId: GENEVA,
@@ -47,6 +48,7 @@ const RUN: RunSummary = {
   grannies: 0,
   screenTime: 10,
   passage: false,
+  souvenir: false,
 };
 
 /** Une progression où ces niveaux sont terminés, avec ces étoiles. */

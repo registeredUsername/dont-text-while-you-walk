@@ -20,6 +20,7 @@ const RUN: RunSummary = {
   grannies: 1,
   screenTime: 12,
   passage: false,
+  souvenir: false,
 };
 
 describe('classement', () => {

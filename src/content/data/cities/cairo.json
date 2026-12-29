@@ -407,7 +407,10 @@
     "world": "pyramid",
     "item": "scarab",
     "highItem": "scarab-high",
-    "seconds": 20
+    "bigItem": "cat-mask",
+    "souvenir": "souvenir-papyrus",
+    "souvenirText": "1 message non lu. Il a attendu, il attendra.",
+    "seconds": 15
   },
   "novelty": {
     "title": "Derrière toi",

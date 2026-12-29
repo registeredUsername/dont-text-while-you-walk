@@ -1,3 +1,6 @@
+/** « Une perche » au milieu d'une phrase : « une perche ». */
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+
 /**
  * Textes de l'interface. Une seule langue pour l'instant : pour traduire, dupliquer ce
  * fichier (en.ts) et choisir la langue au démarrage.
@@ -41,6 +44,7 @@ export const STRINGS = {
     endless: (city: string): string => `${city} : mode infini ouvert`,
     boost: (name: string): string => `Nouveau boost : ${name}`,
     photo: (name: string): string => `Nouvelle photo : ${name}`,
+    souvenir: (name: string): string => `Nouveau souvenir : ${lowerFirst(name)}`,
   },
   apps: {
     map: 'Plan',
@@ -62,6 +66,7 @@ export const STRINGS = {
     tip: 'Quand ton réseau faiblit, ouvre l’œil : un passage est tout près.',
     missing: 'Pas encore trouvé',
     locked: 'Va d’abord y faire un tour.',
+    noSouvenir: 'Un souvenir t’attend au bout, parmi les cadeaux.',
   },
   /** Ceux qu'on bouscule en trottinette. */
   swept: ['Pardon !', 'Désolé !', 'Oups !', 'Excusez-moi !'],
@@ -69,9 +74,12 @@ export const STRINGS = {
   bounce: 'Boing !',
   bonus: {
     kicker: 'Passage secret',
-    goal: 'Ramasse tout ce que tu peux.',
-    all: 'Tout pris !',
-    some: (count: number): string => `${count} ramassé${count > 1 ? 's' : ''}`,
+    goal: 'Remplis la jauge, il y a des cadeaux au bout.',
+    gauge: (collected: number, goal: number): string => `Cadeaux : ${collected}/${goal}`,
+    opened: 'Jauge pleine !',
+    choose: 'Choisis ton cadeau',
+    souvenir: (name: string): string => `Souvenir : ${lowerFirst(name)}`,
+    missing: (count: number): string => `Il en manquait ${count}`,
   },
   finale: 'Grand final',
   novelty: 'Nouveau',
@@ -119,14 +127,15 @@ export const STRINGS = {
         ? 'et pas une seule grand-mère bousculée.'
         : `et ${grannies} grand-mère${grannies > 1 ? 's' : ''} bousculée${grannies > 1 ? 's' : ''}.`),
     /** Ce qu'il reste à trouver. */
-    left: (stars: number, photos: number): string => {
+    left: (stars: number, photos: number, souvenirs: number): string => {
       const missing = [
         ...(stars > 0 ? [`${stars} étoile${stars > 1 ? 's' : ''}`] : []),
         ...(photos > 0 ? [`${photos} photo${photos > 1 ? 's' : ''}`] : []),
+        ...(souvenirs > 0 ? [`${souvenirs} souvenir${souvenirs > 1 ? 's' : ''}`] : []),
       ];
-      return missing.length > 0
-        ? `Il te manque ${missing.join(' et ')}.`
-        : 'Tu as tout trouvé. Maintenant, va marcher.';
+      const last = missing.pop();
+      if (!last) return 'Tu as tout trouvé. Maintenant, va marcher.';
+      return `Il te manque ${missing.length > 0 ? `${missing.join(', ')} et ${last}` : last}.`;
     },
     go: 'Rallumer',
   },
