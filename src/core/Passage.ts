@@ -21,6 +21,8 @@ export class Passage {
 
   constructor(
     readonly def: PassageDef,
+    /** L'entrée, telle qu'elle est posée dans la rue. */
+    readonly door: ObstacleDef,
     private readonly config: GameConfig['passages'],
     private readonly rng: Rng,
     from: number,
@@ -58,15 +60,15 @@ export class Passage {
     return distance > this.z + (this.clear[1] ?? 0);
   }
 
-  /** Le joueur marche-t-il sur les `length` premières unités de l'entrée ? */
-  isOn(distance: number, length: number): boolean {
-    return this.placed && distance >= this.z - 1 && distance <= this.z + length;
+  /** Le joueur marche-t-il sur l'entrée, de son début à sa fin ? */
+  isOn(distance: number): boolean {
+    return this.placed && distance >= this.z - 1 && distance <= this.z + this.door.length;
   }
 
-  /** Le joueur est-il à hauteur d'une entrée du bord ? */
+  /** Le joueur est-il à hauteur d'une entrée du bord, ou presque ? */
   isBeside(distance: number): boolean {
-    const [before, after] = this.config.edge;
-    return this.placed && distance > this.z - (before ?? 0) && distance < this.z + (after ?? 0);
+    const { z, door, config } = this;
+    return this.placed && distance > z - config.edge && distance < z + door.length;
   }
 
   /** Passé, ou emprunté : le suivant est plus loin, ou il n'y en a plus. */

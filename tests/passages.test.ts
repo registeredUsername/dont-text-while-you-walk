@@ -80,7 +80,10 @@ function enter(sim: Simulation): GameEvent[] {
 /** Le monde de Genève, avec l'entrée d'une autre ville. */
 function entrance(way: PassageDef['enter']): GameContent {
   const geneva = content.cities.get('geneva')!;
-  const city = { ...geneva, passage: { ...geneva.passage!, enter: way, door: 'manhole' } };
+  const { door } = [...content.cities.values()].find(
+    ({ passage }) => passage?.enter === way,
+  )!.passage!;
+  const city = { ...geneva, passage: { ...geneva.passage!, enter: way, door } };
   return { ...content, cities: new Map([...content.cities, ['geneva', city]]) };
 }
 
@@ -138,6 +141,29 @@ describe('un passage secret', () => {
       const events = run(sim, 3);
       expect(events.some((e) => e.type === 'bonusStarted' || e.type === 'bounced')).toBe(false);
     }
+  });
+
+  it('reste sous les pieds du joueur tant qu’il peut encore marcher dessus', () => {
+    for (const city of withPassage) {
+      const sim = play(city.id, city.levels[0]!.id);
+      const door = walkToDoor(sim, 5);
+      while (sim.state.distance < door.z + door.def.length) {
+        expect(sim.state.obstacles, city.id).toContain(door);
+        sim.step(DT);
+      }
+      run(sim, 2);
+      expect(sim.state.obstacles, city.id).not.toContain(door);
+    }
+  });
+
+  it('un code se scanne jusqu’à son dernier pas', () => {
+    const sim = play('geneva', 'geneva-1', 1, entrance('scan'));
+    const door = walkToDoor(sim, 30);
+    goToLane(sim, door.lane);
+    while (sim.state.distance < door.z + door.def.length - 3) sim.step(DT);
+    sim.handleGesture('swipeUp');
+    run(sim, 0.2);
+    expect(sim.state.bonus).not.toBeNull();
   });
 
   it('à Genève, un seul saut ne suffit pas', () => {

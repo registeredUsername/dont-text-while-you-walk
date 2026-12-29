@@ -62,6 +62,11 @@ export const obstacleSchema = z
     width: z.number().int().min(1).max(3),
     /** Vitesse propre vers le joueur (u/s). 0 = immobile. */
     speed: z.number().min(0).default(0),
+    /**
+     * Longueur (u) de ce qui s'étend dans le sens de la marche. Il compte, et reste dans la rue, jusqu'à
+     * ce que sa fin soit passée. 0 = tout se joue d'un coup, quand le joueur arrive dessus.
+     */
+    length: z.number().min(0).default(0),
     /** Clé d'asset : le rendu cherche le visuel avec cette clé (voir src/render/assetManifest.ts). */
     assetKey: z.string().min(1),
     /**

@@ -108,6 +108,17 @@ describe('modèles 3D', () => {
     }
   });
 
+  /** La règle dit jusqu'où un objet compte (`length`), le modèle jusqu'où on le voit. */
+  it.each(modelled.filter(({ def }) => def.length > 0))(
+    '$id est aussi long que sa règle',
+    async ({ def, url }) => {
+      for (const variant of await readModel(url)) {
+        const { min } = new Box3().setFromObject(variant);
+        expect(Math.abs(-min.z / METERS_PER_UNIT - def.length)).toBeLessThan(1);
+      }
+    },
+  );
+
   it.each(withResponse('dodge'))('$id ne déborde pas de ses couloirs', async ({ def, url }) => {
     for (const variant of await readModel(url)) {
       const box = new Box3().setFromObject(variant);

@@ -97,12 +97,10 @@ export const GAME_CONFIG = {
     signal: [320, 210, 110],
     /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */
     bounce: { seconds: 1.15, height: 2 },
-    /** Longueur de rue où l'on peut se glisser dans un passage du bord (u avant, u après). */
-    edge: [7, 9],
-    /** Longueur du code à scanner (u). */
-    scan: 9,
-    /** La piste de danse : sa longueur (u), et les pas de côté à y faire. */
-    dance: { length: 27, steps: 3 },
+    /** On peut se glisser dans un passage du bord un peu avant d'y être (u). */
+    edge: 7,
+    /** Pas de côté à faire sur la piste de danse. */
+    danceSteps: 3,
     /**
      * Suivre le chat : son avance (u), la distance entre deux virages, le nombre de virages à prendre
      * avec lui, et ceux qu'on peut rater.

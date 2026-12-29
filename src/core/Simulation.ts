@@ -24,11 +24,11 @@ import type {
 
 /** Un saut fini depuis moins longtemps (s) compte encore : on atterrit juste sur la flaque. */
 const LANDING_GRACE = 0.2;
-/** Les obstacles dépassés sont gardés un instant pour l'animation, puis supprimés. */
+/** Un obstacle dont la fin est passée est gardé un instant pour l'animation, puis supprimé. */
 const OBSTACLE_CLEANUP_BEHIND = 6;
 /** Un véhicule parti de derrière reste visible devant : on le garde jusqu'au bout de la rue. */
-const keptBehind = ({ moves }: ObstacleDef): number =>
-  moves === 'behind' ? 90 : OBSTACLE_CLEANUP_BEHIND;
+const keptBehind = ({ moves, length }: ObstacleDef): number =>
+  moves === 'behind' ? 90 : length + OBSTACLE_CLEANUP_BEHIND;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 const emptyStats = (): GameStats => ({
@@ -401,8 +401,11 @@ export class Simulation implements TutorialStage {
       finale,
     );
     this.chase = undefined;
+    const door = content.obstacles.get(city.passage?.door ?? '');
     this.passage =
-      city.passage && new Passage(city.passage, config.passages, this.rng, from, level?.length);
+      city.passage &&
+      door &&
+      new Passage(city.passage, door, config.passages, this.rng, from, level?.length);
     this.boostIn = this.rng.range(config.boostEvery.min, config.boostEvery.max) / 2;
     this.gustIn =
       city.monsoon && level?.light === 'rain' ? this.rng.range(...city.monsoon.every) : Infinity;
@@ -430,9 +433,9 @@ export class Simulation implements TutorialStage {
     if (!passage.placed && passage.z <= s.distance + this.config.viewDistance) {
       passage.placed = true;
       this.danceSteps = 0;
-      const door = this.content.obstacles.get(passage.def.door);
+      const { door } = passage;
       const { follow } = this.config.passages;
-      const entrance = door && this.addObstacle(door, door.width > 1 ? 0 : passage.lane, passage.z);
+      const entrance = this.addObstacle(door, door.width > 1 ? 0 : passage.lane, passage.z);
       const cat = passage.def.enter === 'follow' ? entrance : undefined;
       this.chase = cat && new Chase(cat, follow, this.rng);
     }
@@ -566,10 +569,9 @@ export class Simulation implements TutorialStage {
   /** Les entrées qui se méritent sur plusieurs mètres : un code à scanner, un chat à suivre. */
   private explore(passage: Passage): void {
     const s = this.state;
-    const { scan } = this.config.passages;
     if (passage.def.enter === 'scan') {
       const reading = s.lane === passage.lane && s.phone.progress > 0.5;
-      if (reading && passage.isOn(s.distance, scan)) this.enterPassage(passage);
+      if (reading && passage.isOn(s.distance)) this.enterPassage(passage);
     }
     if (!passage.placed) return;
     const turn = this.chase?.update(s.distance, s.lane);
@@ -581,12 +583,10 @@ export class Simulation implements TutorialStage {
   /** Un pas de côté sur la piste. Au troisième, on fait partie du spectacle. */
   private dance(): void {
     const { passage } = this;
-    const { length, steps } = this.config.passages.dance;
-    if (this.bonus || passage?.def.enter !== 'dance') return;
-    if (!passage.isOn(this.state.distance, length)) return;
+    if (this.bonus || passage?.def.enter !== 'dance' || !passage.isOn(this.state.distance)) return;
     this.danceSteps += 1;
     this.events.push({ type: 'danced', steps: this.danceSteps });
-    if (this.danceSteps >= steps) this.enterPassage(passage);
+    if (this.danceSteps >= this.config.passages.danceSteps) this.enterPassage(passage);
   }
 
   // ---------------------------------------------------------------- dans le dos, et sur l'écran
