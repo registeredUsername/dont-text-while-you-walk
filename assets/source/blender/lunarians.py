@@ -204,8 +204,9 @@ def air_seller():
     p.box(1.86, 0.62, 0.86, (0, 0.42, 0), 0x4FA3D9, bevel=0.03)
     p.box(1.92, 0.72, 0.07, (0, 0.4, 0.86), WHITE, bevel=0.02)
     for k, (x, h) in enumerate(((-0.62, 0.34), (-0.3, 0.46), (0.02, 0.32), (0.36, 0.42), (0.66, 0.3))):  # les Alpes, sur le comptoir
-        p.poly([(x - 0.28, 0.1, 0.2), (x + 0.28, 0.1, 0.2), (x, 0.1, 0.2 + h)], (0x2F6FA8, 0x3A7DB8)[k % 2])
-        p.poly([(x - 0.28 * 0.34, 0.095, 0.2 + h * 0.66), (x + 0.28 * 0.34, 0.095, 0.2 + h * 0.66), (x, 0.095, 0.2 + h)], WHITE)
+        y = 0.1 - 0.006 * (k % 2)  # une chaîne devant l'autre, et la neige devant tout le monde
+        p.poly([(x - 0.28, y, 0.2), (x + 0.28, y, 0.2), (x, y, 0.2 + h)], (0x2F6FA8, 0x3A7DB8)[k % 2])
+        p.poly([(x - 0.28 * 0.34, 0.088, 0.2 + h * 0.66), (x + 0.28 * 0.34, 0.088, 0.2 + h * 0.66), (x, 0.088, 0.2 + h)], WHITE)
     jars = Part("jars")
     for k in range(6):
         x, y = -0.72 + (k % 3) * 0.27, 0.22 + 0.32 * (k // 3)

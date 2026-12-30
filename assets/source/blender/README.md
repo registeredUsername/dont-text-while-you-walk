@@ -95,6 +95,9 @@ window.__game.scene.getScene('Game').sim.spawnObstacle('granny', 1, 30); // id, 
   `FALLS` dans `src/render/street3d/fallList.ts`.
 - **Ce qui s'étend dans le sens de la marche** (une piste, un cratère) a la longueur que dit son `length`
   dans `obstacles.json`, à 0,35 m par unité.
+- **Faces superposées** : deux couleurs posées exactement au même endroit clignotent dès qu'on bouge. À
+  l'export, `settle` (`toykit.py`) avance de 3 mm celle qui a été ajoutée en dernier. L'ordre du script est
+  donc celui de la peinture : ce qui vient après se voit par-dessus.
 - **Variantes** : une fonction peut renvoyer plusieurs modèles, le jeu en choisit un par obstacle
   (les trois piétons, les deux touristes).
 - **Véhicules qui doublent** (`moves` : `behind`) : retournés. Leur pare-chocs avant est en `y = 0`, ils

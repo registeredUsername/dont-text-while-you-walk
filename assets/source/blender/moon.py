@@ -566,8 +566,8 @@ def mesh_wheel(p, x, y, r=0.42, width=0.3):
     # `x` : le flanc extérieur de la roue.
     side = 1 if x > 0 else -1
     p.cyl(r, width, (x - side * width, y, r), 0x9A98B0, sides=12, rot=(0, 90 * side, 0))
-    p.cyl(r * 0.72, width + 0.02, (x - side * width, y, r), 0x55526C, sides=10, rot=(0, 90 * side, 0))
-    p.cyl(r * 0.26, width + 0.05, (x - side * width, y, r), FOIL, sides=7, rot=(0, 90 * side, 0))
+    p.cyl(r * 0.72, width + 0.03, (x - side * (width + 0.01), y, r), 0x55526C, sides=10, rot=(0, 90 * side, 0))
+    p.cyl(r * 0.26, width + 0.07, (x - side * (width + 0.02), y, r), FOIL, sides=7, rot=(0, 90 * side, 0))
 
 
 def buggy(paint, trims, length=3.3):
