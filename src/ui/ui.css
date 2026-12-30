@@ -1546,6 +1546,7 @@
 }
 
 .ending .lines > p {
+  margin-top: 60px; /* sous les pigeons */
   color: #fff;
   font-size: 54px;
   font-weight: 600;

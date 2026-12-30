@@ -141,7 +141,7 @@ export class Lookout {
   }
 
   update(deltaMs: number): void {
-    const dt = Math.min(deltaMs, 100) / 1000;
+    const dt = deltaMs / 1000;
     this.time += dt;
     if (this.since !== undefined) this.since += dt;
     for (const { body, phase } of this.crowd) {

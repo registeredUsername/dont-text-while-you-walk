@@ -5,6 +5,7 @@ import { playMusic } from '@/music/player';
 import { getProgress } from '@/platform/save';
 import { playSfx } from '@/platform/sfx';
 import { Lookout } from '@/render/Lookout';
+import { dressHands } from '@/render/PhoneHands';
 import { allStars, Ending } from '@/ui/ending';
 import { mount } from '@/ui/layer';
 import { REGISTRY, SCENES } from './keys';
@@ -32,10 +33,13 @@ export class EndingScene extends Phaser.Scene {
     const [home = ''] = content.cityOrder;
     this.tune = content.cityOrder.at(-1) ?? '';
     this.mood = ABSORBED;
+    // On peut revoir la fin depuis n'importe quelle ville : il faut remettre les gants.
+    dressHands(this.textures, content.cities.get(this.tune)?.gravity !== undefined);
     this.lookout = new Lookout(this, (rank) => {
       playSfx('city', { pitch: 2 ** ((CITY_NOTES[rank] ?? 0) / 12) });
     });
     const ending = new Ending(this.textures, {
+      wait: (ms) => new Promise((done) => this.time.delayedCall(ms, done)),
       progress: getProgress(),
       stars: allStars(content.levels.size),
       places: [...content.cities.values()].filter(({ passage }) => passage).length,
@@ -49,7 +53,6 @@ export class EndingScene extends Phaser.Scene {
     });
     mount(this, ending.element);
     void ending.play();
-    this.events.once('shutdown', () => ending.stop());
   }
 
   override update(_time: number, delta: number): void {
