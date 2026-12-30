@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ContentError, loadContent, type GameContent } from '@/content/loadContent';
 import { readDebugParams, type DebugParams } from '@/debug/params';
 import { setMuted } from '@/platform/audio';
+import { playOffline } from '@/platform/install';
 import { STRINGS } from '@/i18n/fr';
 import { loadCity } from '@/render/cityModels';
 import { VIEW } from '@/render/layout';
@@ -59,6 +60,7 @@ export class BootScene extends Phaser.Scene {
       loadGameFont(),
     ]).then(() => {
       photographHands(this.textures);
+      playOffline();
       if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });

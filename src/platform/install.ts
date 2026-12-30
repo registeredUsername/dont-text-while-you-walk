@@ -63,13 +63,18 @@ export async function promptInstall(): Promise<boolean> {
   return installed;
 }
 
-/** Garde le jeu sur l'appareil, pour jouer sans réseau. Voir src/offline/sw.js. */
+/**
+ * Garde le jeu sur l'appareil, pour jouer sans réseau, et range la nouvelle version s'il y en a une. Voir
+ * src/offline/sw.js. À appeler quand la première ville est chargée : elle passe avant le reste.
+ */
 export function playOffline(): void {
   const web = import.meta.env.PROD && !Capacitor.isNativePlatform();
   if (!web || window.top !== window.self || !('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => {
-    console.warn('Le jeu ne pourra pas se lancer sans réseau', error);
-  });
+  navigator.serviceWorker.register('./sw.js').then(
+    // Seul, le navigateur ne regarde qu'une fois le jeu fermé. Sans réseau, on garde ce qu'on a.
+    (registration) => registration.update().catch(() => undefined),
+    (error: unknown) => console.warn('Le jeu ne pourra pas se lancer sans réseau', error),
+  );
 }
 
 function isStandalone(): boolean {

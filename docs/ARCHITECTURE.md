@@ -190,7 +190,9 @@ jeu ne montre jamais la Terre : juste une lueur au bout de la rue, et un coin bl
 sur iPhone, ou rien s'il l'est déjà. `src/offline/sw.js` garde tous les fichiers du build : Vite y écrit
 leur liste et leurs empreintes (extension `offline` de `vite.config.ts`). Avec du réseau, la page vient du
 serveur : une nouvelle version se voit dès le lancement, et seuls les fichiers changés sont téléchargés.
-Sans réseau, tout vient de l'appareil.
+Sans réseau, tout vient de l'appareil. `BootScene` lance ce rangement une fois la première ville chargée,
+pour ne pas retarder le menu, et `playOffline` demande aussitôt s'il y a du nouveau : sans cela, Chrome
+attend que le jeu soit fermé.
 
 ## La rue en 3D
 
