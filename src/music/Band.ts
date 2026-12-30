@@ -118,7 +118,7 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
   },
   // Un thérémine : deux voix presque à l'unisson, dont le battement fait trembler la note.
   theremin: {
-    level: 0.024,
+    level: 0.018,
     attack: 0.075,
     held: true,
     partials: [
