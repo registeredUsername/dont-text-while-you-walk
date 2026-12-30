@@ -164,8 +164,8 @@ def dog_mess():
     return [parts]
 
 
-def pigeons():
-    """Un conseil de pigeons autour d'une demi-baguette."""
+def pigeons(helmets=False):
+    """Un conseil de pigeons autour d'une demi-baguette. Sur la Lune, ils ont pensé au casque."""
     crumbs = Part("body")
     y = 0.5
     baguette(crumbs, (-0.2, y, 0.06), (0.26, y + 0.1, 0.06), 0.05)
@@ -173,7 +173,7 @@ def pigeons():
     for _ in range(12):
         x, dy = rng.uniform(-0.8, 0.8), rng.uniform(-0.3, 0.4)
         crumbs.box(0.05, 0.04, 0.02, (x, y + dy, 0), BREAD, rot=(0, 0, rng.uniform(0, 90)))
-    birds = Part("birds")
+    birds, glass = Part("birds"), Part("bubble")
     places = ((-0.72, 0.02, 60), (-0.4, 0.36, -30), (-0.32, -0.26, 20), (0.08, -0.32, -12), (0.44, 0.3, 40), (0.52, -0.16, -50), (0.8, 0.1, -80))
     for k, (x, dy, heading) in enumerate(places):
         b = Part("bird")
@@ -189,7 +189,11 @@ def pigeons():
             b.cyl(0.012, 0.09, (s * 0.04, 0, 0), ORANGE, sides=4)
         b.box(0.1, 0.13, 0.03, (0, 0.2, 0.17), shade(grey, 0.62))
         birds.join(b.moved((x, y + dy, 0), heading))
-    return [[crumbs, birds]]
+        if helmets:
+            bowl = Part("bowl")
+            bowl.ball(0.125, (0, -0.15, z), 0xCDEFFC, sub=2)
+            glass.join(bowl.moved((x, y + dy, 0), heading))
+    return [[crumbs, birds, glass] if helmets else [crumbs, birds]]
 
 
 # ---------------------------------------------------------------------------- la manif

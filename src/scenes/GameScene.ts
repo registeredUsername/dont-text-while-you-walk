@@ -86,6 +86,7 @@ export class GameScene extends Phaser.Scene {
       god: this.god,
       startDifficulty: this.startDifficulty,
       boosts: this.openBoosts(content),
+      hasSouvenir: getProgress().souvenirs.includes(data.cityId),
       tutorial: data.tutorial ?? this.params.tutorial ?? (!testing && !isTutorialDone()),
     });
     this.accumulator = 0;
@@ -134,7 +135,7 @@ export class GameScene extends Phaser.Scene {
     this.countDown(state.resumeIn);
     this.street.update(state, delta);
     this.phone.update(state, delta);
-    this.hud.update(state, this.sim.multiplier);
+    this.hud.update(state, this.sim.multiplier, delta);
     this.hud.showTimer(this.timer());
     this.tutorial.update(state, delta);
     this.debug?.update(this.sim);
@@ -148,15 +149,16 @@ export class GameScene extends Phaser.Scene {
     return [...(everything ? fullAccess(content) : accessOf(content, getProgress())).boosts];
   }
 
-  /** Ce qui ne dure pas : un niveau bonus, ou un boost. */
+  /** Une jauge en haut de l'écran : celle des cadeaux d'un niveau bonus, ou le temps d'un boost. */
   private timer(): { label: string; color: number; ratio: number } | undefined {
-    const { boost, bonus } = this.sim.state;
+    const { boost, bonus, lull } = this.sim.state;
     if (bonus) {
-      const name = this.sim.city.passage?.name ?? '';
-      const label = `${name}  ·  ${bonus.collected}`;
-      return { label, color: 0xffc93c, ratio: bonus.remaining / bonus.total };
+      const { collected, goal, open, gift } = bonus;
+      const filling = open ? STRINGS.bonus.choose : STRINGS.bonus.gauge(collected, goal);
+      const label = gift?.label ?? filling;
+      return { label, color: open ? 0x34c759 : 0xffc93c, ratio: collected / goal };
     }
-    if (!boost) return undefined;
+    if (!boost) return lull > 0 ? { label: STRINGS.lull, color: 0x5ee6b0, ratio: lull } : undefined;
     const { name } = STRINGS.boosts[boost.id];
     return { label: name, color: BOOST_COLORS[boost.id], ratio: boost.remaining / boost.total };
   }
@@ -359,6 +361,10 @@ export class GameScene extends Phaser.Scene {
           playSfx(event.correct ? 'key' : 'wrong');
           if (!event.correct) vibrate('medium');
           break;
+        case 'calmed':
+          this.hud.relieve(STRINGS.calmed);
+          playSfx('calm');
+          break;
         case 'notificationExpired':
           this.phone.expired(event.notification);
           playSfx('expired');
@@ -427,7 +433,7 @@ export class GameScene extends Phaser.Scene {
           vibrate('medium');
           break;
         case 'honk':
-          playSfx('honk');
+          if (!event.obstacle.def.silent) playSfx('honk');
           vibrate('medium');
           break;
         case 'smeared':
@@ -458,16 +464,21 @@ export class GameScene extends Phaser.Scene {
           this.travel(true);
           this.announcePassage();
           break;
-        case 'bonusEnded': {
-          this.travel(false);
-          const { perfect, collected } = event;
-          const text = perfect
-            ? `${STRINGS.bonus.all} +${GAME_CONFIG.bonus.perfect}`
-            : STRINGS.bonus.some(collected);
-          this.hud.popup(text, cx, VIEW.height * 0.42, '#ffd60a', 64);
-          if (perfect) this.street.celebrate();
+        case 'giftsOpened':
+          playSfx('cheer');
+          vibrate('medium');
+          this.hud.popup(STRINGS.bonus.opened, cx, VIEW.height * 0.36, '#ffd60a', 64);
           break;
-        }
+        case 'giftTaken':
+          this.takeGift(event.gift);
+          break;
+        case 'bonusEnded':
+          this.travel(false);
+          if (event.missing > 0) {
+            const text = STRINGS.bonus.missing(event.missing);
+            this.hud.popup(text, cx, VIEW.height * 0.42, '#ffffff', 48);
+          }
+          break;
         case 'finaleStarted':
           playSfx('finale');
           vibrate('medium');
@@ -501,6 +512,16 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Le cadeau choisi au bout d'un niveau bonus. */
+  private takeGift({ uid, def }: ObstacleInstance): void {
+    this.street.collect(uid);
+    this.street.celebrate();
+    playSfx('boost');
+    vibrate('medium');
+    const text = def.effect?.souvenir ? STRINGS.bonus.souvenir(def.label) : `${def.label} !`;
+    this.hud.popup(text, VIEW.width / 2, VIEW.height * 0.4, '#ffd60a', 64);
+  }
+
   private cheerBoost(boost: BoostId): void {
     playSfx('boost');
     vibrate('medium');
@@ -518,8 +539,12 @@ export class GameScene extends Phaser.Scene {
     this.phone.setTint(this.street.ambience.hands);
     const cam = this.cameras.main;
     cam.flashEffect.alpha = 1;
-    // On passe à travers l'obscurité vers un souterrain, à travers la lumière vers le grand jour.
-    if (this.street.ambience.glow) cam.flash(450, 12, 12, 16);
+    // À travers l'eau vers le fond du lac, l'obscurité vers un souterrain, la lumière vers le grand jour.
+    const { bubbles, glow } = this.street.ambience;
+    if (bubbles) {
+      cam.flash(450, 110, 210, 232);
+      this.street.splash();
+    } else if (glow) cam.flash(450, 12, 12, 16);
     else cam.flash(450, 255, 255, 255);
   }
 

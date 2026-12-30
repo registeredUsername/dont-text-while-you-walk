@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { GAME_CONFIG } from '@/config/gameConfig';
 import {
   checkPatternSolvable,
   ContentError,
   loadContent,
   parseContent,
+  passageItems,
   RAW_CONTENT,
 } from '@/content/loadContent';
 import { blocksTraffic } from '@/core/Director';
@@ -12,6 +14,7 @@ import { ASSET_MANIFEST, PHOTO_MANIFEST } from '@/render/assetManifest';
 import { cityModels, CORE_MODELS } from '@/render/cityModels';
 import { photoFile } from '@/render/photos';
 import { WORLDS } from '@/render/street3d/streetSets';
+import { souvenirFile } from '@/ui/picture';
 
 /** Un fichier livré avec le jeu existe-t-il ? */
 const shipped = (file: string): boolean =>
@@ -45,6 +48,12 @@ describe('contenu livré', () => {
     }
   });
 
+  it('a une image de chaque souvenir pour l’album', () => {
+    for (const { passage } of loadContent().cities.values()) {
+      if (passage) expect(shipped(souvenirFile(passage.souvenir)), passage.souvenir).toBe(true);
+    }
+  });
+
   it('sait quels modèles charger pour chaque ville, et ils existent tous', () => {
     const content = loadContent();
     for (const city of content.cities.values()) {
@@ -54,7 +63,8 @@ describe('contenu livré', () => {
         ...city.patterns,
         ...city.levels.flatMap(({ finale }) => finale?.patterns ?? []),
       ].flatMap(({ spawns }) => spawns.map(({ obstacle }) => obstacle));
-      const items = passage ? [passage.door, passage.item, passage.highItem] : [];
+      const { heart, points } = GAME_CONFIG.bonus.gifts;
+      const items = passage ? [...passageItems(passage), heart, points] : [];
       for (const id of [...met, ...items]) {
         const entry = ASSET_MANIFEST[content.obstacles.get(id)?.assetKey ?? ''];
         if (entry?.type === 'model') expect(models, `${city.id} : ${id}`).toContain(entry.url);
@@ -116,9 +126,9 @@ describe('validation', () => {
     cities[0]!.patterns.push({
       id: 'mur',
       spawns: [
-        { obstacle: 'lamppost', lane: 0 },
-        { obstacle: 'lamppost', lane: 1 },
-        { obstacle: 'lamppost', lane: 2 },
+        { obstacle: 'trash-bin', lane: 0 },
+        { obstacle: 'trash-bin', lane: 1 },
+        { obstacle: 'trash-bin', lane: 2 },
       ],
     });
     expect(() => parseContent({ ...RAW_CONTENT, cities })).toThrow(/les 3 couloirs sont bouchés/);

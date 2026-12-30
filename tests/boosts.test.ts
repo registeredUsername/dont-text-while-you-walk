@@ -95,7 +95,7 @@ describe('le double expresso', () => {
 describe('la trottinette', () => {
   it('balaie les obstacles sans rien perdre ni gagner', () => {
     const sim = boosted('scooter');
-    sim.spawnObstacle('lamppost', 1, 5);
+    sim.spawnObstacle('trash-bin', 1, 5);
     sim.spawnObstacle('glass-pane', 0, 30);
     const events = run(sim, 3);
     expect(events.filter((e) => e.type === 'swept')).toHaveLength(2);
@@ -130,7 +130,7 @@ describe('la trottinette', () => {
     expect(sim.state.speed / speed).toBeCloseTo(GAME_CONFIG.boosts.scooter.speed, 1);
     run(sim, GAME_CONFIG.boosts.scooter.seconds);
     expect(sim.state.boost).toBeNull();
-    sim.spawnObstacle('lamppost', 1, 1);
+    sim.spawnObstacle('trash-bin', 1, 1);
     const events = run(sim, 0.3);
     expect(events.some((e) => e.type === 'collision')).toBe(false);
   });
@@ -164,7 +164,8 @@ describe('les boosts dans la rue', () => {
   it('se débloquent au nombre d’étoiles', () => {
     const all: Star[] = ['arrival', 'phone', 'street'];
     const run = { cityId: 'geneva', score: 1, distance: 1, time: 1, answered: 1, missed: 0 };
-    const summary = { ...run, collisions: 0, grannies: 0, screenTime: 0, passage: false };
+    const rest = { collisions: 0, grannies: 0, screenTime: 0, passage: false, souvenir: false };
+    const summary = { ...run, ...rest };
     let progress = emptyProgress();
     const counts = [accessOf(content, progress).boosts.size];
     for (const id of ['geneva-1', 'geneva-2', 'geneva-3']) {

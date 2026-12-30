@@ -76,14 +76,14 @@ describe('code à recopier', () => {
     expect(sim.state.score).toBeCloseTo(before + def.points);
   });
 
-  it('un chiffre faux efface tout, stresse et casse le combo, mais le code reste', () => {
-    const [sim, { code, def }] = reading('login-code');
+  it('un chiffre faux efface tout, sans autre punition', () => {
+    const [sim, { code }] = reading('login-code');
     sim.state.combo = 7;
     sim.pressKey(code!.digits[0]!);
     sim.pressKey(code!.digits[0]!); // chaque chiffre n'apparaît qu'une fois
     expect(code!.typed).toBe(0);
-    expect(sim.state.stress).toBe(def.stressOnWrong);
-    expect(sim.state.combo).toBe(0);
+    expect(sim.state.stress).toBe(0);
+    expect(sim.state.combo).toBe(7);
     expect(sim.state.notifications).toHaveLength(1);
   });
 

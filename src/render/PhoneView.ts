@@ -11,6 +11,10 @@ import { UI_FONT } from './ui';
 const SCREEN_INSET = 18;
 const CARDS_TOP = 104;
 const CARD_GAP = 14;
+/** Temps qu'une carte met à parcourir les deux tiers du chemin vers sa place (ms). */
+const CARD_SETTLE = 45;
+/** Ce qu'il reste de batterie, d'habitude (%). */
+const BATTERY = 87;
 /** Le réseau selon le nombre de barres. */
 const NETWORKS = ['0G ▯▯▯', 'E ▮▯▯', '4G ▮▮▯', '5G ▮▮▮'];
 
@@ -28,6 +32,8 @@ export class PhoneView {
   private readonly clock: Phaser.GameObjects.Text;
   private readonly status: Phaser.GameObjects.Text;
   private readonly cards = new Map<number, NotificationCard>();
+  /** Temps (ms) pendant lequel la carte traitée garde encore sa place. */
+  private lingering = 0;
   private readonly pad: CodePad;
   private readonly smear: Smear;
   private readonly hands: PhoneHands;
@@ -141,7 +147,7 @@ export class PhoneView {
     const n = state.notifications.length;
     this.counter.setText(n === 0 ? 'Aucune notification' : `${n} notification${n > 1 ? 's' : ''}`);
     this.stressOverlay.setFillStyle(0xff0000, (state.stress / GAME_CONFIG.stress.max) * 0.3);
-    this.stackCards(state.notifications);
+    this.stackCards(state.notifications, deltaMs);
     this.pad.update(state.phone.progress > 0.5 ? state.notifications[0]?.code : undefined, deltaMs);
     this.smear.update(state.smear, deltaMs, state.time);
   }
@@ -161,11 +167,11 @@ export class PhoneView {
    * Le réseau, en haut de l'écran. Quand il faiblit, un passage secret est tout près : le texte
    * grossit un peu et vire à l'orange, pour qu'on le remarque du coin de l'œil.
    */
-  private showNetwork({ signal, boost, time }: GameState): void {
+  private showNetwork({ signal, boost, time, trip }: GameState): void {
     const plane = boost?.id === 'airplane';
     const weak = !plane && signal < 3;
     this.status
-      .setText(plane ? '✈ 87%' : `${NETWORKS[signal] ?? ''} 87%`)
+      .setText(`${plane ? '✈' : (NETWORKS[signal] ?? '')} ${batteryOf(trip)}%`)
       .setColor(plane ? '#f58634' : weak ? '#d9480f' : '#111')
       .setFontStyle(plane || weak ? 'bold' : 'normal')
       .setScale(weak ? 1.12 + 0.06 * Math.sin(time * 6) : 1);
@@ -198,7 +204,7 @@ export class PhoneView {
     this.cards.delete(notification.uid);
     const direction =
       gesture === 'swipeLeft' ? 'left' : gesture === 'swipeRight' ? 'right' : 'fade';
-    card.dismiss(direction, correct);
+    this.lingering = card.dismiss(direction, correct);
   }
 
   expired(notification: NotificationInstance): void {
@@ -214,7 +220,7 @@ export class PhoneView {
     this.hands.reachOut(this.lostFor, drop, this.container);
   }
 
-  private stackCards(notifications: readonly NotificationInstance[]): void {
+  private stackCards(notifications: readonly NotificationInstance[], deltaMs: number): void {
     const alive = new Set(notifications.map(({ uid }) => uid));
     for (const [uid, card] of this.cards) {
       if (alive.has(uid)) continue;
@@ -222,9 +228,11 @@ export class PhoneView {
       this.cards.delete(uid);
     }
     let top = CARDS_TOP;
+    this.lingering = Math.max(0, this.lingering - deltaMs);
+    const closer = this.lingering > 0 ? 0 : 1 - Math.exp(-deltaMs / CARD_SETTLE);
     notifications.forEach((notification, index) => {
       const card = this.cards.get(notification.uid) ?? this.createCard(notification, top + 60);
-      card.y += (top - card.y) * 0.3;
+      card.y += (top - card.y) * closer;
       card.update(index === 0);
       top += card.height + CARD_GAP;
     });
@@ -240,6 +248,12 @@ export class PhoneView {
   private tapPoint(card: NotificationCard): { x: number; y: number } {
     return { x: CARD.x + card.tapAt.x, y: card.y + card.tapAt.y };
   }
+}
+
+/** La batterie (%) : elle ne baisse que là où c'est l'histoire. */
+function batteryOf(trip: GameState['trip']): number {
+  const [from, to] = trip?.level.battery ?? [BATTERY, BATTERY];
+  return Math.round(lerp(from, to, trip?.progress ?? 0));
 }
 
 /** L'heure affichée : celle du départ, plus le temps de jeu. */

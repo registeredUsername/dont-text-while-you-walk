@@ -41,6 +41,7 @@ Dans `notifications.json`, ajouter un objet :
 | `points`                          | entier                                                 | points d'une bonne réponse (avant combo)                        |
 | `difficulty`                      | 1, 2 ou 3                                              | à partir de quand elle peut apparaître                          |
 | `stressOnExpire`, `stressOnWrong` | nombre (défaut 1)                                      | stress si ignorée / mauvaise réponse                            |
+| `calms`                           | `true` (optionnel)                                     | bien traitée, elle remet le stress à zéro                       |
 | `followUps`                       | liste (optionnel)                                      | les suites, voir plus bas                                       |
 | `tag`, `trigger`                  | famille (optionnel)                                    | un message qui réagit à une habitude, voir plus bas             |
 
@@ -54,6 +55,10 @@ Dans `notifications.json`, ajouter un objet :
 | `code`                    | recopier 4 chiffres sur le pavé qui apparaît. Le code est tiré au hasard, il n'y a rien à écrire |
 
 Puis ajouter son `id` dans la liste `notifications` de chaque ville concernée (`cities/*.json`).
+
+Un **code** n'arrive pas au hasard comme les autres : le jeu vide la rue devant lui, et sa durée ne
+raccourcit pas avec la difficulté. Garder un `ttl` de 7 ou 8 secondes, la rue reste vide environ six
+(`lull`, dans `src/config/gameConfig.ts`).
 
 **Une photo** (`image`) est une clé de `PHOTO_MANIFEST`, dans `src/render/assetManifest.ts` : un
 modèle 3D de la rue, l'endroit d'où un ami le photographie, et deux couleurs de fond.
@@ -104,10 +109,13 @@ Dans `obstacles.json` :
 | `assetKey` | clé                                                                                                                                    | doit exister dans `src/render/assetManifest.ts` (placeholder ou modèle 3D) |
 | `warning`  | texte (optionnel)                                                                                                                      | alerte affichée quand on a le téléphone levé                               |
 | `damage`   | entier (défaut 1)                                                                                                                      | vies perdues                                                               |
-| `effect`   | `{ "heal": 1, "stress": -5, "score": 50, "boost": "scooter" }`                                                                         | effet d'un bonus                                                           |
+| `effect`   | `{ "heal": 1, "stress": -5, "score": 50, "boost": "scooter" }`                                                                         | effet d'un bonus. Les cadeaux ont aussi `life` et `souvenir`               |
 | `high`     | `true` (optionnel)                                                                                                                     | bonus en l'air : il faut sauter pour l'attraper                            |
 | `moves`    | `crosses`, `bounces`, `behind` (optionnel, avec `dodge`)                                                                               | il ne vient pas tout droit, voir plus bas                                  |
 | `splash`   | `water`, `color` (optionnel)                                                                                                           | passer à côté salit l'écran du téléphone, il faut l'essuyer                |
+| `length`   | u (optionnel)                                                                                                                          | ce qui s'étend dans le sens de la marche : il reste là jusqu'à sa fin      |
+| `silent`   | `true` (optionnel, avec `behind`)                                                                                                      | son klaxon ne s'entend pas, seules les flèches préviennent                 |
+| `granny`   | `true` (optionnel)                                                                                                                     | bousculée, elle s'ajoute aux grand-mères du bilan                          |
 
 Ajouter l'entrée correspondante dans `src/render/assetManifest.ts` (une ligne : couleur, largeur,
 hauteur), puis utiliser l'obstacle dans un pattern. Il apparaît comme une boîte de couleur avec son
@@ -123,6 +131,10 @@ nom, et s'envole en tournoyant si on le percute. Pour lui donner un vrai modèle
   il le rattrape, compter 20 à 26. Une fois devant, il lui faut une trentaine d'unités de rue libre pour
   regagner la chaussée : dans un pattern, ne rien mettre juste après lui.
 
+**Un trou** : `jump` avec un `length`. Il faut être en l'air jusqu'au bout. Un saut dure 0,7 s, soit 7 à
+14 u selon la vitesse : ailleurs que sur la Lune, rester sous 4 u. Le modèle doit avoir cette longueur
+(1 u = 0,35 m).
+
 ## Un pattern (séquence d'obstacles)
 
 Dans une ville, `patterns` :
@@ -133,9 +145,9 @@ Dans une ville, `patterns` :
   "minDifficulty": 0.3,
   "weight": 1,
   "spawns": [
-    { "obstacle": "lamppost", "lane": 0, "dz": 0 },
+    { "obstacle": "jackhammer", "lane": 0, "dz": 0 },
     { "obstacle": "trash-bin", "lane": 2, "dz": 12 },
-    { "obstacle": "lamppost", "lane": "random", "dz": 24 }
+    { "obstacle": "menu-board", "lane": "random", "dz": 24 }
   ]
 }
 ```
@@ -176,6 +188,7 @@ Dans une ville, `levels`, dans l'ordre où on les joue :
 | `clock`          | `"19:58"`                      | l'heure affichée au départ                             |
 | `arrival`        | clé de `ARRIVALS`              | le portique de l'arrivée                               |
 | `replies`        | 0 à 1                          | part des messages à traiter pour l'étoile du téléphone |
+| `battery`        | `[3, 1]` (optionnel)           | batterie affichée au départ et à l'arrivée (%)         |
 | `finale`         | optionnel                      | le grand final, voir plus bas                          |
 
 `npm test` fait jouer chaque niveau à deux joueurs automatiques, un bon et un moyen, et refuse un niveau
@@ -197,16 +210,31 @@ fin de la précédente.
 
 Un par ville, dans `passage` :
 
-| Champ                  | Rôle                                                                                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `door`                 | l'entrée qu'on voit dans la rue : un obstacle de `kind` `passage`                                                                                   |
-| `enter`                | le geste : `bounce`, `edge`, `duck`, `scan`, `dance`, `header` ou `follow`, décrits dans [ARCHITECTURE.md](ARCHITECTURE.md). Chaque ville a le sien |
-| `name`, `text`, `hint` | le nom du lieu, sa légende dans l'album, et l'indice avant de l'avoir trouvé                                                                        |
-| `world`                | le décor : une clé de `WORLDS` dans `streetSets.ts`                                                                                                 |
-| `item`, `highItem`     | ce qu'on y ramasse, au sol et en l'air                                                                                                              |
-| `seconds`              | durée de la visite                                                                                                                                  |
+| Champ                         | Rôle                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `door`                        | l'entrée qu'on voit dans la rue : un obstacle de `kind` `passage`. S'il est long, lui donner son `length`                                                   |
+| `enter`                       | le geste : `bounce`, `edge`, `duck`, `scan`, `dance`, `header`, `follow` ou `land`, décrits dans [ARCHITECTURE.md](ARCHITECTURE.md). Chaque ville a le sien |
+| `name`, `text`, `hint`        | le nom du lieu, sa légende dans l'album, et l'indice avant de l'avoir trouvé                                                                                |
+| `world`                       | le décor : une clé de `WORLDS` dans `streetSets.ts`                                                                                                         |
+| `item`, `highItem`, `bigItem` | ce qu'on y ramasse, au sol et en l'air, et le gros lot, qui compte triple (`effect.worth`)                                                                  |
+| `souvenir`, `souvenirText`    | un des trois cadeaux du bout : ce qu'on rapporte dans l'album, et ce qu'on en dit                                                                           |
+| `seconds`                     | durée de la visite, une quinzaine de secondes                                                                                                               |
 
 Le jeu choisit où le cacher, vide la rue autour et fait baisser le réseau à l'approche.
+
+**Les parcours** sont communs à tous les mondes. `figures.json` est une liste de figures, dessinées en
+texte : une ligne par pas, un caractère par couloir.
+
+```json
+{ "id": "fork", "rows": [".o.", "o.o", "o..", "o..", "o.*"] }
+```
+
+`o` est un objet, `^` un objet en l'air, `*` le gros lot, `.` rien, et `???` un objet quelque part sur la
+ligne. À chaque visite, le jeu en tire cinq ou six au hasard et en retourne certaines. Il calcule ce
+que le meilleur des joueurs ramasserait, et en demande 60 % pour ouvrir les cadeaux.
+
+**Les cadeaux** : un cœur (il peut dépasser le maximum), un boost pour la suite du trajet, et le souvenir
+de la ville, ou des points quand on l'a déjà.
 
 ## Une ville
 
@@ -225,17 +253,22 @@ Genève. Pour la finir :
    dans `ARRIVALS`.
 6. **Un air** : un fichier dans `src/music/scores`, et sa ligne dans `tunes.ts`.
 7. **Un passage secret** et son monde (`WORLDS`, `WORLD_AMBIENCES`), **un grand final**.
-8. **Sa vue** pour le menu, celle du monde secret et ses photos : `npm run dev`, ouvrir
+8. **Sa vue** pour le menu, celle du monde secret, ses photos et son souvenir : `npm run dev`, ouvrir
    http://localhost:5173/tools/pictures.html, toucher les noms des fichiers et les ranger dans
    `public/assets`.
 
-Sept villes sont déjà passées par là : `rio.ts`, `rio.py` et `cariocas.py` font un bon point de départ.
+Les autres villes sont déjà passées par là : `rio.ts`, `rio.py` et `cariocas.py` font un bon point de
+départ. Une nouvelle ville se place avant la Lune, qui reste la dernière : la fin du jeu s'y passe.
 
 Ce qu'on raconte d'une ville vient de sa vie quotidienne et du téléphone, pas de ses clichés. La faire
 relire par quelqu'un qui y a vécu.
 
 **La mousson** (`"monsoon": { "every": [9, 15] }`) mouille l'écran toutes les 9 à 15 secondes, dans les
 niveaux où il pleut (`light` : `rain`).
+
+**La pesanteur** (`"gravity": { "jumpSeconds": 1.5, "jumpHeight": 1.9 }`) change la durée et la hauteur
+des sauts. Un rond au sol montre alors où l'on va retomber, et le jeu espace ce qu'on ne pourrait pas
+enchaîner.
 
 ## Le tutoriel
 

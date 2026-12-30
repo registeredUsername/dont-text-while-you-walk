@@ -53,7 +53,32 @@ def temple_cat():
     return [[p, *legs]]
 
 
-def scarab():
+def ankh():
+    """La croix de vie. Elle tient mieux la charge que toi."""
+    p, z = Part("body"), 0.76
+    p.box(0.13, 0.09, 0.3, (0, 0, z), GOLD_LEAF, top=(0.7, 1))
+    for side in (-1, 1):
+        p.box(0.24, 0.09, 0.12, (side * 0.13, 0, z + 0.25), GOLD_LEAF)
+    loop = [(0.0, 0.0), (0.12, 0.14), (0.13, 0.24), (0.06, 0.32), (-0.06, 0.32), (-0.13, 0.24), (-0.12, 0.14), (0.0, 0.0)]
+    p.tube([(x, 0, z + 0.33 + up * 0.92) for x, up in loop], 0.045, GOLD_LEAF, sides=6)
+    p.ball(0.062, (0, -0.04, z + 0.31), LAPIS)
+    p.box(0.05, 0.02, 0.13, (0, -0.045, z + 0.06), CARNELIAN)
+    return p
+
+
+def eye():
+    """L'œil qui a vu ton message, et qui n'a pas répondu."""
+    p, z, k = Part("body"), 1.05, 0.05
+    p.cyl(0.32, 0.08, (0, 0.04, z), GOLD_LEAF, rot=(90, 0, 0), sides=16)
+    p.cyl(0.275, 0.09, (0, 0.045, z), 0xFBF1D8, rot=(90, 0, 0), sides=16)
+    for r, row in enumerate(EYE):
+        for c, bit in enumerate(row):
+            if bit == "1":
+                p.front((c - 5) * k * 0.92, z + (3.2 - r) * k * 0.92, k * 0.92, k * 0.92, LAPIS if r < 6 else CARNELIAN, y=-0.047)
+    return p
+
+
+def beetle():
     """Un scarabée d'or et de lapis. Il porte bonheur, et trente points."""
     p, z = Part("body"), 1.02
     p.ball(0.23, (0, 0.02, z - 0.03), LAPIS, scale=(0.92, 0.42, 1.12), sub=2)
@@ -63,7 +88,12 @@ def scarab():
     for side in (-1, 1):
         for dz, reach in ((0.12, 0.3), (-0.04, 0.32), (-0.18, 0.27)):
             p.tube([(side * 0.17, 0, z + dz), (side * reach, -0.01, z + dz + 0.05), (side * (reach + 0.02), -0.01, z + dz - 0.09)], 0.02, GOLD_LEAF, sides=5)
-    return [[p]]
+    return p
+
+
+def scarab():
+    """Le trésor de la pyramide."""
+    return [[beetle()], [ankh()], [eye()]]
 
 
 def painted(p, rows, wall_x, y, z, k, color, side):

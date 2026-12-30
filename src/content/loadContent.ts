@@ -1,24 +1,29 @@
 import { z } from 'zod';
 import cairo from './data/cities/cairo.json';
 import geneva from './data/cities/geneva.json';
+import moon from './data/cities/moon.json';
 import mumbai from './data/cities/mumbai.json';
 import newYork from './data/cities/new-york.json';
 import paris from './data/cities/paris.json';
 import rio from './data/cities/rio.json';
 import tokyo from './data/cities/tokyo.json';
+import figures from './data/figures.json';
 import notifications from './data/notifications.json';
 import obstacles from './data/obstacles.json';
 import tutorial from './data/tutorial.json';
 import {
   citySchema,
+  figureSchema,
   notificationSchema,
   obstacleSchema,
   tutorialStepSchema,
   type CityDef,
+  type FigureDef,
   type Gesture,
   type LevelDef,
   type NotificationDef,
   type ObstacleDef,
+  type PassageDef,
   type PatternDef,
   type TutorialStepDef,
   SIMULTANEOUS_DZ,
@@ -29,6 +34,7 @@ export interface RawContent {
   obstacles: unknown;
   notifications: unknown;
   cities: unknown[];
+  figures: unknown;
   tutorial: unknown;
 }
 
@@ -41,6 +47,8 @@ export interface GameContent {
   cityOrder: readonly string[];
   /** Tous les niveaux, dans l'ordre où on les joue. */
   levels: ReadonlyMap<string, LevelDef>;
+  /** Ce dont se composent les niveaux bonus. */
+  figures: readonly FigureDef[];
   /** Étapes du tutoriel, dans l'ordre. */
   tutorial: readonly TutorialStepDef[];
 }
@@ -192,6 +200,39 @@ export function checkConversations(
   return problems;
 }
 
+/** Tout ce qu'un passage secret met dans la rue : son entrée, ses objets, son souvenir. */
+export const passageItems = (passage: PassageDef): string[] => [
+  passage.door,
+  passage.item,
+  passage.highItem,
+  passage.bigItem,
+  passage.souvenir,
+];
+
+/** Vérifie que tout ce que nomme un passage secret existe, et joue bien son rôle. */
+function checkPassage(
+  passage: PassageDef,
+  obstacleDefs: ReadonlyMap<string, ObstacleDef>,
+): string[] {
+  const problems: string[] = [];
+  for (const id of passageItems(passage)) {
+    const kind = id === passage.door ? 'passage' : 'pickup';
+    if (obstacleDefs.get(id)?.kind !== kind) problems.push(`« ${id} » doit être un ${kind}`);
+  }
+  if (!obstacleDefs.get(passage.highItem)?.high) {
+    problems.push(`« ${passage.highItem} » doit être en l'air (high)`);
+  }
+  if (!obstacleDefs.get(passage.souvenir)?.effect?.souvenir) {
+    problems.push(`« ${passage.souvenir} » n'est pas un souvenir (effect.souvenir)`);
+  }
+  // On les traverse : sans longueur, le geste ne serait jamais possible.
+  const crossed = ['edge', 'scan', 'dance', 'land'].includes(passage.enter);
+  if (crossed && !obstacleDefs.get(passage.door)?.length) {
+    problems.push(`« ${passage.door} » doit avoir une longueur (length)`);
+  }
+  return problems;
+}
+
 /** Les gestes sans lesquels on ne peut pas atteindre l'objectif. */
 function gesturesFor(
   goal: TutorialStepDef['goal'],
@@ -231,6 +272,9 @@ export function parseContent(raw: RawContent): GameContent {
   if (!tutorialResult.success)
     problems.push(...formatZodError('tutorial.json', tutorialResult.error));
 
+  const figuresResult = z.array(figureSchema).min(1).safeParse(raw.figures);
+  if (!figuresResult.success) problems.push(...formatZodError('figures.json', figuresResult.error));
+
   const cityList: CityDef[] = [];
   raw.cities.forEach((rawCity, i) => {
     const result = citySchema.safeParse(rawCity);
@@ -248,6 +292,8 @@ export function parseContent(raw: RawContent): GameContent {
     cityList.flatMap((city) => city.levels),
     problems,
   );
+  const figureList = figuresResult.data ?? [];
+  indexById('figures.json', figureList, problems);
   const tutorialSteps = tutorialResult.data ?? [];
   problems.push(...checkTutorialPlayable(tutorialSteps, obstacleMap, notificationMap));
   problems.push(...checkConversations(notificationMap, cityList));
@@ -267,15 +313,8 @@ export function parseContent(raw: RawContent): GameContent {
       problems.push(`ville « ${city.id} » : speedMax doit être ≥ speedStart`);
     }
     const { passage } = city;
-    if (passage) {
-      const { door, item, highItem } = passage;
-      const expected = { [door]: 'passage', [item]: 'pickup', [highItem]: 'pickup' };
-      for (const [obstacleId, kind] of Object.entries(expected)) {
-        if (obstacleMap.get(obstacleId)?.kind !== kind) {
-          problems.push(`ville « ${city.id} », passage : « ${obstacleId} » doit être un ${kind}`);
-        }
-      }
-    }
+    const mistakes = passage ? checkPassage(passage, obstacleMap) : [];
+    problems.push(...mistakes.map((mistake) => `ville « ${city.id} », passage : ${mistake}`));
     const finales = city.levels.flatMap((level) => level.finale?.patterns ?? []);
     for (const pattern of [...city.patterns, ...finales]) {
       for (const spawn of pattern.spawns) {
@@ -299,6 +338,7 @@ export function parseContent(raw: RawContent): GameContent {
     cities: cityMap,
     cityOrder: cityList.map((c) => c.id),
     levels: levelMap,
+    figures: figureList,
     tutorial: tutorialSteps,
   };
 }
@@ -307,7 +347,8 @@ export function parseContent(raw: RawContent): GameContent {
 export const RAW_CONTENT: RawContent = {
   obstacles,
   notifications,
-  cities: [geneva, newYork, paris, tokyo, mumbai, rio, cairo],
+  cities: [geneva, newYork, paris, tokyo, mumbai, rio, cairo, moon],
+  figures,
   tutorial,
 };
 

@@ -279,7 +279,7 @@
       "brief": "Le bateau part quand il est plein. Il est plein.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.54,
+      "to": 0.56,
       "light": "dusk",
       "clock": "17:25",
       "arrival": "felucca",
@@ -291,7 +291,7 @@
       "brief": "Tu ne connais ni l'un ni l'autre.",
       "length": 1950,
       "from": 0.15,
-      "to": 0.65,
+      "to": 0.68,
       "light": "night",
       "clock": "20:30",
       "arrival": "wedding",
@@ -407,7 +407,10 @@
     "world": "pyramid",
     "item": "scarab",
     "highItem": "scarab-high",
-    "seconds": 20
+    "bigItem": "cat-mask",
+    "souvenir": "souvenir-papyrus",
+    "souvenirText": "1 message non lu. Il a attendu, il attendra.",
+    "seconds": 15
   },
   "novelty": {
     "title": "Derrière toi",

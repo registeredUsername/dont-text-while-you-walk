@@ -142,11 +142,13 @@ interface Piece {
 export class Falling {
   readonly root = new Group();
   private readonly pieces: Piece[];
+  private readonly slow: number;
   private t = 0;
 
   /**
    * `body` est le modèle, encore à sa place dans la rue. `speed` est l'allure du joueur (m/s) :
-   * l'objet part un peu plus vite que lui, pour rester dans son champ de vision.
+   * l'objet part un peu plus vite que lui, pour rester dans son champ de vision. `gravity` : 1 sur
+   * Terre. En dessous, il monte plus haut, tourne au ralenti, et prend son temps pour retomber.
    */
   constructor(
     body: Object3D,
@@ -154,7 +156,9 @@ export class Falling {
     at: Vector3,
     private readonly side: number,
     private readonly speed: number,
+    gravity = 1,
   ) {
+    this.slow = Math.sqrt(gravity);
     this.root.position.copy(at);
     const byMotion = new Map<Motion, Object3D[]>();
     for (const node of [...body.children]) {
@@ -179,15 +183,16 @@ export class Falling {
         height: center.y,
         lying,
       };
+      // La pesanteur ne change que ce qui monte et ce qui tourne, pas l'élan.
+      const { x = 0, ahead = 0 }: Pose = MOTIONS[motion](flight);
+      const { slow } = this;
       const {
-        x = 0,
         y = 0,
-        ahead = 0,
         pitch = 0,
         yaw = 0,
         roll = 0,
-      }: Pose = MOTIONS[motion](flight);
-      group.position.set(center.x + x, center.y + y, center.z - ahead);
+      }: Pose = MOTIONS[motion]({ ...flight, t: this.t * slow });
+      group.position.set(center.x + x, center.y + (y > 0 ? y / slow : y), center.z - ahead);
       group.rotation.set(pitch, yaw, roll);
       if (motion === 'spun') {
         // Encore debout quand on le rattrape : il rapetisse avant de traverser la caméra.

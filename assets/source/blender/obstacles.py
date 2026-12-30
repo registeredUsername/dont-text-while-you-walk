@@ -139,20 +139,98 @@ def granny():
     return [parts]
 
 
-def lamppost():
-    """Lampadaire matelassé, comme ceux posés à Londres pour les piétons qui textotent."""
-    body = Part("body")
-    y = 0.19
-    body.cyl(0.19, 0.16, (0, y, 0), IRON, sides=8, bevel=0.02)
-    body.cyl(0.13, 0.22, (0, y, 0.16), IRON, r2=0.08)
-    body.cyl(0.055, 3.2, (0, y, 0.3), IRON)
-    for i, z in enumerate((0.5, 0.86, 1.22, 1.58)):  # les boudins de mousse
-        body.cyl(0.185, 0.33, (0, y, z), YELLOW if i % 2 == 0 else INK, sides=10, bevel=0.05)
-    body.cyl(0.09, 0.08, (0, y, 3.42), IRON, r2=0.17)
-    body.cyl(0.15, 0.34, (0, y, 3.5), WARM, r2=0.2, sides=6)
-    body.cyl(0.25, 0.16, (0, y, 3.84), IRON, r2=0.05, sides=6)
-    body.ball(0.05, (0, y, 4.02), GOLD)
-    return [[body.cull(ground_faces)]]
+def jackhammer():
+    """Un ouvrier et son marteau-piqueur. À Genève, il y en a un par rue, et la rue change."""
+    y, x = 0.42, 0.06
+    grip = 1.02
+    parts = person(BLUE, NAVY, None, skin=SKIN_TAN, at=(x, y), shoes=0x6B4A2E, arms=((x - 0.17, 0.12, grip), (x + 0.17, 0.12, grip)))
+    body = parts[0]
+    body.lathe([(0.248, 0.66), (0.225, 1.0), (0.15, 1.2)], (x, y, 0), ORANGE, sides=10, scale=(1, 0.8, 1))
+    body.lathe([(0.252, 0.8), (0.246, 0.87)], (x, y, 0), 0xF4FF8A, sides=10, scale=(1, 0.8, 1))
+    body.ball(0.25, (x, y + 0.02, 1.56), YELLOW, scale=(1, 1.02, 0.86), sub=2)
+    body.cyl(0.285, 0.035, (x, y - 0.03, 1.545), YELLOW, sides=12)
+    for side in (-1, 1):  # le casque antibruit
+        body.cyl(0.085, 0.07, (x + side * 0.2 - 0.035, y, 1.47), RED, rot=(0, 90, 0), sides=9)
+    for part in parts[1:]:  # il ne va nulle part : ses jambes ne marchent pas
+        body.join(part)
+    drill = Part("drill", pivot=(x, 0.12, 0.3))  # il vibre, voir ObstacleActors.ts
+    drill.box(0.44, 0.075, 0.07, (x, 0.12, grip - 0.035), INK, bevel=0.015)
+    drill.box(0.17, 0.15, 0.4, (x, 0.12, 0.6), YELLOW, bevel=0.025, top=(0.9, 0.9))
+    drill.box(0.175, 0.155, 0.06, (x, 0.12, 0.76), INK)
+    drill.cyl(0.062, 0.18, (x, 0.12, 0.44), STEEL, sides=8)
+    drill.cyl(0.012, 0.42, (x, 0.12, 0.03), STEEL, r2=0.034, sides=6)
+    drill.tube([(x + 0.09, 0.16, 0.66), (0.36, 0.3, 0.42), (0.36, 0.62, 0.05), (0.2, 0.95, 0.03)], 0.022, RED, sides=5)
+    rubble = Part("rubble")
+    rubble.cyl(0.3, 0.02, (x, 0.13, 0.0), 0x5A5148, sides=9, scale=(1.15, 0.8, 1))
+    for k in range(11):
+        a = 2.4 * k
+        rr = 0.2 + 0.018 * k
+        spot = (x + rr * 1.1 * math.cos(a), 0.14 + rr * 0.72 * math.sin(a), 0.03)
+        rubble.ball(0.045 + 0.012 * (k % 3), spot, (0x9A8F80, 0xC9BDA9, 0x7D7366)[k % 3], scale=(1.2, 1, 0.7), rot=(0, 0, 40 * k))
+    cone = Part("cone")
+    cone.box(0.25, 0.25, 0.035, (-0.34, 0.2, 0), ORANGE, bevel=0.01)
+    cone.lathe([(0.1, 0.03), (0.075, 0.16), (0.058, 0.25), (0.024, 0.42), (0, 0.43)], (-0.34, 0.2, 0), [ORANGE, WHITE, ORANGE, ORANGE], sides=9)
+    dust = []
+    for k in range(3):
+        at = (x - 0.16 + 0.16 * k, 0.04 + 0.05 * (k % 2), 0.12)
+        cloud = Part(f"puff-{k + 1}", pivot=at)
+        cloud.ball(0.07, at, (0xE4DACB, 0xD2C7B6, 0xEFE7DB)[k])
+        dust.append(cloud)
+    return [[body, drill, rubble.cull(ground_faces), cone.cull(ground_faces), *dust]]
+
+
+def fondue_pot(p, z):
+    """Un caquelon à la craie, et ses fourchettes."""
+    p.prism([(-0.13, 0.12), (0.13, 0.12), (0.1, 0.0), (-0.1, 0.0)], 0.012, (0, -0.032, z), RED)
+    p.box(0.28, 0.014, 0.025, (0, -0.033, z + 0.115), YELLOW)
+    p.box(0.12, 0.012, 0.026, (0.18, -0.032, z + 0.07), RED)
+    for x, lean in ((-0.05, -24), (0.04, 20)):
+        p.box(0.012, 0.012, 0.15, (x, -0.034, z + 0.13), WHITE, rot=(0, lean, 0))
+    p.prism([(-0.05, 0.0), (0.0, 0.07), (0.05, 0.0)], 0.012, (0, -0.032, z - 0.075), ORANGE)
+
+
+def lake_fish(p, z):
+    """Une perche à la craie."""
+    p.prism([(-0.17, 0.05), (-0.07, 0.11), (0.06, 0.1), (0.12, 0.06), (0.2, 0.12), (0.2, -0.01), (0.12, 0.045), (0.05, 0.0), (-0.07, 0.0)], 0.012, (0, -0.032, z - 0.01), 0x9FD0E8)
+    for x in (-0.05, 0.0, 0.05):
+        p.box(0.014, 0.014, 0.075, (x, -0.034, z + 0.012), 0x2F6E8F)
+    p.box(0.02, 0.014, 0.02, (-0.115, -0.034, z + 0.05), INK)
+    p.box(0.3, 0.012, 0.02, (0, -0.032, z - 0.06), WHITE)
+
+
+def sausage(p, z):
+    """Une longeole à la craie, celle de Genève. Trois heures de cuisson."""
+    curve = [(-0.17, 0.08), (-0.1, 0.015), (0.0, -0.005), (0.1, 0.015), (0.17, 0.08)]
+    p.tube([(x, -0.025, z + up) for x, up in curve], 0.036, 0xC76A4A, sides=6)
+    for x in (-0.06, 0.02, 0.1):
+        p.box(0.012, 0.02, 0.05, (x, -0.058, z - 0.015), 0x8F3F2A, rot=(0, 24, 0))
+    p.box(0.3, 0.012, 0.02, (0, -0.032, z - 0.06), WHITE)
+
+
+def menu_board():
+    """Le panneau d'un resto, posé en plein milieu. Les prix sont en francs, et ils sont vrais."""
+    out = []
+    for dish, price, draw, frame in (("FONDUE", "32.-", fondue_pot, WOOD), ("PERCHES", "39.-", lake_fish, 0x3E7FA8), ("LONGEOLE", "28.-", sausage, 0x3D8B5E)):
+        board = Part("board")
+        for lean, back in ((-11, 0.0), (11, 0.5)):  # deux battants, en V à l'envers
+            leaf = Part("leaf")
+            leaf.box(0.68, 0.05, 1.12, (0, 0, 0.06), frame, bevel=0.015)
+            leaf.box(0.56, 0.056, 0.94, (0, 0, 0.17), 0x2C3A38)
+            for side in (-1, 1):
+                leaf.box(0.07, 0.05, 0.12, (side * 0.27, 0, 0), frame)
+            if back == 0:
+                width = {"FONDUE": 0.085, "PERCHES": 0.075, "LONGEOLE": 0.066}[dish]
+                write(leaf, dish, 0, 0.95, width, WHITE, y=-0.0295)
+                draw(leaf, 0.66)
+                write(leaf, price, 0, 0.27, 0.17, YELLOW, y=-0.0295)
+            a = math.radians(lean)
+            for vert in leaf.bm.verts:
+                yy, zz = vert.co.y, vert.co.z
+                vert.co.y, vert.co.z = yy * math.cos(a) - zz * math.sin(a) + 0.04 + back, yy * math.sin(a) + zz * math.cos(a)
+            board.join(leaf)
+        board.box(0.03, 0.4, 0.02, (0.33, 0.29, 0.42), STEEL)
+        out.append([board.cull(ground_faces)])
+    return out
 
 
 def trash_bin():
@@ -583,7 +661,8 @@ def free_wifi():
 MODELS = {
     "obstacles/pedestrian": pedestrian,
     "obstacles/granny": granny,
-    "obstacles/lamppost": lamppost,
+    "obstacles/jackhammer": jackhammer,
+    "obstacles/menu-board": menu_board,
     "obstacles/trash-bin": trash_bin,
     "obstacles/double-stroller": double_stroller,
     "obstacles/glass-pane": glass_pane,

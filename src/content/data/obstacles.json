@@ -17,15 +17,25 @@
     "width": 1,
     "speed": 1,
     "assetKey": "obstacle.granny",
-    "warning": "Cling ! (déambulateur)"
+    "warning": "Cling ! (déambulateur)",
+    "granny": true
   },
   {
-    "id": "lamppost",
-    "label": "Lampadaire",
+    "id": "jackhammer",
+    "label": "Marteau-piqueur",
     "kind": "hazard",
     "response": "dodge",
     "width": 1,
-    "assetKey": "obstacle.lamppost"
+    "assetKey": "obstacle.jackhammer",
+    "warning": "Tacatacatac !"
+  },
+  {
+    "id": "menu-board",
+    "label": "Plat du jour",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.menu-board"
   },
   {
     "id": "trash-bin",
@@ -259,37 +269,13 @@
     "kind": "passage",
     "response": "enter",
     "width": 1,
+    "length": 9,
     "assetKey": "passage.subway-door",
     "damage": 0
   },
   {
-    "id": "cloud-file",
-    "label": "Fichier",
-    "kind": "pickup",
-    "response": "collect",
-    "width": 1,
-    "assetKey": "pickup.cloud-file",
-    "damage": 0,
-    "effect": {
-      "score": 15
-    }
-  },
-  {
-    "id": "cloud-file-high",
-    "label": "Fichier",
-    "kind": "pickup",
-    "response": "collect",
-    "width": 1,
-    "high": true,
-    "assetKey": "pickup.cloud-file",
-    "damage": 0,
-    "effect": {
-      "score": 30
-    }
-  },
-  {
     "id": "subway-token",
-    "label": "Jeton",
+    "label": "Objet trouvé",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -301,7 +287,7 @@
   },
   {
     "id": "subway-token-high",
-    "label": "Jeton",
+    "label": "Objet trouvé",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -562,12 +548,13 @@
     "kind": "passage",
     "response": "enter",
     "width": 1,
+    "length": 9,
     "assetKey": "passage.qr-code",
     "damage": 0
   },
   {
     "id": "arcade-coin",
-    "label": "Pièce d'arcade",
+    "label": "Bonus d'arcade",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -579,7 +566,7 @@
   },
   {
     "id": "arcade-coin-high",
-    "label": "Pièce d'arcade",
+    "label": "Bonus d'arcade",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -710,12 +697,13 @@
     "kind": "passage",
     "response": "enter",
     "width": 3,
+    "length": 27,
     "assetKey": "passage.dance-floor",
     "damage": 0
   },
   {
     "id": "marigold",
-    "label": "Œillet d'Inde",
+    "label": "Accessoire",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -727,7 +715,7 @@
   },
   {
     "id": "marigold-high",
-    "label": "Œillet d'Inde",
+    "label": "Accessoire",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -874,7 +862,7 @@
   },
   {
     "id": "golden-ball",
-    "label": "Ballon doré",
+    "label": "Trophée",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -886,7 +874,7 @@
   },
   {
     "id": "golden-ball-high",
-    "label": "Ballon doré",
+    "label": "Trophée",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1045,7 +1033,7 @@
   },
   {
     "id": "scarab",
-    "label": "Scarabée doré",
+    "label": "Trésor",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1057,7 +1045,7 @@
   },
   {
     "id": "scarab-high",
-    "label": "Scarabée doré",
+    "label": "Trésor",
     "kind": "pickup",
     "response": "collect",
     "width": 1,
@@ -1066,6 +1054,506 @@
     "damage": 0,
     "effect": {
       "score": 30
+    }
+  },
+  {
+    "id": "lake-watch",
+    "label": "Montre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.lake-watch",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "lake-watch-high",
+    "label": "Montre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.lake-watch",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "lake-safe",
+    "label": "Coffre",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.lake-safe",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "saxophone",
+    "label": "Saxophone",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.saxophone",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "dial-phone",
+    "label": "Téléphone à cadran",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.dial-phone",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "pixel-star",
+    "label": "Étoile",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.pixel-star",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "clapperboard",
+    "label": "Clap",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.clapperboard",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "world-cup",
+    "label": "Coupe",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.world-cup",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "cat-mask",
+    "label": "Masque d'or",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.cat-mask",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "gift-heart",
+    "label": "Un cœur de plus",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "gift.heart",
+    "damage": 0,
+    "effect": {
+      "life": 1
+    }
+  },
+  {
+    "id": "gift-points",
+    "label": "500 points",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "gift.points",
+    "damage": 0,
+    "effect": {
+      "score": 500
+    }
+  },
+  {
+    "id": "souvenir-perch",
+    "label": "Une perche",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.perch",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-rat",
+    "label": "Un rat de quai",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.rat",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-minitel",
+    "label": "Un Minitel",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.minitel",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-lucky-cat",
+    "label": "Un chat porte-bonheur",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.lucky-cat",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-cow",
+    "label": "Une vache en carton",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.cow",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-turf",
+    "label": "Un bout de pelouse",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.turf",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "souvenir-papyrus",
+    "label": "Un papyrus",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.papyrus",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
+    }
+  },
+  {
+    "id": "crater",
+    "label": "Cratère",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "length": 7,
+    "assetKey": "obstacle.crater",
+    "warning": "Un trou !"
+  },
+  {
+    "id": "crevasse",
+    "label": "Crevasse",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "length": 11,
+    "assetKey": "obstacle.crevasse",
+    "warning": "Une crevasse !"
+  },
+  {
+    "id": "moonwalker",
+    "label": "Moonwalker",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 3,
+    "assetKey": "obstacle.moonwalker",
+    "warning": "Il recule, et il danse !"
+  },
+  {
+    "id": "flag-planter",
+    "label": "Planteur de drapeau",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.flag-planter",
+    "warning": "Un drapeau de plus !"
+  },
+  {
+    "id": "rover",
+    "label": "Rover",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 1,
+    "assetKey": "obstacle.rover",
+    "warning": "Bip. Caillou. Bip."
+  },
+  {
+    "id": "air-hose",
+    "label": "Tuyau d'air",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 3,
+    "assetKey": "obstacle.air-hose",
+    "warning": "Son tuyau d'air !"
+  },
+  {
+    "id": "moon-rocks",
+    "label": "Échantillons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.moon-rocks",
+    "warning": "Des cailloux !"
+  },
+  {
+    "id": "air-seller",
+    "label": "Vendeur d'air",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "assetKey": "obstacle.air-seller",
+    "warning": "« Air des Alpes ! »"
+  },
+  {
+    "id": "satellite",
+    "label": "Satellite",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.satellite",
+    "warning": "Un satellite !"
+  },
+  {
+    "id": "space-laundry",
+    "label": "Scaphandres qui sèchent",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "assetKey": "obstacle.space-laundry",
+    "warning": "La lessive !"
+  },
+  {
+    "id": "martian",
+    "label": "Touriste martien",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.martian",
+    "moves": "crosses",
+    "warning": "Il prend des photos !"
+  },
+  {
+    "id": "meteor",
+    "label": "Météorite",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.meteor",
+    "moves": "bounces",
+    "warning": "Météorite !"
+  },
+  {
+    "id": "honeymoon-buggy",
+    "label": "Jeunes mariés",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 24,
+    "assetKey": "obstacle.honeymoon-buggy",
+    "moves": "behind",
+    "silent": true,
+    "warning": "Les mariés, derrière !"
+  },
+  {
+    "id": "space-granny",
+    "label": "Grand-mère",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 1,
+    "assetKey": "obstacle.space-granny",
+    "warning": "Cling ! (elle aussi)",
+    "granny": true
+  },
+  {
+    "id": "space-selfie",
+    "label": "Touriste selfie",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.space-selfie",
+    "warning": "« Cheese ! », encore !"
+  },
+  {
+    "id": "space-baguette",
+    "label": "Monsieur aux baguettes",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 2,
+    "speed": 2,
+    "assetKey": "obstacle.space-baguette",
+    "warning": "Attention, pain !"
+  },
+  {
+    "id": "space-yukata",
+    "label": "Passante en yukata",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "assetKey": "obstacle.space-yukata",
+    "moves": "crosses",
+    "warning": "Ça traverse, ici aussi !"
+  },
+  {
+    "id": "space-dabbawala",
+    "label": "Livreur de déjeuners",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 5,
+    "assetKey": "obstacle.space-dabbawala",
+    "warning": "Même ici, à l'heure !"
+  },
+  {
+    "id": "space-samba",
+    "label": "Danseuse de samba",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.space-samba",
+    "warning": "Attention, plumes !"
+  },
+  {
+    "id": "space-drummer",
+    "label": "Tambour de la noce",
+    "kind": "hazard",
+    "response": "dodge",
+    "width": 1,
+    "speed": 2,
+    "assetKey": "obstacle.space-drummer",
+    "warning": "Doum, tak ! (en silence)"
+  },
+  {
+    "id": "space-pigeons",
+    "label": "Pigeons",
+    "kind": "hazard",
+    "response": "jump",
+    "width": 2,
+    "assetKey": "obstacle.space-pigeons",
+    "warning": "Pigeons ! Oui, des pigeons !"
+  },
+  {
+    "id": "space-banner",
+    "label": "Banderole",
+    "kind": "hazard",
+    "response": "duck",
+    "width": 3,
+    "speed": 2,
+    "assetKey": "obstacle.space-banner",
+    "warning": "Banderole !"
+  },
+  {
+    "id": "footprint",
+    "label": "Empreinte",
+    "kind": "passage",
+    "response": "enter",
+    "width": 1,
+    "length": 8,
+    "assetKey": "passage.footprint",
+    "damage": 0
+  },
+  {
+    "id": "fondue-bread",
+    "label": "Pain",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.fondue-bread",
+    "damage": 0,
+    "effect": {
+      "score": 15
+    }
+  },
+  {
+    "id": "fondue-bread-high",
+    "label": "Pain",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "high": true,
+    "assetKey": "pickup.fondue-bread",
+    "damage": 0,
+    "effect": {
+      "score": 30
+    }
+  },
+  {
+    "id": "caquelon",
+    "label": "Caquelon",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "pickup.caquelon",
+    "damage": 0,
+    "effect": {
+      "score": 100,
+      "worth": 3
+    }
+  },
+  {
+    "id": "souvenir-moon",
+    "label": "Un bout de Lune",
+    "kind": "pickup",
+    "response": "collect",
+    "width": 1,
+    "assetKey": "souvenir.moon",
+    "damage": 0,
+    "effect": {
+      "souvenir": true
     }
   }
 ]

@@ -30,10 +30,14 @@ export const GAME_CONFIG = {
   player: {
     lives: 3,
     maxLives: 3,
+    /** Les cœurs offerts passent ce maximum, jusqu'ici. */
+    lifeCap: 5,
     invulnerableSeconds: 1.5,
     duckSeconds: 0.8,
     /** Durée d'un saut (s). On est protégé des obstacles « jump » pendant tout le saut. */
     jumpSeconds: 0.7,
+    /** Un tap juste avant de retomber compte pour le saut suivant (s). */
+    jumpBuffer: 0.2,
   },
 
   answers: {
@@ -42,6 +46,17 @@ export const GAME_CONFIG = {
     /** Code à recopier : nombre de chiffres, et nombre de touches sur le pavé. */
     codeDigits: 4,
     codeKeys: 6,
+  },
+
+  /** L'accalmie : la rue se vide devant un code à recopier. */
+  lull: {
+    /** Le temps de le recopier (s). */
+    seconds: 6,
+    /** Un peu avant, les autres messages se taisent (s). */
+    hush: 1.5,
+    /** Quand y penser pour la première fois, puis après la précédente (s). */
+    first: [12, 26],
+    every: [28, 45],
   },
 
   stress: {
@@ -90,19 +105,17 @@ export const GAME_CONFIG = {
     every: [1300, 1800],
     /**
      * La rue se vide autour du passage (u avant, u après) : le temps d'y venir, et d'en retomber. Plus
-     * longtemps s'il faut danser, ou suivre quelqu'un.
+     * longtemps s'il faut danser, suivre quelqu'un, ou prendre son élan.
      */
-    clear: { usual: [20, 26], dance: [20, 40], follow: [20, 112] },
+    clear: { usual: [20, 26], dance: [20, 40], follow: [20, 112], land: [38, 26] },
     /** Distances (u) où le réseau perd une barre. */
     signal: [320, 210, 110],
     /** Rebond sur la flaque : durée en l'air (s) et hauteur, 1 = un saut normal. */
     bounce: { seconds: 1.15, height: 2 },
-    /** Longueur de rue où l'on peut se glisser dans un passage du bord (u avant, u après). */
-    edge: [7, 9],
-    /** Longueur du code à scanner (u). */
-    scan: 9,
-    /** La piste de danse : sa longueur (u), et les pas de côté à y faire. */
-    dance: { length: 27, steps: 3 },
+    /** On peut se glisser dans un passage du bord un peu avant d'y être (u). */
+    edge: 7,
+    /** Pas de côté à faire sur la piste de danse. */
+    danceSteps: 3,
     /**
      * Suivre le chat : son avance (u), la distance entre deux virages, le nombre de virages à prendre
      * avec lui, et ceux qu'on peut rater.
@@ -112,17 +125,24 @@ export const GAME_CONFIG = {
   /** Un véhicule klaxonne quand il va rattraper le joueur dans cette distance (u). */
   honkDistance: 32,
 
-  /** Le niveau bonus : on ne risque rien, on ramasse. */
+  /** Le niveau bonus : on ne risque rien, on ramasse, et il y a des cadeaux au bout. */
   bonus: {
-    speed: 15,
-    /** Objets par file, écart entre eux, et entre deux files (u). */
-    row: 6,
+    /** Vitesse à l'entrée, et à la sortie (u/s). */
+    speed: { start: 15, end: 19 },
+    /** Chemin libre avant la première figure (u). */
+    start: 22,
+    /** Écart entre deux lignes d'une figure, et entre deux figures (u). */
     gap: 4.5,
-    between: 11,
-    /** Une file sur trois se ramasse en sautant. */
-    highEvery: 3,
-    /** Récompense si l'on a tout pris. */
-    perfect: 200,
+    between: 10,
+    /** Ce qu'il faut ramasser pour ouvrir les cadeaux, en part du meilleur parcours possible. */
+    goal: 0.6,
+    /** Le meilleur parcours change de couloir au plus tous les... (u). */
+    stride: 4,
+    /** Le temps de choisir son cadeau (u), puis de l'avoir en main avant de rentrer (s). */
+    beforeGifts: 30,
+    afterGifts: 1.1,
+    /** Les cadeaux de tous les mondes, dans obstacles.json. Les points remplacent un souvenir déjà trouvé. */
+    gifts: { heart: 'gift-heart', points: 'gift-points' },
     /** Répit au retour dans la rue (s), et distance libre (u). */
     grace: 2,
     clearDistance: 45,

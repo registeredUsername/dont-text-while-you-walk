@@ -13,10 +13,13 @@ modèle.
 | `mumbaikars.py`                                   | obstacles de Mumbai, et Holi                                    |
 | `cariocas.py`                                     | obstacles de Rio, et le carnaval                                |
 | `cairenes.py`                                     | obstacles du Caire, et la noce                                  |
+| `lunarians.py`                                    | obstacles de la Lune, et le rappel de tous les autres           |
 | `finals.py`                                       | grands finals de Genève et de New York                          |
 | `boosts.py`                                       | boosts à ramasser, guidon de la trottinette                     |
-| `passages.py`                                     | passages secrets de Genève, New York et Paris                   |
+| `passages.py`                                     | passages secrets de New York et de Paris, flaque de Genève      |
+| `lake.py`, `cheese.py`                            | mondes secrets de Genève et de la Lune                          |
 | `pixels.py`, `studio.py`, `stadium.py`, `tomb.py` | ceux de Tokyo, Mumbai, Rio et du Caire                          |
+| `treasures.py`                                    | au bout des passages : cadeaux, gros lots et souvenirs          |
 | `arrivals.py`                                     | arrivées des trois premières villes, et ce que toutes partagent |
 | `hands.py`                                        | mains du joueur, téléphone perdu                                |
 | `street.py`                                       | ce que les villes partagent : trottoir, vitrines, lettres...    |
@@ -24,6 +27,8 @@ modèle.
 | `newyork.py`                                      | New York : façades, taxis, food truck, métro, horizon           |
 | `paris.py`                                        | Paris : immeubles, colonne Morris, kiosque, horizon             |
 | `tokyo.py`, `mumbai.py`, `rio.py`, `cairo.py`     | les autres villes : rue, véhicules, horizon, arrivées           |
+| `moon.py`                                         | la Lune : rue, véhicules, ciel, arrivées                        |
+| `ending.py`                                       | la fin : la plaine, les étoiles et la Terre                     |
 | `palette.py`                                      | couleurs communes                                               |
 | `toykit.py`                                       | formes de base (boîte, cylindre, boule...) et export en `.glb`  |
 
@@ -82,10 +87,17 @@ window.__game.scene.getScene('Game').sim.spawnObstacle('granny', 1, 30); // id, 
   `glass` (translucide), `puff-*` (bouffées qui montent), `flame` (vacille et éclaire la nuit), `fine`
   (détails dessinés seulement de près), `beacon` (dans un horizon : ne s'allume que le soir), `hop` (un
   ballon qui rebondit sur place), `crowd` (dans un monde secret : des gens qui dansent),
+  `drill` (un marteau-piqueur qui vibre), `bubble` (un casque en verre), `glow` (toujours allumé), `lid`
+  (le couvercle d'un paquet), `land` (dans une arrivée : le terrain autour, qui reste dans l'ombre),
   `sidewalk`, `road`, `line` (prennent les couleurs de la ville). La couleur `WARM` s'allume le soir :
   vitrines, fenêtres, lanternes. Un obstacle peut avoir d'autres
   pièces à part (`walker`, `dog`, `umbrella`...), pour qu'elles s'envolent seules lors d'un choc : voir
   `FALLS` dans `src/render/street3d/fallList.ts`.
+- **Ce qui s'étend dans le sens de la marche** (une piste, un cratère) a la longueur que dit son `length`
+  dans `obstacles.json`, à 0,35 m par unité.
+- **Faces superposées** : deux couleurs posées exactement au même endroit clignotent dès qu'on bouge. À
+  l'export, `settle` (`toykit.py`) avance de 3 mm celle qui a été ajoutée en dernier. L'ordre du script est
+  donc celui de la peinture : ce qui vient après se voit par-dessus.
 - **Variantes** : une fonction peut renvoyer plusieurs modèles, le jeu en choisit un par obstacle
   (les trois piétons, les deux touristes).
 - **Véhicules qui doublent** (`moves` : `behind`) : retournés. Leur pare-chocs avant est en `y = 0`, ils

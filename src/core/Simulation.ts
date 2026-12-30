@@ -1,12 +1,21 @@
 import type { GameConfig } from '@/config/gameConfig';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { GameContent } from '@/content/loadContent';
-import type { BoostId, CityDef, NotificationDef, ObstacleDef, SmearKind } from '@/content/schemas';
+import type {
+  BoostId,
+  CityDef,
+  NotificationDef,
+  ObstacleDef,
+  PassageDef,
+  SmearKind,
+} from '@/content/schemas';
+import { BonusRun, bonusSpeed, worthOf } from './BonusRun';
 import { Conversations } from './Conversations';
 import { Director } from './Director';
 import { difficultyAlong, difficultyAt, type DifficultySnapshot } from './difficulty';
 import { approachSpeed, isAlongside, PULL_OVER_ROOM } from './motion';
-import { BonusRun, Chase, Passage } from './Passage';
+import { Chase, Passage } from './Passage';
+import { BOOSTS } from './progress';
 import { Rng } from './rng';
 import { Tutorial, type TutorialStage } from './Tutorial';
 import type {
@@ -24,11 +33,11 @@ import type {
 
 /** Un saut fini depuis moins longtemps (s) compte encore : on atterrit juste sur la flaque. */
 const LANDING_GRACE = 0.2;
-/** Les obstacles dépassés sont gardés un instant pour l'animation, puis supprimés. */
+/** Un obstacle dont la fin est passée est gardé un instant pour l'animation, puis supprimé. */
 const OBSTACLE_CLEANUP_BEHIND = 6;
 /** Un véhicule parti de derrière reste visible devant : on le garde jusqu'au bout de la rue. */
-const keptBehind = ({ moves }: ObstacleDef): number =>
-  moves === 'behind' ? 90 : OBSTACLE_CLEANUP_BEHIND;
+const keptBehind = ({ moves, length }: ObstacleDef): number =>
+  moves === 'behind' ? 90 : length + OBSTACLE_CLEANUP_BEHIND;
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 const emptyStats = (): GameStats => ({
@@ -41,6 +50,7 @@ const emptyStats = (): GameStats => ({
   pickups: 0,
   screenTime: 0,
   passages: 0,
+  souvenirs: 0,
 });
 
 /**
@@ -59,11 +69,14 @@ export class Simulation implements TutorialStage {
   private conversations!: Conversations;
   private director!: Director;
   private passage: Passage | undefined;
-  /** Le niveau bonus en cours, et où le joueur a quitté la rue. */
-  private bonus: { run: BonusRun; time: number; distance: number } | undefined;
+  /** Le niveau bonus en cours, où le joueur a quitté la rue, et le boost qu'il en rapporte. */
+  private bonus:
+    { run: BonusRun; time: number; distance: number; boost?: BoostId | undefined } | undefined;
   /** Il vient de rebondir : un saut de plus et il s'envole. */
   private bouncing = false;
   private airborneAt = -Infinity;
+  /** Dernier tap donné en l'air (s). */
+  private jumpAskedAt = -Infinity;
   /** Pas de danse faits sur la piste, et le chat qu'on suit. */
   private danceSteps = 0;
   private chase: Chase | undefined;
@@ -121,6 +134,7 @@ export class Simulation implements TutorialStage {
       boost: null,
       smear: null,
       signal: 3,
+      lull: 0,
       bonus: null,
       finale: false,
       arrived: false,
@@ -177,7 +191,7 @@ export class Simulation implements TutorialStage {
 
   /**
    * Touche du pavé affiché sous un code à recopier. Un chiffre juste reste acquis, même si on
-   * baisse le téléphone entre-temps. Un chiffre faux efface tout, casse le combo et stresse.
+   * baisse le téléphone entre-temps. Un chiffre faux efface tout : c'est déjà bien assez puni.
    */
   pressKey(key: string): void {
     const s = this.state;
@@ -192,10 +206,6 @@ export class Simulation implements TutorialStage {
       return;
     }
     this.events.push({ type: 'answerProgress', notification: top, correct });
-    if (!correct) {
-      this.penalize(top.def.stressOnWrong);
-      this.checkStress();
-    }
   }
 
   // ---------------------------------------------------------------- pause et tutoriel
@@ -269,8 +279,9 @@ export class Simulation implements TutorialStage {
 
     s.duckRemaining = Math.max(0, s.duckRemaining - dt);
     if (s.jumpRemaining > 0) this.airborneAt = s.time;
+    const airborne = s.jumpRemaining > 0;
     s.jumpRemaining = Math.max(0, s.jumpRemaining - dt);
-    if (s.jumpRemaining === 0) this.bouncing = false;
+    if (airborne && s.jumpRemaining === 0) this.land();
     s.invulnerableRemaining = Math.max(0, s.invulnerableRemaining - dt);
 
     // Obstacles : apparition, déplacement, passage à hauteur du joueur.
@@ -293,6 +304,7 @@ export class Simulation implements TutorialStage {
     // Notifications : arrivée, expiration, stress. En mode avion, tout attend.
     const quiet = s.boost?.id === 'airplane';
     if (!this.tutorial && !this.bonus && !quiet) this.receiveNotifications(dt, difficulty);
+    s.lull = this.bonus || quiet ? 0 : this.director.lullLeft(s.distance);
     this.updateNotifications(quiet ? 0 : dt);
     if (quiet) this.relax(dt);
     if (s.bonus) this.followBonus(s.bonus, dt);
@@ -355,7 +367,7 @@ export class Simulation implements TutorialStage {
 
   private followTrip(trip: Trip): void {
     const s = this.state;
-    if (s.bonus) return; // on n'avance pas dans le Cloud
+    if (s.bonus) return; // là-bas, on n'avance pas vers l'arrivée
     trip.progress = Math.min(1, (s.distance - s.runStart.distance) / trip.level.length);
     if (!s.finale && trip.level.finale && trip.progress >= trip.level.finale.from) {
       s.finale = true;
@@ -396,13 +408,17 @@ export class Simulation implements TutorialStage {
       this.rng,
       this.conversations,
       config.lanes,
+      config.lull,
       from + config.firstObstacleAt,
       config.firstNotificationAfter,
       finale,
     );
     this.chase = undefined;
+    const door = content.obstacles.get(city.passage?.door ?? '');
     this.passage =
-      city.passage && new Passage(city.passage, config.passages, this.rng, from, level?.length);
+      city.passage &&
+      door &&
+      new Passage(city.passage, door, config.passages, this.rng, from, level?.length);
     this.boostIn = this.rng.range(config.boostEvery.min, config.boostEvery.max) / 2;
     this.gustIn =
       city.monsoon && level?.light === 'rain' ? this.rng.range(...city.monsoon.every) : Infinity;
@@ -418,7 +434,12 @@ export class Simulation implements TutorialStage {
       horizon,
       difficulty,
       s.obstacles,
-      { distance: s.distance, speed: difficulty.speed },
+      // Là où l'on pèse autant qu'ailleurs, un saut n'engage à rien.
+      {
+        distance: s.distance,
+        speed: difficulty.speed,
+        airtime: this.city.gravity && this.jumpSeconds,
+      },
       (z) => passage?.isClearedAt(z) ?? false,
     );
     for (const { def, lane, z } of planned) {
@@ -430,9 +451,9 @@ export class Simulation implements TutorialStage {
     if (!passage.placed && passage.z <= s.distance + this.config.viewDistance) {
       passage.placed = true;
       this.danceSteps = 0;
-      const door = this.content.obstacles.get(passage.def.door);
+      const { door } = passage;
       const { follow } = this.config.passages;
-      const entrance = door && this.addObstacle(door, door.width > 1 ? 0 : passage.lane, passage.z);
+      const entrance = this.addObstacle(door, door.width > 1 ? 0 : passage.lane, passage.z);
       const cat = passage.def.enter === 'follow' ? entrance : undefined;
       this.chase = cat && new Chase(cat, follow, this.rng);
     }
@@ -446,17 +467,23 @@ export class Simulation implements TutorialStage {
     const { boosts = [] } = this.options;
     if (boosts.length === 0) return;
     this.boostIn -= dt;
-    if (this.boostIn > 0 || z >= this.lastObstacleAt || this.passage?.isClearedAt(z)) return;
+    if (this.boostIn > 0 || z >= this.lastObstacleAt) return;
+    if (this.passage?.isClearedAt(z) || this.director.isCalmAt(z)) return;
     const { min, max, clearance } = this.config.boostEvery;
     const lane = this.director.freeLaneAt(z, clearance, this.state.obstacles);
     if (lane === undefined) return; // la place est prise : on réessaie au pas suivant
     // Pas deux fois le même de suite, sauf s'il n'y en a qu'un.
     const others = boosts.filter((id) => id !== this.lastBoost);
     const id = this.rng.pick(others.length > 0 ? others : boosts);
-    const def = [...this.content.obstacles.values()].find((o) => o.effect?.boost === id);
+    const def = this.boostItem(id);
     if (def) this.addObstacle(def, lane, z);
     this.lastBoost = id;
     this.boostIn = this.rng.range(min, max);
+  }
+
+  /** L'objet qui donne ce boost. */
+  private boostItem(id: BoostId): ObstacleDef | undefined {
+    return [...this.content.obstacles.values()].find(({ effect }) => effect?.boost === id);
   }
 
   private startBoost(id: BoostId): void {
@@ -488,7 +515,8 @@ export class Simulation implements TutorialStage {
   }
 
   private speedFor(difficulty: DifficultySnapshot): number {
-    if (this.bonus) return this.config.bonus.speed;
+    const { bonus } = this.state;
+    if (bonus) return bonusSpeed(this.config.bonus, bonus.total - bonus.remaining, bonus.total);
     const riding = this.state.boost?.id === 'scooter';
     return difficulty.speed * (riding ? this.config.boosts.scooter.speed : 1);
   }
@@ -498,12 +526,24 @@ export class Simulation implements TutorialStage {
   /** Le joueur a trouvé : le voilà ailleurs, sans réseau et sans danger. */
   private enterPassage(passage: Passage): void {
     const s = this.state;
-    const { world, seconds } = passage.def;
+    const { def } = passage;
+    const { world, seconds } = def;
     const { bonus: config } = this.config;
     this.stopBoost();
     this.bouncing = false;
     this.chase = undefined;
-    s.bonus = { world, remaining: seconds, total: seconds, collected: 0, passed: 0 };
+    const gifts = this.chooseGifts(def);
+    const run = new BonusRun(this.content, def, config, this.rng, s.distance, gifts);
+    this.bonus = { run, time: s.time, distance: s.distance };
+    s.bonus = {
+      world,
+      remaining: seconds,
+      total: seconds,
+      collected: 0,
+      goal: run.goal,
+      open: false,
+      gift: null,
+    };
     s.obstacles = [];
     s.notifications = [];
     s.stress = 0;
@@ -512,16 +552,45 @@ export class Simulation implements TutorialStage {
     s.lane = this.config.startLane;
     s.stats.passages += 1;
     if (s.phone.position !== 'down') s.phone.position = 'lowering';
-    const end = s.distance + (seconds - 1) * config.speed;
-    const run = new BonusRun(this.content, passage.def, config, this.rng, s.distance, end);
-    this.bonus = { run, time: s.time, distance: s.distance };
     this.events.push({ type: 'bonusStarted', world });
   }
 
+  /**
+   * Trois cadeaux : un cœur, un boost, et le souvenir de la ville, ou des points si on l'a déjà. Qui n'a
+   * encore débloqué aucun boost essaie le premier.
+   */
+  private chooseGifts({ souvenir }: PassageDef): ObstacleDef[] {
+    const { boosts = [], hasSouvenir = false } = this.options;
+    const found = hasSouvenir || this.state.stats.souvenirs > 0;
+    const { heart, points } = this.config.bonus.gifts;
+    const { obstacles } = this.content;
+    const boost = boosts.length > 0 ? this.rng.pick(boosts) : BOOSTS[0]!;
+    return [
+      obstacles.get(heart),
+      this.boostItem(boost),
+      obstacles.get(found ? points : souvenir),
+    ].filter((def) => def !== undefined);
+  }
+
   private fillBonus(run: BonusRun): void {
-    for (const { def, lane, z } of run.plan(this.state.distance + this.config.viewDistance)) {
-      this.addObstacle(def, lane, z);
+    const horizon = this.state.distance + this.config.viewDistance;
+    for (const { def, lane, z, gift } of run.plan(horizon)) {
+      const item = this.addObstacle(def, lane, z);
+      if (gift) item.gift = true;
     }
+  }
+
+  /** Un cadeau : on n'en prend qu'un, il y en a un par couloir. Le boost attendra d'être en ville. */
+  private unwrap(gift: ObstacleInstance): void {
+    const s = this.state;
+    if (!this.bonus || !s.bonus?.open || s.bonus.gift) return;
+    s.bonus.gift = gift.def;
+    const { effect = {} } = gift.def;
+    this.events.push({ type: 'giftTaken', gift });
+    for (let i = 0; i < (effect.life ?? 0); i++) this.gainLife(this.config.player.lifeCap);
+    if (effect.score) s.score += effect.score;
+    if (effect.souvenir) s.stats.souvenirs += 1;
+    this.bonus.boost = effect.boost;
   }
 
   private followBonus(bonus: BonusState, dt: number): void {
@@ -533,16 +602,16 @@ export class Simulation implements TutorialStage {
     s.runStart.time += s.time - this.bonus.time;
     s.runStart.distance += walked;
     if (s.trip) s.trip.end += walked;
-    const { perfect, grace, clearDistance } = this.config.bonus;
+    const { grace, clearDistance } = this.config.bonus;
     this.director.shift(walked, s.distance + clearDistance);
     this.passage?.moveOn(s.distance);
+    const { boost } = this.bonus;
     this.bonus = undefined;
     s.bonus = null;
     s.obstacles = [];
     s.invulnerableRemaining = grace;
-    const all = bonus.passed > 0 && bonus.collected === bonus.passed;
-    if (all) s.score += perfect;
-    this.events.push({ type: 'bonusEnded', collected: bonus.collected, perfect: all });
+    this.events.push({ type: 'bonusEnded', missing: Math.max(0, bonus.goal - bonus.collected) });
+    if (boost) this.startBoost(boost);
   }
 
   /** Le joueur passe sur l'entrée. Sans le bon geste, il ne se passe rien. */
@@ -566,10 +635,9 @@ export class Simulation implements TutorialStage {
   /** Les entrées qui se méritent sur plusieurs mètres : un code à scanner, un chat à suivre. */
   private explore(passage: Passage): void {
     const s = this.state;
-    const { scan } = this.config.passages;
     if (passage.def.enter === 'scan') {
       const reading = s.lane === passage.lane && s.phone.progress > 0.5;
-      if (reading && passage.isOn(s.distance, scan)) this.enterPassage(passage);
+      if (reading && passage.isOn(s.distance)) this.enterPassage(passage);
     }
     if (!passage.placed) return;
     const turn = this.chase?.update(s.distance, s.lane);
@@ -581,12 +649,10 @@ export class Simulation implements TutorialStage {
   /** Un pas de côté sur la piste. Au troisième, on fait partie du spectacle. */
   private dance(): void {
     const { passage } = this;
-    const { length, steps } = this.config.passages.dance;
-    if (this.bonus || passage?.def.enter !== 'dance') return;
-    if (!passage.isOn(this.state.distance, length)) return;
+    if (this.bonus || passage?.def.enter !== 'dance' || !passage.isOn(this.state.distance)) return;
     this.danceSteps += 1;
     this.events.push({ type: 'danced', steps: this.danceSteps });
-    if (this.danceSteps >= steps) this.enterPassage(passage);
+    if (this.danceSteps >= this.config.passages.danceSteps) this.enterPassage(passage);
   }
 
   // ---------------------------------------------------------------- dans le dos, et sur l'écran
@@ -600,7 +666,7 @@ export class Simulation implements TutorialStage {
 
   /** Sous la mousson, une rafale mouille l'écran de temps en temps. */
   private blow(dt: number): void {
-    if (this.tutorial || this.bonus) return;
+    if (this.tutorial || this.bonus || this.director.isHushedAt(this.state.distance)) return;
     this.gustIn -= dt;
     if (this.gustIn > 0) return;
     this.gustIn = this.rng.range(...(this.city.monsoon?.every ?? [Infinity, Infinity]));
@@ -710,13 +776,30 @@ export class Simulation implements TutorialStage {
   private jump(): void {
     const s = this.state;
     if (s.jumpRemaining > 0) {
+      this.jumpAskedAt = s.time;
       if (this.bouncing && this.passage) this.enterPassage(this.passage);
       return;
     }
     s.duckRemaining = 0; // on se relève pour sauter
-    s.jumpRemaining = this.config.player.jumpSeconds;
-    s.leap = { seconds: s.jumpRemaining, height: 1 };
+    s.jumpRemaining = this.jumpSeconds;
+    s.leap = { seconds: s.jumpRemaining, height: this.city.gravity?.jumpHeight ?? 1 };
     this.events.push({ type: 'jumped' });
+  }
+
+  private get jumpSeconds(): number {
+    return this.city.gravity?.jumpSeconds ?? this.config.player.jumpSeconds;
+  }
+
+  /** Le joueur retombe : pile au bon endroit, ou pour repartir aussitôt. */
+  private land(): void {
+    const s = this.state;
+    const { passage } = this;
+    const eager = s.time - this.jumpAskedAt <= this.config.player.jumpBuffer;
+    this.bouncing = false;
+    this.jumpAskedAt = -Infinity;
+    const onSpot = !this.bonus && s.lane === passage?.lane && passage.isOn(s.distance);
+    if (passage?.def.enter === 'land' && onSpot) this.enterPassage(passage);
+    else if (eager && s.phone.position === 'down') this.jump();
   }
 
   private answer(gesture: Gesture): void {
@@ -750,6 +833,10 @@ export class Simulation implements TutorialStage {
       points = top.def.points * this.multiplier;
       s.score += points;
       s.stats.notificationsAnswered += 1;
+      if (top.def.calms && s.stress > 0) {
+        s.stress = 0;
+        this.events.push({ type: 'calmed' });
+      }
       const healEvery = this.config.healEveryPerfectNotifications;
       if (s.perfectStreak % healEvery === 0) this.gainLife();
     } else {
@@ -788,9 +875,9 @@ export class Simulation implements TutorialStage {
 
     if (def.response === 'enter') return this.passDoor(obstacle);
     if (def.response === 'collect') {
-      if (s.bonus) s.bonus.passed += 1;
-      const reached = !def.high || s.jumpRemaining > 0;
-      if (reached && this.occupies(obstacle, s.lane)) this.collect(obstacle);
+      const reached = (!def.high || s.jumpRemaining > 0) && this.occupies(obstacle, s.lane);
+      if (reached && obstacle.gift) this.unwrap(obstacle);
+      else if (reached) this.collect(obstacle);
       return;
     }
     // Un pas de côté ne suffit pas à rester au sec : il en faut deux.
@@ -842,28 +929,35 @@ export class Simulation implements TutorialStage {
     if (effect.heal) for (let i = 0; i < effect.heal; i++) this.gainLife();
     if (effect.stress) s.stress = Math.max(0, s.stress + effect.stress);
     if (effect.score) s.score += effect.score;
-    if (s.bonus) s.bonus.collected += 1;
     s.stats.pickups += 1;
+    if (s.bonus) s.bonus.collected += worthOf(obstacle.def);
     this.events.push({ type: 'pickup', obstacle });
     if (effect.boost) this.startBoost(effect.boost);
+    if (s.bonus && !s.bonus.open && s.bonus.collected >= s.bonus.goal) {
+      s.bonus.open = true;
+      this.events.push({ type: 'giftsOpened' });
+    }
   }
 
-  private gainLife(): void {
+  private gainLife(max = this.config.player.maxLives): void {
     const s = this.state;
-    if (s.lives >= this.config.player.maxLives) return;
+    if (s.lives >= max) return;
     s.lives += 1;
     this.events.push({ type: 'lifeGained' });
   }
 
   private pushNotification(def: NotificationDef, ttlScale: number): NotificationInstance | null {
     const s = this.state;
-    if (s.notifications.length >= this.config.phone.maxStack) {
+    const isCode = def.expected === 'code';
+    // La pile est pleine. Un code passe quand même : c'est là qu'on a le plus besoin de lui.
+    if (!isCode && s.notifications.length >= this.config.phone.maxStack) {
       s.stress += this.config.stress.overflowPenalty;
       this.events.push({ type: 'notificationOverflow' });
       this.checkStress();
       return null;
     }
-    const ttl = def.ttl * ttlScale;
+    // Le temps d'un code est celui de l'accalmie : la vitesse n'y change rien.
+    const ttl = isCode ? def.ttl : def.ttl * ttlScale;
     const notification: NotificationInstance = {
       uid: this.nextUid++,
       def,
@@ -871,9 +965,11 @@ export class Simulation implements TutorialStage {
       ttl,
       remaining: ttl,
       tappedAt: -Infinity,
-      ...(def.expected === 'code' ? { code: this.drawCode() } : {}),
+      ...(isCode ? { code: this.drawCode() } : {}),
     };
-    s.notifications.push(notification);
+    // Un code n'attend pas derrière les autres. Mais on ne le glisse pas sous un doigt qui répond.
+    const rank = !isCode ? s.notifications.length : s.phone.position === 'down' ? 0 : 1;
+    s.notifications.splice(rank, 0, notification);
     this.events.push({ type: 'notificationArrived', notification });
     return notification;
   }
@@ -887,13 +983,20 @@ export class Simulation implements TutorialStage {
 
   /** Les suites d'abord, puis le hasard. */
   private receiveNotifications(dt: number, difficulty: DifficultySnapshot): void {
-    const room = this.state.notifications.length < this.config.phone.maxStack;
+    const { distance, notifications } = this.state;
+    const hushed = this.director.isHushedAt(distance);
+    const room = !hushed && notifications.length < this.config.phone.maxStack;
     const reply = this.conversations.tick(dt, room);
     if (reply) {
       this.pushNotification(reply, difficulty.ttlScale);
       this.director.skipNotification(difficulty);
     }
-    const incoming = this.director.tickNotifications(dt, difficulty);
+    const incoming = this.director.tickNotifications(
+      dt,
+      difficulty,
+      distance,
+      (from, to) => to > this.lastObstacleAt || (this.passage?.isBetween(from, to) ?? false),
+    );
     if (incoming) this.pushNotification(incoming, difficulty.ttlScale);
   }
 

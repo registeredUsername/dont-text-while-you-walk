@@ -254,7 +254,7 @@
       "brief": "42e étage. L'ascenseur ne monte pas tout seul.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.48,
+      "to": 0.49,
       "light": "rain",
       "clock": "8:52",
       "arrival": "tower",
@@ -266,7 +266,7 @@
       "brief": "Tous les taxis sont pris. Ta rue aussi.",
       "length": 1900,
       "from": 0.18,
-      "to": 0.5,
+      "to": 0.55,
       "light": "night",
       "clock": "21:34",
       "arrival": "jfk",
@@ -371,6 +371,9 @@
     "world": "subway",
     "item": "subway-token",
     "highItem": "subway-token-high",
-    "seconds": 20
+    "bigItem": "saxophone",
+    "souvenir": "souvenir-rat",
+    "souvenirText": "Il partage son métro. Pas sa pizza.",
+    "seconds": 15
   }
 }

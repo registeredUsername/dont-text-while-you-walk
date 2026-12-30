@@ -14,10 +14,14 @@ const STYLE = {
 };
 const MARGIN = 24;
 const STRESS_WIDTH = 200;
+/** Une jauge qui se vide d'un coup : sa couleur, et le temps que ça prend (s). */
+const RELIEF = { color: 0x5ee6b0, seconds: 0.6 } as const;
 /** Le trajet d'un niveau : entre les vies et le score. */
 const TRIP = { x: 172, y: 40, width: 300, height: 14 } as const;
 /** Un boost ou un niveau bonus en cours : son nom, et le temps qu'il reste. */
 const TIMER = { y: 142, width: 300, height: 58 } as const;
+/** Le fond des jauges. Un filet clair le détache des ciels noirs, et ne se voit pas sur les autres. */
+const TRACK = { fill: 0x000000, alpha: 0.35, line: 0xffffff, lineAlpha: 0.3 } as const;
 /** Le dessin du bouton est discret, la zone à toucher est large. */
 const PAUSE = { size: 60, touch: 112 } as const;
 
@@ -33,6 +37,9 @@ export class Hud {
   private readonly pauseButton: Phaser.GameObjects.Container;
   private readonly count: Phaser.GameObjects.Text;
   private stressX: number = MARGIN;
+  /** Part de la jauge remplie, et ce qu'il reste à vider d'un coup. */
+  private stress = 0;
+  private relief = 0;
   private leftHanded = false;
 
   constructor(
@@ -76,7 +83,7 @@ export class Hud {
     this.stressX = leftHanded ? VIEW.width - MARGIN - STRESS_WIDTH : MARGIN;
   }
 
-  update(state: GameState, multiplier: number): void {
+  update(state: GameState, multiplier: number, deltaMs: number): void {
     // Pendant le tutoriel, rien à compter : on ne montre qu'une chose à la fois.
     const counting = state.tutorial === null;
     for (const part of [this.lives, this.score, this.combo, this.stressBar, this.trip]) {
@@ -93,7 +100,14 @@ export class Hud {
     );
     this.score.setText(`${Math.floor(state.score)}`);
     this.combo.setText(multiplier > 1 ? `combo x${multiplier}` : '');
+    this.relief = Math.max(0, this.relief - deltaMs / 1000 / RELIEF.seconds);
     this.drawStress(Math.min(1, state.stress / GAME_CONFIG.stress.max));
+  }
+
+  /** Tout le stress retombe : la jauge se vide sous les yeux du joueur. */
+  relieve(text: string): void {
+    this.relief = this.stress;
+    this.popup(text, this.stressX + STRESS_WIDTH / 2, 190, '#5ee6b0', 30);
   }
 
   /** Ce qui ne dure pas : `ratio` = part du temps qu'il reste. Sans argument, rien à montrer. */
@@ -123,15 +137,16 @@ export class Hud {
     });
   }
 
-  /** Texte qui monte et disparaît (points, « Ouf ! »...). */
+  /** Texte qui monte et disparaît (points, « Ouf ! »...). Il s'arrête sous un minuteur affiché. */
   popup(text: string, x: number, y: number, color = '#ffffff', size = 40): void {
+    const ceiling = this.timerLabel.text ? TIMER.y + (TIMER.height + size) / 2 + 6 : 0;
     const label = this.scene.add
       .text(x, y, text, { ...STYLE, fontSize: `${size}px`, color })
       .setOrigin(0.5)
       .setDepth(3100);
     this.scene.tweens.add({
       targets: label,
-      y: y - 120,
+      y: Math.min(y, Math.max(y - 120, ceiling)),
       alpha: 0,
       duration: 900,
       ease: 'Cubic.easeOut',
@@ -140,17 +155,16 @@ export class Hud {
   }
 
   private drawStress(ratio: number): void {
-    const g = this.stressBar;
-    g.clear();
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(this.stressX, 72, STRESS_WIDTH, 16, 8);
+    this.stress = ratio;
+    const g = this.stressBar.clear();
+    const bar = (part: number): number => Math.max(16, STRESS_WIDTH * part);
+    drawTrack(g, this.stressX, 72, STRESS_WIDTH, 16);
+    if (this.relief > ratio) {
+      g.fillStyle(RELIEF.color).fillRoundedRect(this.stressX, 72, bar(this.relief), 16, 8);
+    }
     if (ratio > 0) {
-      g.fillStyle(ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a).fillRoundedRect(
-        this.stressX,
-        72,
-        Math.max(16, STRESS_WIDTH * ratio),
-        16,
-        8,
-      );
+      const color = ratio > 0.7 ? 0xff3b30 : ratio > 0.4 ? 0xff9f0a : 0xffd60a;
+      g.fillStyle(color).fillRoundedRect(this.stressX, 72, bar(ratio), 16, 8);
     }
   }
 
@@ -159,7 +173,7 @@ export class Hud {
     const { y, width, height } = TRIP;
     const x = this.leftHanded ? VIEW.width - TRIP.x - width : TRIP.x;
     const g = this.trip.clear();
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(x, y - height / 2, width, height, height / 2);
+    drawTrack(g, x, y - height / 2, width, height);
     const done = Math.max(height, width * progress);
     g.fillStyle(0xffc93c).fillRoundedRect(x, y - height / 2, done, height, height / 2);
     const flag = x + width;
@@ -174,8 +188,22 @@ export class Hud {
     const { size, touch } = PAUSE;
     const zone = this.scene.add.zone(0, 0, touch, touch);
     onTap(zone.setInteractive({ useHandCursor: true }), onPause);
-    const disc = this.scene.add.circle(0, 0, size / 2, 0x000000, 0.4);
+    const disc = this.scene.add
+      .circle(0, 0, size / 2, TRACK.fill, 0.4)
+      .setStrokeStyle(2, TRACK.line, TRACK.lineAlpha);
     const bars = [-9, 9].map((x) => this.scene.add.rectangle(x, 0, 8, 26, 0xffffff));
     return this.scene.add.container(0, 50, [disc, ...bars, zone]).setDepth(3000);
   }
+}
+
+function drawTrack(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  const radius = height / 2;
+  g.fillStyle(TRACK.fill, TRACK.alpha).fillRoundedRect(x, y, width, height, radius);
+  g.lineStyle(2, TRACK.line, TRACK.lineAlpha).strokeRoundedRect(x, y, width, height, radius);
 }

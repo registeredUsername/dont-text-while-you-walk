@@ -22,6 +22,10 @@ const TIMER_HEIGHT = 6;
 /** Place prise par la dernière ligne : temps restant et geste attendu. */
 const FOOTER = 44;
 const DIGIT = { size: 74, gap: 14, top: 18 } as const;
+/** Une carte qui se retire sur place : elle rétrécit un peu en s'effaçant (ms). */
+const LEAVING = { scale: 0.88, duration: 130 } as const;
+/** Le temps de voir son cœur sur la photo, son code tout en vert, ou son erreur (ms). */
+const LINGER = { photo: 260, answer: 150 } as const;
 const GREEN = 0x34c759;
 const RED = 0xe74c3c;
 
@@ -162,26 +166,41 @@ export class NotificationCard {
     }
   }
 
-  /** La carte s'en va, du côté du geste. */
-  dismiss(how: 'left' | 'right' | 'fade', verdict?: boolean): void {
-    const { container, scene, photo } = this;
-    container.parentContainer?.bringToTop(container);
+  /**
+   * La carte s'en va, du côté du geste. Sans côté, elle se retire sur place, sous la suivante qui la
+   * recouvre : deux textes ne se mélangent jamais. Renvoie le temps (ms) qu'elle prend avant, pour
+   * montrer ce qu'elle a à montrer.
+   */
+  dismiss(how: 'left' | 'right' | 'fade', verdict?: boolean): number {
+    const { container, scene, photo, height } = this;
     if (verdict === false) {
-      container.add(
-        scene.add.rectangle(0, 0, CARD.width, this.height, 0xff0000, 0.35).setOrigin(0),
-      );
+      container.add(scene.add.rectangle(0, 0, CARD.width, height, 0xff0000, 0.35).setOrigin(0));
     }
     const liked = verdict === true && photo !== undefined;
     if (liked) this.heart(1.25, 1, 420);
     if (verdict === true) this.fillDigits(this.digits.length);
+    const onComplete = (): void => container.destroy();
+    if (how !== 'fade') {
+      container.parentContainer?.bringToTop(container);
+      const x = how === 'left' ? -PHONE.width : PHONE.width;
+      const alpha = { value: 0, ease: 'Cubic.easeIn' };
+      scene.tweens.add({ targets: container, x, alpha, duration: 180, onComplete });
+      return 0;
+    }
+    const spelled = verdict === true && this.digits.length > 0;
+    const delay = liked ? LINGER.photo : spelled || verdict === false ? LINGER.answer : 0;
     scene.tweens.add({
       targets: container,
-      x: how === 'left' ? -PHONE.width : how === 'right' ? PHONE.width : container.x,
+      x: container.x + (CARD.width * (1 - LEAVING.scale)) / 2,
+      y: container.y + (height * (1 - LEAVING.scale)) / 2,
+      scale: LEAVING.scale,
       alpha: 0,
-      delay: liked ? 260 : 0,
-      duration: how === 'fade' ? 250 : 180,
-      onComplete: () => container.destroy(),
+      delay,
+      duration: LEAVING.duration,
+      onStart: () => container.parentContainer?.sendToBack(container),
+      onComplete,
     });
+    return delay;
   }
 
   private heart(size: number, alpha: number, duration: number): void {

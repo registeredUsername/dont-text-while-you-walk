@@ -1,0 +1,475 @@
+{
+  "id": "moon",
+  "name": "La Lune",
+  "description": "Tu y pèses six fois moins. Tes messages, non.",
+  "colors": {
+    "sky": "#0b0e20",
+    "skyline": "#7c7f97",
+    "sidewalk": "#c9c8d6",
+    "road": "#8f90a6",
+    "laneLine": "#f4e3a1"
+  },
+  "gravity": {
+    "jumpSeconds": 1.5,
+    "jumpHeight": 1.9
+  },
+  "curve": {
+    "rampSeconds": 120,
+    "speedStart": 13,
+    "speedMax": 24,
+    "patternGapStart": 23,
+    "patternGapMin": 11,
+    "notificationIntervalStart": 2.8,
+    "notificationIntervalMin": 1.2,
+    "ttlScaleEnd": 0.5
+  },
+  "patterns": [
+    {
+      "id": "crater",
+      "weight": 1.9,
+      "spawns": [
+        {
+          "obstacle": "crater",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "moonwalk",
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "moonwalker",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "flag",
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "flag-planter",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "rover",
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "rover",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "hose",
+      "weight": 1.1,
+      "spawns": [
+        {
+          "obstacle": "air-hose",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "samples",
+      "minDifficulty": 0.1,
+      "weight": 0.9,
+      "spawns": [
+        {
+          "obstacle": "moon-rocks",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "air",
+      "minDifficulty": 0.1,
+      "weight": 1.1,
+      "spawns": [
+        {
+          "obstacle": "air-seller",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "satellite",
+      "minDifficulty": 0.1,
+      "weight": 1.3,
+      "spawns": [
+        {
+          "obstacle": "satellite",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "martian",
+      "minDifficulty": 0.1,
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "martian",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "crevasse",
+      "minDifficulty": 0.15,
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "crevasse",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "minDifficulty": 0.2,
+      "weight": 0.5,
+      "spawns": [
+        {
+          "obstacle": "coffee",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "laundry",
+      "minDifficulty": 0.2,
+      "weight": 1.1,
+      "spawns": [
+        {
+          "obstacle": "space-laundry",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "meteor",
+      "minDifficulty": 0.25,
+      "weight": 1.5,
+      "spawns": [
+        {
+          "obstacle": "meteor",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "honeymoon",
+      "minDifficulty": 0.3,
+      "weight": 1.2,
+      "spawns": [
+        {
+          "obstacle": "honeymoon-buggy",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "minDifficulty": 0.35,
+      "weight": 0.4,
+      "spawns": [
+        {
+          "obstacle": "free-wifi",
+          "lane": "random"
+        }
+      ]
+    },
+    {
+      "id": "land-grab",
+      "minDifficulty": 0.35,
+      "spawns": [
+        {
+          "obstacle": "flag-planter",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "flag-planter",
+          "lane": 1,
+          "dz": 0
+        },
+        {
+          "obstacle": "flag-planter",
+          "lane": 2,
+          "dz": 16
+        }
+      ]
+    },
+    {
+      "id": "expedition",
+      "minDifficulty": 0.4,
+      "weight": 1.1,
+      "spawns": [
+        {
+          "obstacle": "rover",
+          "lane": 0,
+          "dz": 0
+        },
+        {
+          "obstacle": "moonwalker",
+          "lane": 2,
+          "dz": 28
+        }
+      ]
+    }
+  ],
+  "notifications": [
+    "mom-dinner",
+    "spam-prize",
+    "family-group",
+    "boss-call",
+    "dating-yes",
+    "dating-no",
+    "os-update",
+    "friend-photo",
+    "bank-call",
+    "friend-dog",
+    "granny-photo",
+    "login-code",
+    "ex-message",
+    "voice-message",
+    "survey",
+    "mom-coat",
+    "granny-caps",
+    "sister-sitting",
+    "cousin-loan",
+    "boss-slides",
+    "mail-all",
+    "camera-on",
+    "hr-training",
+    "printer",
+    "prince",
+    "medium",
+    "cookies",
+    "cloud-full",
+    "lamppost-insurance",
+    "still-there",
+    "neighbour-noise",
+    "neighbour-party",
+    "friend-lost",
+    "friend-secret",
+    "split-coffee",
+    "holiday-group",
+    "friend-selfie",
+    "birthday",
+    "social-seen",
+    "screen-time",
+    "look-up",
+    "robot-check",
+    "bank-code",
+    "reminder",
+    "wifi-ask",
+    "call-veranda",
+    "call-pocket",
+    "granny-voice",
+    "mo-roaming",
+    "mo-houston",
+    "mo-mom",
+    "mo-dreamer",
+    "mo-route",
+    "mo-rent",
+    "mo-selfie",
+    "mo-match",
+    "mo-land",
+    "mo-uncle",
+    "mo-air",
+    "mo-parcel",
+    "mo-granny",
+    "mo-steps",
+    "mo-neighbour",
+    "mo-boss",
+    "mo-network",
+    "mo-couple"
+  ],
+  "levels": [
+    {
+      "id": "moon-1",
+      "title": "Lune de miel",
+      "brief": "Les mariés y sont partis en voyage. Tu as suivi.",
+      "length": 1200,
+      "from": 0,
+      "to": 0.48,
+      "light": "day",
+      "clock": "3:56",
+      "arrival": "honeymoon",
+      "replies": 0.85
+    },
+    {
+      "id": "moon-2",
+      "title": "La face cachée",
+      "brief": "Aucun réseau, en principe. Tu reçois quand même tout.",
+      "length": 1650,
+      "from": 0.12,
+      "to": 0.61,
+      "light": "night",
+      "clock": "4:44",
+      "arrival": "antenna",
+      "replies": 0.8
+    },
+    {
+      "id": "moon-3",
+      "title": "Le dernier message",
+      "brief": "Il te reste 3 % de batterie. Ça devrait suffire.",
+      "length": 1950,
+      "from": 0.15,
+      "to": 0.73,
+      "light": "dusk",
+      "clock": "21:17",
+      "battery": [3, 1],
+      "arrival": "bench",
+      "replies": 0.75,
+      "finale": {
+        "name": "Le rappel",
+        "text": "Ils sont tous venus. En scaphandre.",
+        "from": 0.64,
+        "patterns": [
+          {
+            "id": "geneva",
+            "weight": 1.6,
+            "spawns": [
+              {
+                "obstacle": "space-granny",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "new-york",
+            "weight": 1.2,
+            "spawns": [
+              {
+                "obstacle": "space-selfie",
+                "lane": 0,
+                "dz": 0
+              },
+              {
+                "obstacle": "space-selfie",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "paris",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "space-baguette",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "tokyo",
+            "weight": 1.4,
+            "spawns": [
+              {
+                "obstacle": "space-yukata",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "mumbai",
+            "weight": 1.5,
+            "spawns": [
+              {
+                "obstacle": "space-dabbawala",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "rio",
+            "weight": 1.3,
+            "spawns": [
+              {
+                "obstacle": "space-samba",
+                "lane": "random",
+                "dz": 0
+              },
+              {
+                "obstacle": "space-samba",
+                "lane": "random",
+                "dz": 15
+              }
+            ]
+          },
+          {
+            "id": "cairo",
+            "weight": 1.3,
+            "spawns": [
+              {
+                "obstacle": "space-drummer",
+                "lane": 1,
+                "dz": 0
+              },
+              {
+                "obstacle": "space-drummer",
+                "lane": 2,
+                "dz": 0
+              }
+            ]
+          },
+          {
+            "id": "pigeons",
+            "weight": 1.1,
+            "spawns": [
+              {
+                "obstacle": "space-pigeons",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "banner",
+            "weight": 1.4,
+            "spawns": [
+              {
+                "obstacle": "space-banner",
+                "lane": "random"
+              }
+            ]
+          },
+          {
+            "id": "newlyweds",
+            "spawns": [
+              {
+                "obstacle": "honeymoon-buggy",
+                "lane": "random"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "passage": {
+    "door": "footprint",
+    "enter": "land",
+    "name": "Le cœur de la Lune",
+    "text": "C'est de l'emmental. Le gruyère n'a pas de trous.",
+    "hint": "Une empreinte dans la poussière. Atterris pile dedans.",
+    "world": "cheese",
+    "item": "fondue-bread",
+    "highItem": "fondue-bread-high",
+    "bigItem": "caquelon",
+    "souvenir": "souvenir-moon",
+    "souvenirText": "Se mange avec du pain.",
+    "seconds": 15
+  },
+  "novelty": {
+    "title": "La pesanteur",
+    "text": "Tu sautes loin. Vise avant de décoller."
+  }
+}

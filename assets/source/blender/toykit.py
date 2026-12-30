@@ -10,6 +10,7 @@ import bpy  # en premier : c'est lui qui fournit bmesh et mathutils
 
 import bmesh
 from mathutils import Euler, Matrix, Vector
+from mathutils.geometry import tessellate_polygon
 
 # Couleurs utilisées, dans l'ordre d'apparition. Une face retient son indice dans cette liste
 # (material_index), converti en couleur de sommet à l'export : pas de texture, un seul matériau.
@@ -201,6 +202,92 @@ def ground_faces(center, normal, area=0):
     return normal.z < -0.9 and center.z < 0.02
 
 
+# ---------------------------------------------------------------------------- faces superposées
+
+# Deux faces au même endroit clignotent dès qu'on bouge. La dernière posée avance d'un rien (m).
+GAP = 0.003
+# En dessous, personne ne le verra (m²).
+SPECK = 2e-4
+
+
+def settle(parts):
+    """Écarte les faces de couleurs différentes posées exactement l'une sur l'autre, toutes pièces
+    confondues : une enseigne aussi large que sa façade, un trait peint au ras d'une dalle..."""
+    planes = {}
+    for part in parts:
+        part.bm.normal_update()
+        part.bm.faces.ensure_lookup_table()
+        raised = {}
+        for face in part.bm.faces:
+            normal = face.normal
+            if normal.length < 0.5 or face.calc_area() < SPECK:
+                continue
+            offset = normal.dot(face.verts[0].co)
+            axis = Vector((0, 0, 1)) if abs(normal.z) < 0.9 else Vector((1, 0, 0))
+            u = axis.cross(normal).normalized()
+            v = normal.cross(u)
+            shape = [Vector((p.co.dot(u), p.co.dot(v))) for p in face.verts]
+            box = (min(p.x for p in shape), max(p.x for p in shape), min(p.y for p in shape), max(p.y for p in shape))
+            heading = tuple(round(c, 2) + 0.0 for c in normal)
+            slot = round(offset / GAP)
+            below = [
+                other
+                for near in (slot - 1, slot, slot + 1)
+                for other in planes.get((*heading, near), ())
+                if other["color"] != face.material_index
+                and abs(other["offset"] - offset) < GAP / 3
+                and other["box"][0] < box[1]
+                and box[0] < other["box"][1]
+                and other["box"][2] < box[3]
+                and box[2] < other["box"][3]
+                and shared_area(other["shape"], shape) > SPECK
+            ]
+            level = 1 + max((other["level"] for other in below), default=-1)
+            if level:
+                raised.setdefault(level, []).append(face)
+            entry = {"color": face.material_index, "offset": offset, "box": box, "shape": shape, "level": level}
+            planes.setdefault((*heading, slot), []).append(entry)
+        for level, faces in raised.items():
+            fresh = bmesh.ops.split(part.bm, geom=faces)["geom"]
+            moves = {}
+            for face in (item for item in fresh if isinstance(item, bmesh.types.BMFace)):
+                heading = tuple(round(c, 2) for c in face.normal)
+                for vert in face.verts:
+                    moves.setdefault(vert, {})[heading] = face.normal.copy()
+            for vert, normals in moves.items():
+                vert.co += sum(normals.values(), Vector()) * GAP * level
+
+
+def shared_area(a, b):
+    """Surface commune à deux contours du même plan (m²)."""
+    return sum(clipped(s, t) for s in triangles(a) for t in triangles(b))
+
+
+def triangles(shape):
+    flat = [Vector((p.x, p.y, 0)) for p in shape]
+    corners = [(0, 1, 2)] if len(shape) == 3 else tessellate_polygon([flat])
+    for i, j, k in corners:
+        a, b, c = shape[i], shape[j], shape[k]
+        yield (a, b, c) if (b - a).cross(c - a) > 0 else (a, c, b)
+
+
+def clipped(subject, window):
+    """Aire de l'intersection de deux triangles, tournés dans le même sens."""
+    shape = list(subject)
+    for p, q in zip(window, (*window[1:], window[0])):
+        edge, kept = q - p, []
+        for a, b in zip(shape, (*shape[1:], *shape[:1])):
+            da, db = edge.cross(a - p), edge.cross(b - p)
+            if da >= 0:
+                kept.append(a)
+            if (da > 0 > db) or (da < 0 < db):
+                kept.append(a + (b - a) * (da / (da - db)))
+        shape = kept
+        if len(shape) < 3:
+            return 0
+    return abs(sum(a.cross(b) for a, b in zip(shape, (*shape[1:], shape[0])))) / 2
+
+
 def export(path, variants):
     """Écrit un .glb. `variants` = liste de listes de `Part` : le jeu en choisit une par objet.
 
@@ -211,6 +298,7 @@ def export(path, variants):
     for i, parts in enumerate(variants):
         root = bpy.data.objects.new(f"variant_{i + 1}", None)
         link(root)
+        settle(parts)
         for part in parts:
             if i:
                 part.name += f"-{i + 1}"

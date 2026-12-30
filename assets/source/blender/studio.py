@@ -17,7 +17,7 @@ from toykit import Part, shade
 PINK_SET, GOLD_SET, NIGHT_SET = 0xD9368A, 0xE9B33A, 0x4B1F5E
 TILES = (0xE83E8C, 0xF2C024, 0x1FA39A, 0x7B4FB0, 0xF2662E, 0x3BB3E0)
 
-FLOOR_LENGTH = 9.45  # 27 unités de jeu, voir GAME_CONFIG.passages.dance
+FLOOR_LENGTH = 9.45  # 27 unités de jeu, voir `length` dans obstacles.json
 
 
 def footprints(p, x, y, z=0.03, color=WHITE):
@@ -50,14 +50,47 @@ def dance_floor():
     return [[p]]
 
 
-def marigold():
+def film_reel():
+    """Une bobine de film : trois heures dix, dont sept chansons."""
+    p, z = Part("body"), 1.04
+    p.cyl(0.28, 0.09, (0, 0.045, z), 0x5B6B80, rot=(90, 0, 0), sides=16)
+    p.cyl(0.24, 0.11, (0, 0.055, z), 0x7F91A8, rot=(90, 0, 0), sides=16)
+    for a, b in circle(5, 0.145):
+        p.cyl(0.062, 0.125, (a, 0.062, z + b), INK, rot=(90, 0, 0), sides=10)
+    p.cyl(0.045, 0.13, (0, 0.065, z), GOLD, rot=(90, 0, 0), sides=8)
+    for k in range(4):  # le bout de pellicule
+        x, up = 0.2 + 0.085 * k, z - 0.27 + 0.012 * k * k
+        p.box(0.09, 0.03, 0.11, (x, 0, up), INK, rot=(0, -8 * k, 0))
+        p.box(0.05, 0.035, 0.06, (x, 0, up + 0.025), CREAM, rot=(0, -8 * k, 0))
+    return p
+
+
+def star_glasses():
+    """Des lunettes de star. En forme d'étoiles, pour qu'on ait compris."""
+    p, z, pink = Part("body"), 1.05, 0xE83E8C
+    star = lambda r: [(math.sin(k * math.pi / 5) * (r if k % 2 == 0 else r * 0.56), math.cos(k * math.pi / 5) * (r if k % 2 == 0 else r * 0.56)) for k in range(10)]
+    for side in (-1, 1):
+        p.prism(star(0.2), 0.05, (side * 0.19, -0.025, z), pink)
+        p.prism(star(0.135), 0.06, (side * 0.19, -0.03, z), 0x4B1F5E)
+        p.prism([(-0.05, 0.05), (0.0, 0.07), (-0.02, -0.01)], 0.01, (side * 0.19, -0.035, z), 0xF9C3DA)
+        p.tube([(side * 0.33, 0.0, z + 0.05), (side * 0.35, 0.3, z + 0.03)], 0.018, pink, sides=4)
+    p.box(0.1, 0.04, 0.035, (0, 0, z + 0.03), pink)
+    return p
+
+
+def flower():
     """Un œillet d'Inde, gros comme un ballon."""
     p, z = Part("body"), 1.02
     for r, count, y, color in ((0.24, 11, 0.05, 0xF2851C), (0.18, 9, 0.0, MARIGOLD), (0.11, 7, -0.05, YELLOW)):
         for a, b in circle(count, r):
             p.ball(0.085, (a, y, z + b), color, scale=(1, 0.6, 1))
     p.ball(0.08, (0, -0.09, z), 0xE8641A)
-    return [[p]]
+    return p
+
+
+def marigold():
+    """Les accessoires du tournage."""
+    return [[flower()], [film_reel()], [star_glasses()]]
 
 
 def dancer(p, x, y, skirt, top, skin, turn, pose):

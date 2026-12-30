@@ -293,7 +293,7 @@
       "brief": "Ça commence dans dix minutes. Au bout de la ville.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.6,
+      "to": 0.61,
       "light": "dusk",
       "clock": "17:50",
       "arrival": "goal",
@@ -305,7 +305,7 @@
       "brief": "Tu défiles. Personne ne t'a prévenu.",
       "length": 1950,
       "from": 0.15,
-      "to": 0.67,
+      "to": 0.69,
       "light": "night",
       "clock": "21:12",
       "arrival": "parade",
@@ -421,7 +421,10 @@
     "world": "stadium",
     "item": "golden-ball",
     "highItem": "golden-ball-high",
-    "seconds": 20
+    "bigItem": "world-cup",
+    "souvenir": "souvenir-turf",
+    "souvenirText": "Celui du but. Personne ne l'a filmé.",
+    "seconds": 15
   },
   "novelty": {
     "title": "Des ballons",

@@ -34,10 +34,16 @@ const model = (name: string, size: AssetSize, folder = 'obstacles'): AssetEntry 
   ...size,
 });
 
+/** Tous flottent à la même hauteur, et ont à peu près la même taille. */
+const TREASURE: AssetSize = { width: 0.8, height: 0.8, elevation: 0.7 };
+const gift = (name: string): AssetEntry => model(name, TREASURE, 'gifts');
+const souvenir = (name: string): AssetEntry => model(name, TREASURE, 'souvenirs');
+
 export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.pedestrian': model('pedestrian', { width: 0.55, height: 1.75 }),
   'obstacle.granny': model('granny', { width: 0.6, height: 1.6 }),
-  'obstacle.lamppost': model('lamppost', { width: 0.4, height: 4 }),
+  'obstacle.jackhammer': model('jackhammer', { width: 0.95, height: 1.77 }),
+  'obstacle.menu-board': model('menu-board', { width: 0.68, height: 1.16 }),
   'obstacle.trash-bin': model('trash-bin', { width: 0.55, height: 1 }),
   'obstacle.double-stroller': model('double-stroller', { width: 1.7, height: 1.75 }),
   // À hauteur de tête : il faut se baisser.
@@ -124,6 +130,29 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'obstacle.horn-player': model('horn-player', { width: 0.6, height: 1.83 }),
   'obstacle.lights-garland': model('lights-garland', { width: 3, height: 1, elevation: 1.44 }),
   'obstacle.gift-pile': model('gift-pile', { width: 1.82, height: 0.54 }),
+  // La Lune, et tous ceux qui reviennent pour le final (assets/source/blender/lunarians.py).
+  'obstacle.crater': model('crater', { width: 1.95, height: 0.2 }),
+  'obstacle.crevasse': model('crevasse', { width: 3, height: 0.12 }),
+  'obstacle.moonwalker': model('moonwalker', { width: 0.79, height: 1.96 }),
+  'obstacle.flag-planter': model('flag-planter', { width: 0.9, height: 2.5 }),
+  'obstacle.rover': model('rover', { width: 1.94, height: 1.7 }),
+  'obstacle.air-hose': model('air-hose', { width: 3, height: 0.4 }),
+  'obstacle.moon-rocks': model('moon-rocks', { width: 1.87, height: 0.49 }),
+  'obstacle.air-seller': model('air-seller', { width: 1.92, height: 2.44 }),
+  'obstacle.satellite': model('satellite', { width: 3, height: 1.2, elevation: 1.44 }),
+  'obstacle.space-laundry': model('space-laundry', { width: 3, height: 1, elevation: 1.3 }),
+  'obstacle.martian': model('martian', { width: 0.8, height: 1.77 }),
+  'obstacle.meteor': model('meteor', { width: 0.4, height: 0.4 }),
+  'obstacle.honeymoon-buggy': model('honeymoon-buggy', { width: 1.98, height: 2.37 }),
+  'obstacle.space-granny': model('space-granny', { width: 0.68, height: 1.7 }),
+  'obstacle.space-selfie': model('space-selfie', { width: 0.83, height: 2.15 }),
+  'obstacle.space-baguette': model('space-baguette', { width: 1.94, height: 1.87 }),
+  'obstacle.space-yukata': model('space-yukata', { width: 0.86, height: 2 }),
+  'obstacle.space-dabbawala': model('space-dabbawala', { width: 0.94, height: 2.15 }),
+  'obstacle.space-samba': model('space-samba', { width: 0.98, height: 2.2 }),
+  'obstacle.space-drummer': model('space-drummer', { width: 0.84, height: 1.93 }),
+  'obstacle.space-pigeons': model('space-pigeons', { width: 1.95, height: 0.46 }),
+  'obstacle.space-banner': model('space-banner', { width: 3, height: 0.72, elevation: 1.42 }),
   'pickup.coffee': model('coffee', { width: 0.45, height: 0.6, elevation: 0.8 }),
   'pickup.free-wifi': model('free-wifi', { width: 0.74, height: 0.6, elevation: 0.93 }),
   'pickup.airplane': model('airplane', { width: 0.8, height: 0.84, elevation: 0.78 }),
@@ -137,9 +166,10 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
   'passage.dance-floor': model('dance-floor', { width: 3, height: 0.05 }, 'passages'),
   'passage.header-ball': model('header-ball', { width: 0.92, height: 2 }, 'passages'),
   'passage.temple-cat': model('temple-cat', { width: 0.3, height: 0.71 }, 'passages'),
-  'pickup.cloud-file': model(
-    'cloud-file',
-    { width: 0.57, height: 0.48, elevation: 0.8 },
+  'passage.footprint': model('footprint', { width: 0.92, height: 0.05 }, 'passages'),
+  'pickup.lake-watch': model(
+    'lake-watch',
+    { width: 0.64, height: 0.78, elevation: 0.66 },
     'passages',
   ),
   'pickup.old-phone': model(
@@ -164,7 +194,34 @@ export const ASSET_MANIFEST: Readonly<Record<string, AssetEntry>> = {
     'passages',
   ),
   'pickup.scarab': model('scarab', { width: 0.7, height: 0.61, elevation: 0.72 }, 'passages'),
+  'pickup.fondue-bread': model(
+    'fondue-bread',
+    { width: 0.45, height: 1.2, elevation: 0.5 },
+    'passages',
+  ),
+  // Les gros lots, les cadeaux du bout et les souvenirs (assets/source/blender/treasures.py).
+  'pickup.lake-safe': gift('lake-safe'),
+  'pickup.saxophone': gift('saxophone'),
+  'pickup.dial-phone': gift('dial-phone'),
+  'pickup.pixel-star': gift('pixel-star'),
+  'pickup.clapperboard': gift('clapperboard'),
+  'pickup.world-cup': gift('world-cup'),
+  'pickup.cat-mask': gift('cat-mask'),
+  'pickup.caquelon': gift('caquelon'),
+  'gift.heart': gift('heart'),
+  'gift.points': gift('points'),
+  'souvenir.perch': souvenir('perch'),
+  'souvenir.rat': souvenir('rat'),
+  'souvenir.minitel': souvenir('minitel'),
+  'souvenir.lucky-cat': souvenir('lucky-cat'),
+  'souvenir.cow': souvenir('cow'),
+  'souvenir.turf': souvenir('turf'),
+  'souvenir.papyrus': souvenir('papyrus'),
+  'souvenir.moon': souvenir('moon'),
 };
+
+/** Le paquet d'où sort un cadeau, au bout d'un niveau bonus. */
+export const GIFT_BOX = 'assets/models/gifts/box.glb';
 
 const arrival = (name: string): string => `assets/models/arrivals/${name}.glb`;
 
@@ -191,6 +248,9 @@ export const ARRIVALS: Readonly<Record<string, string>> = {
   'arrival.tea': arrival('tea'),
   'arrival.felucca': arrival('felucca'),
   'arrival.wedding': arrival('wedding'),
+  'arrival.honeymoon': arrival('honeymoon'),
+  'arrival.antenna': arrival('antenna'),
+  'arrival.bench': arrival('bench'),
 };
 
 /**
@@ -209,6 +269,8 @@ export interface PhotoEntry {
   roll?: number;
   /** Prise de nuit : les lumières du modèle (nœud `beacon`) sont allumées. */
   night?: boolean;
+  /** Ce qui dépasse dans le fond, et que personne ne reconnaît. */
+  behind?: { model: string; at: [number, number, number]; scale: number; turn: number };
   /** Fond : couleur du haut, du bas, et hauteur de leur limite (0 = en haut de la photo). */
   wall: string;
   floor: string;
@@ -373,6 +435,23 @@ export const PHOTO_MANIFEST: Readonly<Record<string, PhotoEntry>> = {
     wall: '#f0c98a',
     floor: '#c98f5a',
     horizon: 0.7,
+  },
+  // Bien cadrée, à un détail près.
+  'photo.moon': {
+    model: 'assets/models/obstacles/flag-planter.glb',
+    from: [0.5, 1.72, 1.75],
+    at: [0.34, 1.72, 0],
+    fov: 38,
+    roll: 0.07,
+    behind: {
+      model: 'assets/models/ending/earth.glb',
+      at: [2.42, 2.93, -1.6],
+      scale: 0.72,
+      turn: 2.9,
+    },
+    wall: '#0d1024',
+    floor: '#a9a7bd',
+    horizon: 0.86,
   },
   'photo.fuji': {
     model: 'assets/models/tokyo/backdrop.glb',

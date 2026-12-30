@@ -285,7 +285,7 @@
       "brief": "Il part à 8 h 14. Pas à 8 h 15.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.52,
+      "to": 0.55,
       "light": "rain",
       "clock": "8:06",
       "arrival": "station",
@@ -297,7 +297,7 @@
       "brief": "Ils ont déjà choisi ta chanson.",
       "length": 1950,
       "from": 0.15,
-      "to": 0.59,
+      "to": 0.62,
       "light": "night",
       "clock": "22:30",
       "arrival": "karaoke",
@@ -397,7 +397,10 @@
     "world": "arcade",
     "item": "arcade-coin",
     "highItem": "arcade-coin-high",
-    "seconds": 20
+    "bigItem": "pixel-star",
+    "souvenir": "souvenir-lucky-cat",
+    "souvenirText": "Il ne salue pas. Il fait défiler.",
+    "seconds": 15
   },
   "novelty": {
     "title": "La foule traverse",

@@ -19,12 +19,12 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import type { ObstacleDef, SmearKind } from '@/content/schemas';
 import { isCrossing, sightingOf, type Sighting } from '@/core/motion';
 import type { GameState, ObstacleInstance } from '@/core/types';
-import { ASSET_MANIFEST, FALLBACK_ASSET, FALLBACK_COLOR } from '../assetManifest';
+import { ASSET_MANIFEST, FALLBACK_ASSET, FALLBACK_COLOR, GIFT_BOX } from '../assetManifest';
 import { clamp, METERS_PER_UNIT, type Projection } from '../layout';
 import { depthOf } from './camera';
 import { Debris } from './Debris';
 import { Falling, fallOf } from './falls';
-import { getModel, GLASS, LIT, meshesOf, partName, TOY, TOY_HIT } from './models';
+import { BUBBLE, getModel, GLASS, LIT, meshesOf, partName, TOY, TOY_HIT } from './models';
 import { paintedBox } from './Scenery';
 
 const FLASH_MS = 320;
@@ -38,6 +38,9 @@ const DUCK_CLEARANCE = 1.1;
 
 /** Hauteur gagnée par un bonus qu'il faut attraper en sautant (m). */
 const HIGH = 0.95;
+/** Le temps qu'un paquet met à s'ouvrir (s), et la profondeur d'où sort le cadeau (m). */
+const UNWRAP_SECONDS = 0.55;
+const INSIDE = 0.75;
 
 const SPARKS = [0xffe08a, 0xfbf8f1, 0xffc93c];
 const WATER = [0x4fc3e8, 0xbff3ff, 0xfbf8f1];
@@ -73,7 +76,12 @@ const ALERT = new MeshBasicMaterial({ color: 0xffb300, side: DoubleSide });
 const CHEVRONS_AT = [2.1, 2.9, 3.8, 4.9];
 
 /** Les pièces qui ne réagissent pas à la lumière comme le reste. */
-const SPECIAL: Readonly<Record<string, Material>> = { glass: GLASS, flame: LIT };
+const SPECIAL: Readonly<Record<string, Material>> = {
+  glass: GLASS,
+  bubble: BUBBLE,
+  flame: LIT,
+  glow: LIT,
+};
 
 interface Actor {
   def: ObstacleDef;
@@ -89,8 +97,12 @@ interface Actor {
   hops: Array<{ node: Object3D; from: number }>;
   /** Flammes (nœuds `flame`) : elles vacillent, et éclairent même la nuit. */
   flames: Object3D[];
+  /** Ce qui vibre (nœud `drill`) : un marteau-piqueur. */
+  drills: Array<{ node: Object3D; from: number }>;
   /** Les chevrons qui l'annoncent, s'il arrive de derrière. */
   alert?: Group;
+  /** Le paquet d'un cadeau, son couvercle, et à quel point il est ouvert (0 à 1). */
+  wrapping?: { lid: Object3D | undefined; from: number; opened: number };
   /** Côté vers lequel il s'écarte s'il passe tout près de la caméra. */
   side: 1 | -1;
   hitTimer: number;
@@ -103,12 +115,14 @@ export class ObstacleActors {
   /** Obstacles percutés : ils tombent, et ne reprennent plus leur place. */
   private readonly fallen = new Set<number>();
   private falls: Array<{ falling: Falling; actor: Actor }> = [];
-  private readonly debris = new Debris();
+  private readonly debris: Debris;
   private lastDistance = 0;
   /** Allure du joueur (m/s). */
   private speed = 0;
 
-  constructor() {
+  /** `gravity` : 1 sur Terre. En dessous, tout ce qu'on bouscule s'envole au ralenti. */
+  constructor(private readonly gravity = 1) {
+    this.debris = new Debris(gravity);
     this.root.add(this.debris.mesh);
   }
 
@@ -123,7 +137,7 @@ export class ObstacleActors {
       const sight = sightingOf(obstacle, state.distance);
       if (sight.ahead > GAME_CONFIG.viewDistance + 1 || this.fallen.has(obstacle.uid)) continue;
       seen.add(obstacle.uid);
-      const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle);
+      const actor = this.actors.get(obstacle.uid) ?? this.spawn(obstacle, state);
       placeActor(actor, obstacle, sight, proj, deltaMs);
       if (obstacle.def.moves === 'behind') steer(actor, obstacle, state.distance, proj);
       animate(actor, obstacle, state);
@@ -131,6 +145,8 @@ export class ObstacleActors {
       puff(actor, state.time);
       flicker(actor, state.time);
       hop(actor, state.time);
+      hammer(actor, state.time);
+      unwrap(actor, state.bonus?.open ? deltaMs / 1000 : 0);
     }
     for (const [uid, actor] of this.actors) {
       if (seen.has(uid)) continue;
@@ -155,7 +171,7 @@ export class ObstacleActors {
 
     const fall = fallOf(def.assetKey);
     const side = -Math.sign(root.position.x) || actor.side;
-    const falling = new Falling(body, fall, root.position, side, this.speed);
+    const falling = new Falling(body, fall, root.position, side, this.speed, this.gravity);
     this.falls.push({ falling, actor });
     this.root.add(falling.root);
     actor.hitTimer = FLASH_MS;
@@ -211,7 +227,7 @@ export class ObstacleActors {
     this.debris.update(dt, walked);
   }
 
-  private spawn(obstacle: ObstacleInstance): Actor {
+  private spawn(obstacle: ObstacleInstance, { bonus }: GameState): Actor {
     const { def, uid } = obstacle;
     const entry = ASSET_MANIFEST[def.assetKey] ?? FALLBACK_ASSET;
     const model = entry.type === 'model' ? getModel(entry.url, uid) : undefined;
@@ -232,6 +248,7 @@ export class ObstacleActors {
     const puffs = named('puff').map((node) => ({ node, from: node.position.clone() }));
     const hops = named('hop').map((node) => ({ node, from: node.position.y }));
     const flames = named('flame');
+    const drills = named('drill').map((node) => ({ node, from: node.position.y }));
     const shadow = layShadow(meshes);
     // Pleine largeur, il n'y a rien de posé au milieu ; une flaque n'a pas d'ombre.
     shadow.visible = def.width < GAME_CONFIG.lanes && entry.height > 0.1;
@@ -239,6 +256,10 @@ export class ObstacleActors {
     const side = uid % 2 === 0 ? 1 : -1;
     const alert = def.moves === 'behind' ? layChevrons() : undefined;
     if (alert) root.add(alert);
+    const box = obstacle.gift ? getModel(GIFT_BOX, obstacle.lane)?.clone() : undefined;
+    for (const mesh of box ? meshesOf(box) : []) mesh.material = TOY;
+    const lid = box?.children.find((node) => partName(node) === 'lid');
+    if (box) root.add(box);
     const actor: Actor = {
       def,
       root,
@@ -248,7 +269,10 @@ export class ObstacleActors {
       puffs,
       hops,
       flames,
+      drills,
       alert,
+      // La jauge était déjà pleine quand il est apparu : il attend grand ouvert.
+      wrapping: box && { lid, from: lid?.position.y ?? 0, opened: bonus?.open ? 1 : 0 },
       side,
       hitTimer: 0,
     };
@@ -383,6 +407,31 @@ function hop({ hops }: Actor, time: number): void {
   for (const { node, from } of hops) {
     node.position.y = from + 0.45 * Math.abs(Math.sin(time * 3.2));
     node.rotation.x = -time * 3;
+  }
+}
+
+/** La jauge est pleine : le couvercle saute, et le cadeau sort de son paquet. */
+function unwrap({ body, wrapping }: Actor, seconds: number): void {
+  if (!wrapping) return;
+  const { lid, from } = wrapping;
+  const t = (wrapping.opened = clamp(wrapping.opened + seconds / UNWRAP_SECONDS, 0, 1));
+  if (lid) {
+    lid.position.y = from + 1.7 * t * (2 - t);
+    lid.rotation.set(-2.4 * t, 0, 1.6 * t);
+    lid.scale.setScalar(Math.max(0.001, 1 - t ** 3));
+  }
+  // Il dépasse un peu sa taille avant de se poser, comme un diable qui sort de sa boîte.
+  const out = 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+  body.scale.setScalar(Math.max(0.001, out));
+  body.position.y -= INSIDE * (1 - out);
+}
+
+/** Il travaille par à-coups : une longue rafale, une petite pause. */
+function hammer({ drills }: Actor, time: number): void {
+  const working = time % 1.7 < 1.35;
+  for (const { node, from } of drills) {
+    node.position.y = from + (working ? 0.028 * Math.abs(Math.sin(time * 58)) : 0);
+    node.rotation.z = working ? 0.025 * Math.sin(time * 71) : 0;
   }
 }
 

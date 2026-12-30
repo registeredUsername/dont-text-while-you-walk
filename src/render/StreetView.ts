@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { Object3D } from 'three';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import type { CityDef, Light, SmearKind } from '@/content/schemas';
 import type { GameState } from '@/core/types';
@@ -15,7 +16,9 @@ import {
 } from './layout';
 import { ambienceOf, WORLD_AMBIENCES, type Ambience } from './street3d/ambiences';
 import { ArrivalGate } from './street3d/ArrivalGate';
+import { Bubbles } from './street3d/Bubbles';
 import { aimCamera } from './street3d/camera';
+import { Landing } from './street3d/Landing';
 import { ObstacleActors } from './street3d/ObstacleActors';
 import { PlayerFall } from './street3d/PlayerFall';
 import { Rain } from './street3d/Rain';
@@ -23,9 +26,12 @@ import { Ride } from './street3d/Ride';
 import { Scenery } from './street3d/Scenery';
 import { getStage, type Stage } from './street3d/Stage';
 import { WORLDS } from './street3d/streetSets';
+import { dressHands } from './PhoneHands';
 import { GAME_FONT } from './ui';
 
 const MAX_WARNINGS = 3;
+/** Là où l'on pèse moins : ce qu'il reste de la pesanteur, à l'œil. */
+const LOW_GRAVITY = 0.36;
 const COFFEE = 0x6b3a16;
 
 export interface StreetOptions {
@@ -57,7 +63,10 @@ export class StreetView {
   private here: Backdrop;
   private readonly gate: ArrivalGate;
   private readonly rain: Rain | undefined;
-  private readonly obstacles = new ObstacleActors();
+  private readonly bubbles: Bubbles | undefined;
+  private readonly obstacles: ObstacleActors;
+  /** Où l'on va retomber, là où un saut emmène loin. */
+  private readonly landing: Landing | undefined;
   private readonly fall = new PlayerFall();
   private readonly ride = new Ride();
   private readonly warnings: Phaser.GameObjects.Text[] = [];
@@ -72,13 +81,17 @@ export class StreetView {
     private readonly place: CityDef,
     { light = 'day', arrival, world }: StreetOptions = {},
   ) {
-    const ambience = ambienceOf(light, place.colors.sky);
+    const ambience = ambienceOf(light, place);
+    this.obstacles = new ObstacleActors(place.gravity ? LOW_GRAVITY : 1);
+    this.landing = place.gravity && new Landing();
+    dressHands(scene.textures, place.gravity !== undefined);
     this.stage = getStage(scene.scale);
     // Le monde secret est prêt d'avance : on y entre en pleine course.
     this.secret = secretBackdrop(world);
     this.city = { scenery: new Scenery(place, ambience), ambience };
     this.gate = new ArrivalGate(arrival, ambience.glow);
     this.rain = ambience.rain ? new Rain() : undefined;
+    this.bubbles = this.secret?.ambience.bubbles ? new Bubbles() : undefined;
     this.here = this.city;
     if (this.secret) {
       // Dessiné une fois tout de suite, pour que le téléphone n'ait rien à préparer en y entrant.
@@ -91,6 +104,7 @@ export class StreetView {
       this.obstacles.dispose();
       this.ride.dispose();
       this.rain?.dispose();
+      this.bubbles?.dispose();
     });
 
     // Téléphone levé, la rue n'est vue que du coin de l'œil : on l'assombrit.
@@ -134,14 +148,19 @@ export class StreetView {
   private show(backdrop: Backdrop): void {
     this.here = backdrop;
     backdrop.scenery.show();
-    const street = backdrop === this.city ? [this.gate.root, this.rain?.mesh] : [];
+    const inTown = backdrop === this.city;
+    const extras: Array<Object3D | undefined> = [
+      inTown ? this.gate.root : undefined,
+      inTown ? this.rain?.mesh : this.bubbles?.mesh,
+      this.landing?.root,
+    ];
     this.stage.open(
       backdrop.ambience,
       backdrop.scenery.root,
       this.obstacles.root,
       this.fall.phone,
       this.ride.root,
-      ...street.filter((object) => object !== undefined),
+      ...extras.filter((object) => object !== undefined),
     );
   }
 
@@ -173,6 +192,8 @@ export class StreetView {
     this.here.scenery.update(state);
     this.gate.update(state);
     this.rain?.update(state.time, state.distance * METERS_PER_UNIT);
+    this.bubbles?.update(state.time, state.distance * METERS_PER_UNIT);
+    this.landing?.update(state);
     this.obstacles.update(state, proj, deltaMs);
     const riding = state.boost?.id === 'scooter' && !state.over;
     this.ride.update(

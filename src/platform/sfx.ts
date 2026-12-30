@@ -42,7 +42,9 @@ export type SfxName =
   | 'splat'
   | 'wipe'
   | 'drum'
-  | 'meow';
+  | 'meow'
+  | 'calm'
+  | 'city';
 
 /** `slideTo` : la note glisse jusqu'à cette fréquence (sifflet à coulisse, ressort). */
 type Note = [frequency: number, duration: number, type?: OscillatorType, slideTo?: number];
@@ -185,6 +187,12 @@ const SOUNDS: Record<SfxName, Note[]> = {
   meow: [
     [640, 0.1, 'triangle', 960],
     [960, 0.24, 'triangle', 540],
+  ],
+  calm: [[1760, 0.45, 'sine', 587]],
+  // Une note de boîte à musique, pour chaque ville qui s'allume à la fin.
+  city: [
+    [262, 0.03, 'triangle'],
+    [523, 0.9, 'sine'],
   ],
 };
 

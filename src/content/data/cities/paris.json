@@ -296,7 +296,7 @@
       "brief": "Sacha t'attend en terrasse. Ton match t'écrit.",
       "length": 1650,
       "from": 0.12,
-      "to": 0.5,
+      "to": 0.53,
       "light": "dusk",
       "clock": "19:58",
       "arrival": "cafe",
@@ -308,7 +308,7 @@
       "brief": "Après, il faudra marcher. Encore.",
       "length": 1950,
       "from": 0.15,
-      "to": 0.53,
+      "to": 0.56,
       "light": "night",
       "clock": "0:41",
       "arrival": "metro",
@@ -413,6 +413,9 @@
     "world": "catacombs",
     "item": "old-phone",
     "highItem": "old-phone-high",
-    "seconds": 20
+    "bigItem": "dial-phone",
+    "souvenir": "souvenir-minitel",
+    "souvenirText": "Dernière mise à jour : 1982.",
+    "seconds": 15
   }
 }

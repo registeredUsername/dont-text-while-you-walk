@@ -1,5 +1,4 @@
 import type { GameConfig } from '@/config/gameConfig';
-import type { GameContent } from '@/content/loadContent';
 import type { ObstacleDef, PassageDef } from '@/content/schemas';
 import type { Rng } from './rng';
 import type { ObstacleInstance } from './types';
@@ -21,6 +20,8 @@ export class Passage {
 
   constructor(
     readonly def: PassageDef,
+    /** L'entrée, telle qu'elle est posée dans la rue. */
+    readonly door: ObstacleDef,
     private readonly config: GameConfig['passages'],
     private readonly rng: Rng,
     from: number,
@@ -42,9 +43,8 @@ export class Passage {
 
   /** Où la rue reste libre : distances (u) avant et après l'entrée. */
   private get clear(): readonly number[] {
-    const { clear } = this.config;
-    const { enter } = this.def;
-    return enter === 'dance' || enter === 'follow' ? clear[enter] : clear.usual;
+    const { usual, ...special }: Partial<Record<string, readonly number[]>> = this.config.clear;
+    return special[this.def.enter] ?? usual ?? [];
   }
 
   /** La rue doit-elle rester libre à cet endroit ? */
@@ -53,20 +53,26 @@ export class Passage {
     return z > this.z - before && z < this.z + after;
   }
 
+  /** Se trouve-t-il, avec la rue vide autour, entre ces deux endroits ? */
+  isBetween(from: number, to: number): boolean {
+    const [before = 0, after = 0] = this.clear;
+    return to > this.z - before && from < this.z + after;
+  }
+
   /** Le joueur l'a-t-il laissé derrière lui ? */
   isPast(distance: number): boolean {
     return distance > this.z + (this.clear[1] ?? 0);
   }
 
-  /** Le joueur marche-t-il sur les `length` premières unités de l'entrée ? */
-  isOn(distance: number, length: number): boolean {
-    return this.placed && distance >= this.z - 1 && distance <= this.z + length;
+  /** Le joueur marche-t-il sur l'entrée, de son début à sa fin ? */
+  isOn(distance: number): boolean {
+    return this.placed && distance >= this.z - 1 && distance <= this.z + this.door.length;
   }
 
-  /** Le joueur est-il à hauteur d'une entrée du bord ? */
+  /** Le joueur est-il à hauteur d'une entrée du bord, ou presque ? */
   isBeside(distance: number): boolean {
-    const [before, after] = this.config.edge;
-    return this.placed && distance > this.z - (before ?? 0) && distance < this.z + (after ?? 0);
+    const { z, door, config } = this;
+    return this.placed && distance > z - config.edge && distance < z + door.length;
   }
 
   /** Passé, ou emprunté : le suivant est plus loin, ou il n'y en a plus. */
@@ -120,48 +126,5 @@ export class Chase {
       cat.leading = false;
     } else cat.lane = this.rng.pick([0, 1, 2].filter((l) => Math.abs(l - cat.lane) === 1));
     return { followed: this.followed, lost, found };
-  }
-}
-
-/** Le niveau bonus : des files d'objets, de couloir en couloir. Rien d'autre. */
-export class BonusRun {
-  private nextRow: number;
-  private lane = 1;
-  private rows = 0;
-  private readonly item: ObstacleDef;
-  private readonly highItem: ObstacleDef;
-
-  constructor(
-    content: GameContent,
-    { item, highItem }: PassageDef,
-    private readonly config: GameConfig['bonus'],
-    private readonly rng: Rng,
-    /** D'où l'on part, et jusqu'où l'on ira (u). */
-    from: number,
-    private readonly end: number,
-  ) {
-    this.item = content.obstacles.get(item)!;
-    this.highItem = content.obstacles.get(highItem)!;
-    this.nextRow = from + 22;
-  }
-
-  /** Les objets à poser pour remplir le chemin jusqu'à `horizon`. */
-  plan(horizon: number): Array<{ def: ObstacleDef; lane: number; z: number }> {
-    const planned: Array<{ def: ObstacleDef; lane: number; z: number }> = [];
-    const { row, gap, between, highEvery } = this.config;
-    while (this.nextRow <= horizon) {
-      this.rows += 1;
-      const high = this.rows % highEvery === 0;
-      // En l'air, juste ce qu'un saut permet d'attraper.
-      const count = high ? 2 : row;
-      for (let i = 0; i < count; i++) {
-        const z = this.nextRow + i * gap;
-        if (z < this.end)
-          planned.push({ def: high ? this.highItem : this.item, lane: this.lane, z });
-      }
-      this.nextRow += (count - 1) * gap + between;
-      this.lane = this.rng.pick([0, 1, 2].filter((l) => Math.abs(l - this.lane) === 1));
-    }
-    return planned;
   }
 }

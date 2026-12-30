@@ -66,7 +66,25 @@ def qr_code():
     return [parts]
 
 
-def arcade_coin():
+def cherries():
+    """Deux cerises. Dans toutes les bornes du monde, elles valent des points."""
+    p, k = Part("body"), 0.075
+    cubes(p, ("000011000", "000101000", "001000100", "001000100"), 0, 0, 1.05, k, 0x4FC25A, 0.09)
+    cubes(p, ("011000110", "111101111", "111101111", "011000110"), 0, 0, 0.75, k, 0xF0405A, 0.12)
+    cubes(p, ("010000100",), 0, -0.012, 0.9, k, 0xFFD3DA, 0.12)
+    return p
+
+
+def gem():
+    """Une gemme en pixels."""
+    p, k = Part("body"), 0.078
+    cubes(p, ("0111110", "1111111", "1111111", "0111110", "0011100", "0001000"), 0, 0, 0.82, k, 0x35D6F0, 0.1)
+    cubes(p, ("0110000", "0100000"), 0, -0.012, 0.82 + 3 * k, k, 0xE3FBFF, 0.12)
+    cubes(p, ("0000010", "0000100"), 0, -0.012, 0.82 + 1 * k, k, 0x1C8FB8, 0.12)
+    return p
+
+
+def coin():
     """Une pièce en pixels. Elle tourne, comme il se doit."""
     p, k = Part("body"), 0.075
     disc = ("00111100", "01111110", "11111111", "11111111", "11111111", "11111111", "01111110", "00111100")
@@ -74,7 +92,11 @@ def arcade_coin():
     cubes(p, disc, 0, 0, 0.75, k, 0xF2B632, 0.09)
     cubes(p, shine, -0.075, -0.012, 0.9, k, 0xFFF3C9, 0.12)
     p.box(k, 0.12, k * 4, (0.075, 0, 0.9), 0xC98A1E)
-    return [[p]]
+    return p
+
+
+def arcade_coin():
+    return [[coin()], [cherries()], [gem()]]
 
 
 def arcade(variant):

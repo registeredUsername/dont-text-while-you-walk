@@ -4,7 +4,7 @@
     "caption": "Esquive !",
     "goal": "avoid",
     "gestures": ["swipeRight", "swipeLeft"],
-    "obstacle": "lamppost"
+    "obstacle": "jackhammer"
   },
   {
     "id": "duck",

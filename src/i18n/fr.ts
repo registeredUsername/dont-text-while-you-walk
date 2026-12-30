@@ -1,3 +1,6 @@
+/** « Une perche » au milieu d'une phrase : « une perche ». */
+const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+
 /**
  * Textes de l'interface. Une seule langue pour l'instant : pour traduire, dupliquer ce
  * fichier (en.ts) et choisir la langue au démarrage.
@@ -33,14 +36,15 @@ export const STRINGS = {
   },
   locked: 'verrouillé',
   unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
-  moreCities: 'Le reste du monde arrive. À pied.',
+  moreCities: 'Plus loin, il n’y a plus de trottoir.',
   arrived: 'Arrivé !',
   /** Ce qui vient de s'ouvrir, annoncé au bilan. */
   news: {
-    city: (city: string): string => `Nouvelle ville : ${city}`,
+    city: (city: string): string => `Nouvelle destination : ${city}`,
     endless: (city: string): string => `${city} : mode infini ouvert`,
     boost: (name: string): string => `Nouveau boost : ${name}`,
     photo: (name: string): string => `Nouvelle photo : ${name}`,
+    souvenir: (name: string): string => `Nouveau souvenir : ${lowerFirst(name)}`,
   },
   apps: {
     map: 'Plan',
@@ -62,6 +66,7 @@ export const STRINGS = {
     tip: 'Quand ton réseau faiblit, ouvre l’œil : un passage est tout près.',
     missing: 'Pas encore trouvé',
     locked: 'Va d’abord y faire un tour.',
+    noSouvenir: 'Un souvenir t’attend au bout, parmi les cadeaux.',
   },
   /** Ceux qu'on bouscule en trottinette. */
   swept: ['Pardon !', 'Désolé !', 'Oups !', 'Excusez-moi !'],
@@ -69,11 +74,17 @@ export const STRINGS = {
   bounce: 'Boing !',
   bonus: {
     kicker: 'Passage secret',
-    goal: 'Ramasse tout ce que tu peux.',
-    all: 'Tout pris !',
-    some: (count: number): string => `${count} ramassé${count > 1 ? 's' : ''}`,
+    goal: 'Remplis la jauge, il y a des cadeaux au bout.',
+    gauge: (collected: number, goal: number): string => `Cadeaux : ${collected}/${goal}`,
+    opened: 'Jauge pleine !',
+    choose: 'Choisis ton cadeau',
+    souvenir: (name: string): string => `Souvenir : ${lowerFirst(name)}`,
+    missing: (count: number): string => `Il en manquait ${count}`,
   },
   finale: 'Grand final',
+  /** La rue s'est vidée, le temps de recopier un code. Bien recopié, il remet le stress à zéro. */
+  lull: 'Voie libre',
+  calmed: 'Zéro stress',
   novelty: 'Nouveau',
   /** Sur l'écran du téléphone, quand il est couvert d'eau ou de couleur. */
   wipe: '← Essuie →',
@@ -106,12 +117,16 @@ export const STRINGS = {
       { sender: 'Maman', text: 'Réponds à ta mère', color: '#e76f51', sound: 'notif.family' },
     ],
   },
-  /** La fin du jeu, après le dernier métro. */
+  /** La fin du jeu, sur un banc, tout au bout de la Lune. */
   ending: {
-    time: '1:07',
+    time: '21:20',
     battery: 'Batterie : 1 %',
-    message: { sender: 'Maman', text: 'Écris-moi quand tu arrives.', color: '#e76f51' },
-    lines: ['Tiens.', 'Il y avait tout un monde, autour.'],
+    message: {
+      sender: 'Maman',
+      text: 'Lève la tête ! Je te fais signe avec ma lampe.',
+      color: '#e76f51',
+    },
+    lines: ['Tiens.', 'Tout le monde est là.'],
     title: 'Fin',
     summary: (distance: string, answered: string, grannies: number): string =>
       `${distance} de trottoir, ${answered} messages, ` +
@@ -119,16 +134,17 @@ export const STRINGS = {
         ? 'et pas une seule grand-mère bousculée.'
         : `et ${grannies} grand-mère${grannies > 1 ? 's' : ''} bousculée${grannies > 1 ? 's' : ''}.`),
     /** Ce qu'il reste à trouver. */
-    left: (stars: number, photos: number): string => {
+    left: (stars: number, photos: number, souvenirs: number): string => {
       const missing = [
         ...(stars > 0 ? [`${stars} étoile${stars > 1 ? 's' : ''}`] : []),
         ...(photos > 0 ? [`${photos} photo${photos > 1 ? 's' : ''}`] : []),
+        ...(souvenirs > 0 ? [`${souvenirs} souvenir${souvenirs > 1 ? 's' : ''}`] : []),
       ];
-      return missing.length > 0
-        ? `Il te manque ${missing.join(' et ')}.`
-        : 'Tu as tout trouvé. Maintenant, va marcher.';
+      const last = missing.pop();
+      if (!last) return 'Tu as tout trouvé. Maintenant, va marcher.';
+      return `Il te manque ${missing.length > 0 ? `${missing.join(', ')} et ${last}` : last}.`;
     },
-    go: 'Rallumer',
+    go: 'Rentrer à pied',
   },
   skipTutorial: 'Passer',
   tutorialEnd: 'À toi de jouer !',

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { watchAudio } from '@/platform/audio';
-import { playOffline, watchInstall } from '@/platform/install';
+import { watchInstall } from '@/platform/install';
 import { keepStorage } from '@/platform/save';
 import { VIEW } from '@/render/layout';
 import { BootScene } from '@/scenes/BootScene';
@@ -13,7 +13,6 @@ import './style.css';
 
 watchAudio();
 watchInstall();
-playOffline();
 keepStorage();
 
 const game = new Phaser.Game({

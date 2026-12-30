@@ -76,7 +76,7 @@ describe('Simulation : notifications et stress', () => {
 describe('Simulation : obstacles', () => {
   it('collision si on reste dans le couloir', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
-    sim.spawnObstacle('lamppost', 1, 5);
+    sim.spawnObstacle('trash-bin', 1, 5);
     const events = run(sim, 1);
     expect(events.some((e) => e.type === 'collision')).toBe(true);
     expect(sim.state.lives).toBe(GAME_CONFIG.player.lives - 1);
@@ -84,7 +84,7 @@ describe('Simulation : obstacles', () => {
 
   it('pas de collision si on esquive, et frôlement si au dernier moment', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
-    sim.spawnObstacle('lamppost', 1, 2);
+    sim.spawnObstacle('trash-bin', 1, 2);
     run(sim, 0.1);
     sim.handleGesture('swipeRight');
     const events = run(sim, 1);
@@ -109,14 +109,14 @@ describe('Simulation : obstacles', () => {
   it('une collision fait baisser le téléphone', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
     raisePhone(sim);
-    sim.spawnObstacle('lamppost', 1, 3);
+    sim.spawnObstacle('trash-bin', 1, 3);
     run(sim, 1);
     expect(sim.state.phone.position).toBe('down');
   });
 
   it('le café rend une vie', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
-    sim.spawnObstacle('lamppost', 1, 2);
+    sim.spawnObstacle('trash-bin', 1, 2);
     run(sim, 2);
     expect(sim.state.lives).toBe(2);
     sim.spawnObstacle('coffee', 1, 2);
@@ -126,7 +126,7 @@ describe('Simulation : obstacles', () => {
 
   it('mode god : aucun dégât', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET, { god: true });
-    sim.spawnObstacle('lamppost', 1, 2);
+    sim.spawnObstacle('trash-bin', 1, 2);
     run(sim, 1);
     expect(sim.state.lives).toBe(GAME_CONFIG.player.lives);
   });
@@ -134,7 +134,7 @@ describe('Simulation : obstacles', () => {
   it('fin de partie à 0 vie', () => {
     const sim = new Simulation(content, 'geneva', 1, QUIET);
     for (let i = 0; i < 3; i++) {
-      sim.spawnObstacle('lamppost', 1, 2);
+      sim.spawnObstacle('trash-bin', 1, 2);
       run(sim, 2);
     }
     expect(sim.state.over).toBe(true);
@@ -245,6 +245,22 @@ describe('Simulation : saut et niveau de départ', () => {
     sim.handleGesture('swipeDown');
     expect(sim.state.jumpRemaining).toBe(remaining);
     expect(sim.state.duckRemaining).toBe(0);
+  });
+
+  it('un tap juste avant de retomber compte pour le saut suivant, pas plus tôt', () => {
+    const { jumpSeconds, jumpBuffer } = GAME_CONFIG.player;
+    for (const [early, again] of [
+      [jumpBuffer / 2, true],
+      [jumpBuffer * 2, false],
+    ] as const) {
+      const sim = new Simulation(content, 'geneva', 1, QUIET);
+      sim.handleGesture('tap');
+      run(sim, jumpSeconds - early);
+      sim.handleGesture('tap');
+      const events = run(sim, early + 0.05);
+      expect(events.some((e) => e.type === 'jumped')).toBe(again);
+      expect(sim.state.jumpRemaining > 0).toBe(again);
+    }
   });
 
   it('le niveau de départ place la partie plus loin sur la courbe', () => {

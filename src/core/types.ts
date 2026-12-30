@@ -32,6 +32,8 @@ export interface ObstacleInstance {
   hit?: boolean;
   /** Le chat d'un passage secret, quand il trotte devant le joueur. */
   leading?: boolean;
+  /** Un des trois cadeaux au bout d'un niveau bonus. */
+  gift?: boolean;
 }
 
 export interface NotificationInstance {
@@ -78,8 +80,9 @@ export interface GameStats {
   pickups: number;
   /** Temps passé téléphone levé (s). */
   screenTime: number;
-  /** Passages secrets empruntés. */
+  /** Passages secrets empruntés, et souvenirs rapportés. */
   passages: number;
+  souvenirs: number;
 }
 
 export interface Trip {
@@ -103,9 +106,12 @@ export interface BonusState {
   world: string;
   remaining: number;
   total: number;
-  /** Objets ramassés, et objets passés devant le joueur. */
+  /** Ce que le joueur a ramassé, et ce qu'il lui faut pour que les cadeaux s'ouvrent. */
   collected: number;
-  passed: number;
+  goal: number;
+  /** Les cadeaux sont ouverts, et celui que le joueur a pris. */
+  open: boolean;
+  gift: ObstacleDef | null;
 }
 
 export interface GameState {
@@ -156,6 +162,8 @@ export interface GameState {
   smear: SmearKind | null;
   /** Barres de réseau, de 0 à 3. Elles baissent à l'approche d'un passage secret. */
   signal: number;
+  /** La rue s'est vidée pour un code : part du temps qu'il reste, de 1 à 0. 0 le reste du temps. */
+  lull: number;
   /** Dans un niveau bonus : pas de réseau, pas de danger. */
   bonus: BonusState | null;
   /** Le grand final du trajet a commencé. */
@@ -191,6 +199,8 @@ export type GameEvent =
     }
   /** Un pas vers la réponse : premier tap d'un « j'aime », chiffre juste ou faux d'un code. */
   | { type: 'answerProgress'; notification: NotificationInstance; correct: boolean }
+  /** Le stress retombe d'un coup. */
+  | { type: 'calmed' }
   | { type: 'notificationExpired'; notification: NotificationInstance }
   | { type: 'notificationOverflow' }
   | { type: 'stressOverflow' }
@@ -216,7 +226,11 @@ export type GameEvent =
   | { type: 'danced'; steps: number }
   | { type: 'catTurned'; followed: number; lost: boolean }
   | { type: 'bonusStarted'; world: string }
-  | { type: 'bonusEnded'; collected: number; perfect: boolean }
+  /** La jauge est pleine : les cadeaux du bout s'ouvrent. */
+  | { type: 'giftsOpened' }
+  | { type: 'giftTaken'; gift: ObstacleInstance }
+  /** Retour en ville. `missing` : ce qu'il manquait pour ouvrir les cadeaux. */
+  | { type: 'bonusEnded'; missing: number }
   | { type: 'finaleStarted' }
   | { type: 'arrived' }
   | { type: 'gameOver' };
@@ -235,4 +249,6 @@ export interface SimulationOptions {
   level?: LevelDef;
   /** Boosts débloqués : les seuls qu'on trouve dans la rue. */
   boosts?: readonly BoostId[];
+  /** Le souvenir de la ville est déjà dans l'album. */
+  hasSouvenir?: boolean;
 }
