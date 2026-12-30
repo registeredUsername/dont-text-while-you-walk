@@ -17,7 +17,8 @@
     "width": 1,
     "speed": 1,
     "assetKey": "obstacle.granny",
-    "warning": "Cling ! (déambulateur)"
+    "warning": "Cling ! (déambulateur)",
+    "granny": true
   },
   {
     "id": "jackhammer",
@@ -1414,7 +1415,8 @@
     "width": 1,
     "speed": 1,
     "assetKey": "obstacle.space-granny",
-    "warning": "Cling ! (elle aussi)"
+    "warning": "Cling ! (elle aussi)",
+    "granny": true
   },
   {
     "id": "space-selfie",

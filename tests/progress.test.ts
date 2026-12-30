@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { loadContent } from '@/content/loadContent';
 import {
   bestScore,
   emptyProgress,
+  granniesIn,
   rankScore,
   recordRun,
   TOP_SCORES,
   type RunSummary,
 } from '@/core/progress';
+import type { GameStats } from '@/core/types';
 import { parseProgress } from '@/platform/save';
 
 const RUN: RunSummary = {
@@ -53,6 +56,13 @@ describe('progression', () => {
     expect(bestScore(progress, 'new-york')).toBe(300);
     expect(bestScore(progress, 'paris')).toBe(0);
     expect(progress.totals).toMatchObject({ runs: 2, distance: 1000, grannies: 2, screenTime: 24 });
+  });
+
+  it('compte toutes les grand-mères bousculées, avec ou sans casque', () => {
+    const { obstacles } = loadContent();
+    const collisionsByObstacle = { granny: 2, 'space-granny': 1, jackhammer: 4, inconnu: 1 };
+    const stats = { collisionsByObstacle } as unknown as GameStats;
+    expect(granniesIn(stats, obstacles)).toBe(3);
   });
 });
 

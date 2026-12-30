@@ -82,6 +82,8 @@ export const obstacleSchema = z
     splash: z.enum(['water', 'color']).optional(),
     /** Texte d'alerte montré au-dessus du téléphone levé quand l'obstacle approche. */
     warning: z.string().optional(),
+    /** Bousculée, elle s'ajoute aux grand-mères du bilan. */
+    granny: z.boolean().optional(),
     /** Vies perdues en cas de collision. */
     damage: z.number().int().min(0).default(1),
     /** Effet d'un bonus ramassé. */

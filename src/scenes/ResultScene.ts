@@ -5,6 +5,7 @@ import {
   accessOf,
   bestScore,
   fullAccess,
+  granniesIn,
   levelAfter,
   newlyOpen,
   recordLevel,
@@ -61,7 +62,7 @@ export class ResultScene extends Phaser.Scene {
     const earned = starsFor(level, arrived, stats);
     const saved = getProgress();
     const before = starsOf(saved, level.id);
-    if (!isTest(data)) setProgress(recordLevel(saved, level.id, summaryOf(data), earned));
+    if (!isTest(data)) setProgress(recordLevel(saved, level.id, this.summaryOf(data), earned));
     const access = accessOf(this.content, getProgress());
     earned.forEach((_, i) => this.time.delayedCall(STAR_DELAY * (i + 1), () => playSfx('star')));
 
@@ -93,8 +94,8 @@ export class ResultScene extends Phaser.Scene {
     const { cityId, score, distance, time, stats } = data;
     const saved = getProgress();
     // Ni record ni total en mode test (invincible ou départ avancé).
-    const rank = isTest(data) ? null : this.saveScore(summaryOf(data));
-    const grannies = stats.collisionsByObstacle['granny'] ?? 0;
+    const rank = isTest(data) ? null : this.saveScore(this.summaryOf(data));
+    const grannies = granniesIn(stats, this.content.obstacles);
     return resultPage({
       title: endTitle(time > 0 ? stats.screenTime / time : 0, stats.collisions, grannies),
       score,
@@ -108,6 +109,22 @@ export class ResultScene extends Phaser.Scene {
       replay: () => this.play(data),
       quit: () => this.quit(),
     });
+  }
+
+  private summaryOf({ cityId, score, distance, time, stats }: ResultData): RunSummary {
+    return {
+      cityId,
+      score,
+      distance,
+      time,
+      answered: stats.notificationsAnswered,
+      missed: stats.notificationsMissed + stats.notificationsWrong,
+      collisions: stats.collisions,
+      grannies: granniesIn(stats, this.content.obstacles),
+      screenTime: stats.screenTime,
+      passage: stats.passages > 0,
+      souvenir: stats.souvenirs > 0,
+    };
   }
 
   private saveScore(run: RunSummary): number | null {
@@ -159,19 +176,3 @@ const isLast = ({ levels }: GameContent, level: LevelDef): boolean =>
 
 /** Invincible ou départ avancé : rien n'est enregistré. */
 const isTest = ({ god, startDifficulty }: ResultData): boolean => god || startDifficulty > 0;
-
-function summaryOf({ cityId, score, distance, time, stats }: ResultData): RunSummary {
-  return {
-    cityId,
-    score,
-    distance,
-    time,
-    answered: stats.notificationsAnswered,
-    missed: stats.notificationsMissed + stats.notificationsWrong,
-    collisions: stats.collisions,
-    grannies: stats.collisionsByObstacle['granny'] ?? 0,
-    screenTime: stats.screenTime,
-    passage: stats.passages > 0,
-    souvenir: stats.souvenirs > 0,
-  };
-}
