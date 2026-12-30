@@ -1,8 +1,8 @@
 import type Phaser from 'phaser';
-import { Box3, OrthographicCamera, Vector3, type Object3D } from 'three';
+import { Box3, Color, Mesh, OrthographicCamera, Vector3, type Object3D } from 'three';
 import type { Gesture } from '@/core/types';
 import { clamp, lerp, PHONE, VIEW } from './layout';
-import type { PhotoStudio } from './PhotoStudio';
+import { PhotoStudio } from './PhotoStudio';
 import { getModel, meshesOf, partName, TOY } from './street3d/models';
 
 export const HANDS_MODEL = 'assets/models/player/hands.glb';
@@ -32,7 +32,18 @@ const MIRRORED: Partial<Record<Gesture, Gesture>> = {
 /** Fin de partie : l'index se tend vers le téléphone tombé, sans l'atteindre (px, s). */
 const REACH = { x: 330, y: VIEW.height * 0.44 + 267, turn: -0.25, after: 0.8, seconds: 0.45 };
 
-const textureKey = (part: string): string => `hands.${part}`;
+/** En scaphandre, les mêmes mains sont repeintes : peau, ongles, manche et revers (voir hands.py). */
+const GLOVES = [
+  [0xebb48a, 0xf4f3f8],
+  [0xfad9c2, 0xcfcbe0],
+  [0x4c7fbf, 0xe4e2ee],
+  [0xf4efe4, 0xf58634],
+].map((pair) => pair.map((hex) => new Color(hex)) as [skin: Color, glove: Color]);
+
+/** Ce que le joueur a sur les mains en ce moment : rien, ou les gants de son scaphandre. */
+let gloved = false;
+
+const textureKey = (part: string): string => `${gloved ? 'gloves' : 'hands'}.${part}`;
 
 /** Écart entre le bord droit du téléphone et les doigts : un peu en retrait des notifications. */
 const FINGERS_X = PHONE.width + 16;
@@ -56,20 +67,46 @@ export function handPlaces(
   return { source, x: at.x - origin.x * source.width, y: at.y - origin.y * source.height };
 }
 
-/** Fait des mains 3D des images Phaser, une fois au démarrage. */
-export function photographHands(
-  textures: Phaser.Textures.TextureManager,
-  studio: PhotoStudio,
-): void {
+/** Met ou enlève les gants. Les mains dessinées ensuite, en jeu comme dans les menus, suivent. */
+export function dressHands(textures: Phaser.Textures.TextureManager, gloves: boolean): void {
+  gloved = gloves;
+  photographHands(textures);
+}
+
+/** Fait des mains 3D des images Phaser, une fois par tenue. Si c'est impossible, on s'en passe. */
+export function photographHands(textures: Phaser.Textures.TextureManager): void {
   const model = getModel(HANDS_MODEL);
-  for (const mesh of model ? meshesOf(model) : []) {
-    const key = textureKey(partName(mesh));
-    if (textures.exists(key)) continue;
-    mesh.material = TOY;
-    const { canvas, origin } = photograph(studio, mesh);
-    const texture = textures.addCanvas(key, canvas);
-    if (texture) texture.customData = origin;
+  const missing = (model ? meshesOf(model) : []).filter(
+    (mesh) => !textures.exists(textureKey(partName(mesh))),
+  );
+  if (missing.length === 0) return;
+  try {
+    const studio = new PhotoStudio();
+    for (const mesh of missing) {
+      mesh.material = TOY;
+      const { canvas, origin } = photograph(studio, gloved ? inGloves(mesh) : mesh);
+      const texture = textures.addCanvas(textureKey(partName(mesh)), canvas);
+      if (texture) texture.customData = origin;
+    }
+    studio.close();
+  } catch (error) {
+    console.error('Les mains ne peuvent pas être dessinées sur cet appareil', error);
   }
+}
+
+/** Une copie de la pièce, chaque couleur échangée contre celle du scaphandre. */
+function inGloves(mesh: Mesh): Mesh {
+  const geometry = mesh.geometry.clone();
+  const colors = geometry.getAttribute('color');
+  const color = new Color();
+  const gap = (a: Color, b: Color): number =>
+    Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b);
+  for (let i = 0; i < colors.count; i++) {
+    color.setRGB(colors.getX(i), colors.getY(i), colors.getZ(i));
+    const [, glove] = GLOVES.reduce((a, b) => (gap(b[0], color) < gap(a[0], color) ? b : a));
+    colors.setXYZ(i, glove.r, glove.g, glove.b);
+  }
+  return new Mesh(geometry, mesh.material);
 }
 
 function photograph(studio: PhotoStudio, object: Object3D) {

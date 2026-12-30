@@ -1528,9 +1528,10 @@
   opacity: 0;
 }
 
+/* Sous l'horizon : la Terre et les autres restent visibles au-dessus. */
 .ending .lines {
   position: absolute;
-  top: 30%;
+  top: 65%;
   left: 48px;
   right: 48px;
   display: grid;
@@ -1547,23 +1548,21 @@
   animation: rise 0.7s ease-out;
 }
 
-/* Plus bas que les phrases : la ville reste visible au-dessus. */
 .ending .card {
   display: grid;
-  gap: 14px;
-  margin-top: 170px;
-  padding: 34px 36px 40px;
+  gap: 12px;
+  padding: 26px 34px 34px;
   animation: rise 0.5s ease-out;
 }
 
 .ending .card h1 {
-  font-size: 84px;
+  font-size: 64px;
   line-height: 1;
 }
 
 .ending .card p {
-  font-size: 30px;
-  line-height: 1.3;
+  font-size: 27px;
+  line-height: 1.28;
 }
 
 .ending .card .left {

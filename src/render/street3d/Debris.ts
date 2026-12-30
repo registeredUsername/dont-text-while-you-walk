@@ -24,8 +24,11 @@ export class Debris {
   readonly mesh = new InstancedMesh(CRUMB, CRUMB_MATERIAL, MAX_PIECES);
   private crumbs: Crumb[] = [];
   private readonly dummy = new Object3D();
+  private readonly life: number;
 
-  constructor() {
+  /** `gravity` : 1 sur Terre. En dessous, les morceaux flottent plus longtemps. */
+  constructor(private readonly gravity = 1) {
+    this.life = LIFE_SECONDS / Math.sqrt(gravity);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
   }
@@ -56,10 +59,10 @@ export class Debris {
   }
 
   update(dt: number, walked: number): void {
-    this.crumbs = this.crumbs.filter((crumb) => (crumb.age += dt) < LIFE_SECONDS);
+    this.crumbs = this.crumbs.filter((crumb) => (crumb.age += dt) < this.life);
     this.crumbs.forEach((crumb, i) => {
       const { position, velocity, spin, turn, size, color, age } = crumb;
-      velocity.y -= GRAVITY * dt;
+      velocity.y -= GRAVITY * this.gravity * dt;
       position.addScaledVector(velocity, dt);
       position.z += walked;
       if (position.y < size.y) {
@@ -71,7 +74,7 @@ export class Debris {
       turn.addScaledVector(spin, dt);
       this.dummy.position.copy(position);
       this.dummy.rotation.set(turn.x, turn.y, turn.z);
-      const fading = Math.min(1, (LIFE_SECONDS - age) * 4);
+      const fading = Math.min(1, (this.life - age) * 4);
       const near = Math.min(1, Math.max(0, -position.z / CLOSE));
       this.dummy.scale.copy(size).multiplyScalar(fading * near);
       this.dummy.updateMatrix();

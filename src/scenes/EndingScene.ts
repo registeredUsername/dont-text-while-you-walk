@@ -3,20 +3,24 @@ import type { GameContent } from '@/content/loadContent';
 import { MENU_MOOD, type Mood } from '@/music/mood';
 import { playMusic } from '@/music/player';
 import { getProgress } from '@/platform/save';
-import { StreetBackdrop } from '@/render/StreetBackdrop';
+import { playSfx } from '@/platform/sfx';
+import { Lookout } from '@/render/Lookout';
 import { allStars, Ending } from '@/ui/ending';
 import { mount } from '@/ui/layer';
 import { REGISTRY, SCENES } from './keys';
-import { cityAhead, travel } from './travel';
+import { travel } from './travel';
 
-/** Tant qu'on regarde son téléphone, on entend à peine la rue. */
-const ABSORBED: Mood = { ...MENU_MOOD, street: 0.45, muffle: 0.9 };
-const LOOKING_UP: Mood = { ...MENU_MOOD, street: 1, muffle: 0 };
+/** Tant qu'on regarde son téléphone, on entend à peine le reste. */
+const ABSORBED: Mood = { ...MENU_MOOD, street: 0.4, muffle: 0.95 };
+const LOOKING_UP: Mood = { ...MENU_MOOD, street: 0.9, muffle: 0.1 };
 
-/** La fin du jeu, dans la rue du dernier niveau. Voir src/ui/ending.ts. */
+/** Les sept villes qui s'allument jouent le début de l'air de Genève (demi-tons, 0 = do). */
+const CITY_NOTES = [4, 7, 12, 11, 9, 16, 24];
+
+/** La fin du jeu, au bout du dernier trottoir. Voir src/ui/ending.ts et src/render/Lookout.ts. */
 export class EndingScene extends Phaser.Scene {
-  private street!: StreetBackdrop;
-  private cityId = '';
+  private lookout!: Lookout;
+  private tune = '';
   private mood = ABSORBED;
 
   constructor() {
@@ -25,19 +29,23 @@ export class EndingScene extends Phaser.Scene {
 
   create(): void {
     const content = this.registry.get(REGISTRY.content) as GameContent;
-    this.cityId = content.cityOrder.at(-1) ?? '';
-    const city = content.cities.get(this.cityId);
+    const [home = ''] = content.cityOrder;
+    this.tune = content.cityOrder.at(-1) ?? '';
     this.mood = ABSORBED;
-    this.street = new StreetBackdrop(this, content, this.cityId, city?.levels.at(-1)?.light);
+    this.lookout = new Lookout(this, (rank) => {
+      playSfx('city', { pitch: 2 ** ((CITY_NOTES[rank] ?? 0) / 12) });
+    });
     const ending = new Ending(this.textures, {
       progress: getProgress(),
       stars: allStars(content.levels.size),
       places: [...content.cities.values()].filter(({ passage }) => passage).length,
-      onLookUp: () => {
+      onLookUp: () => this.lookout.lookUp(),
+      // L'air du premier matin, une fois que tout le monde est là.
+      onReunion: () => {
+        this.tune = home;
         this.mood = LOOKING_UP;
-        this.street.lookUp();
       },
-      onEnd: () => void travel(this, { key: SCENES.menu, cityId: cityAhead(content) }),
+      onEnd: () => void travel(this, { key: SCENES.menu, cityId: home }),
     });
     mount(this, ending.element);
     void ending.play();
@@ -45,7 +53,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    this.street.update(delta);
-    playMusic(this.cityId, this.mood);
+    this.lookout.update(delta);
+    playMusic(this.tune, this.mood);
   }
 }

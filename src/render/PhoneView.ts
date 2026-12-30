@@ -11,6 +11,8 @@ import { UI_FONT } from './ui';
 const SCREEN_INSET = 18;
 const CARDS_TOP = 104;
 const CARD_GAP = 14;
+/** Ce qu'il reste de batterie, d'habitude (%). */
+const BATTERY = 87;
 /** Le réseau selon le nombre de barres. */
 const NETWORKS = ['0G ▯▯▯', 'E ▮▯▯', '4G ▮▮▯', '5G ▮▮▮'];
 
@@ -161,11 +163,11 @@ export class PhoneView {
    * Le réseau, en haut de l'écran. Quand il faiblit, un passage secret est tout près : le texte
    * grossit un peu et vire à l'orange, pour qu'on le remarque du coin de l'œil.
    */
-  private showNetwork({ signal, boost, time }: GameState): void {
+  private showNetwork({ signal, boost, time, trip }: GameState): void {
     const plane = boost?.id === 'airplane';
     const weak = !plane && signal < 3;
     this.status
-      .setText(plane ? '✈ 87%' : `${NETWORKS[signal] ?? ''} 87%`)
+      .setText(`${plane ? '✈' : (NETWORKS[signal] ?? '')} ${batteryOf(trip)}%`)
       .setColor(plane ? '#f58634' : weak ? '#d9480f' : '#111')
       .setFontStyle(plane || weak ? 'bold' : 'normal')
       .setScale(weak ? 1.12 + 0.06 * Math.sin(time * 6) : 1);
@@ -240,6 +242,12 @@ export class PhoneView {
   private tapPoint(card: NotificationCard): { x: number; y: number } {
     return { x: CARD.x + card.tapAt.x, y: card.y + card.tapAt.y };
   }
+}
+
+/** La batterie (%) : elle ne baisse que là où c'est l'histoire. */
+function batteryOf(trip: GameState['trip']): number {
+  const [from, to] = trip?.level.battery ?? [BATTERY, BATTERY];
+  return Math.round(lerp(from, to, trip?.progress ?? 0));
 }
 
 /** L'heure affichée : celle du départ, plus le temps de jeu. */

@@ -5,6 +5,7 @@ const HOLI = [0xe83e8c, 0x1fa39a, 0xf2c024, 0x7b4fb0, 0xf2662e, 0x3fa66b];
 const CARNIVAL = [0xe83e8c, 0xf2c024, 0x1fa39a, 0x7b4fb0, 0xf2662e, 0x3bb3e0];
 const PETALS = [0xf39bb0, 0xfbf8f1, 0xf9d3dc, 0xe83e8c];
 const LITTER = [0xfbf8f1, 0xd9a066, 0xffc93c, 0xbfd8e8];
+const MOONDUST = [0xc9c8d6, 0xa9a7be, 0xe9e8f1];
 
 /** La chute de chaque obstacle, par clé d'asset. */
 export const FALLS: Readonly<Record<string, Fall>> = {
@@ -402,5 +403,105 @@ export const FALLS: Readonly<Record<string, Fall>> = {
     all: 'tossed',
     parts: { bows: 'gone' },
     debris: { colors: [0xe83e8c, 0x2fa6a0, 0xf2b632, 0x7b4fb0, 0xfbf8f1], count: 40, size: 0.09 },
+  },
+  'obstacle.crater': { all: 'still', debris: { colors: MOONDUST, count: 48, size: 0.09 } },
+  'obstacle.crevasse': { all: 'still', debris: { colors: MOONDUST, count: 48, size: 0.09 } },
+  'obstacle.moonwalker': { all: 'thrown', debris: { colors: MOONDUST, count: 18, size: 0.06 } },
+  'obstacle.flag-planter': {
+    all: 'thrown',
+    parts: { flag: 'tossed' },
+    debris: { colors: MOONDUST, count: 18, size: 0.06 },
+  },
+  'obstacle.rover': {
+    all: 'spun',
+    parts: { arm: 'tossed' },
+    debris: { colors: [0x2e5aa8, 0xe9b44c, 0xe9e8f1], count: 22, size: 0.07 },
+  },
+  'obstacle.air-hose': {
+    all: 'hopped',
+    parts: { hose: 'gone' },
+    debris: { colors: [0xf0705a, 0xfbf8f1], count: 26, size: 0.07 },
+  },
+  'obstacle.moon-rocks': {
+    all: 'flipped',
+    parts: { tags: 'tossed' },
+    debris: { colors: [0xcfcbe0, 0xa9a6be, 0xe3d7c2, 0xb9c6dc], count: 34, size: 0.12 },
+  },
+  'obstacle.air-seller': {
+    all: 'spun',
+    parts: { jars: 'gone', seller: 'thrown' },
+    debris: { colors: [0xbde9f5, 0xdff6fb, 0xf0705a, 0x59c9b0], count: 40, size: 0.08 },
+  },
+  'obstacle.satellite': {
+    all: 'shaken',
+    parts: { panels: 'tossed' },
+    debris: { colors: [0x2e5aa8, 0xc9d9f2, 0xe9b44c], count: 36, size: 0.08 },
+  },
+  'obstacle.space-laundry': {
+    all: 'shaken',
+    parts: { washing: 'dropped' },
+    debris: { colors: [0xf4f3f8, 0xf58634, 0x59c9b0], count: 18, size: 0.08 },
+  },
+  'obstacle.martian': {
+    all: 'thrown',
+    power: 1.4,
+    debris: { colors: [0x8fd16a, 0xffc93c, 0xfbf8f1], count: 16, size: 0.06 },
+  },
+  'obstacle.meteor': {
+    all: 'tossed',
+    parts: { flame: 'gone' },
+    debris: { colors: [0xffb03a, 0xf0705a, 0x4a3f52], count: 40, size: 0.09 },
+  },
+  'obstacle.honeymoon-buggy': {
+    all: 'spun',
+    parts: { extras: 'gone' },
+    debris: { colors: PETALS, count: 60, size: 0.07 },
+  },
+  'obstacle.space-granny': {
+    all: 'thrown',
+    power: 1.8,
+    parts: { walker: 'tossed' },
+    debris: { colors: GROCERIES, count: 12, size: 0.075 },
+  },
+  'obstacle.space-selfie': {
+    all: 'thrown',
+    parts: { stick: 'tossed' },
+    debris: { colors: [0xffc93c, 0xfbf8f1], count: 8, size: 0.05 },
+  },
+  'obstacle.space-baguette': {
+    all: 'thrown',
+    parts: { bread: 'tossed' },
+    debris: { colors: [0xd98f3e, 0xedb45f, 0xfbf8f1], count: 22, size: 0.06 },
+  },
+  'obstacle.space-yukata': {
+    all: 'thrown',
+    parts: { fan: 'tossed' },
+    debris: { colors: PETALS, count: 14, size: 0.05 },
+  },
+  'obstacle.space-dabbawala': {
+    all: 'thrown',
+    parts: { tray: 'tossed' },
+    debris: { colors: [0xc9d3dc, 0xe2483d, 0xffc93c, 0x2fa6a0], count: 30, size: 0.09 },
+  },
+  'obstacle.space-samba': {
+    all: 'thrown',
+    parts: { plumes: 'tossed' },
+    debris: { colors: CARNIVAL, count: 34, size: 0.06 },
+  },
+  'obstacle.space-drummer': {
+    all: 'thrown',
+    power: 1.3,
+    parts: { drum: 'spun' },
+    debris: { colors: PETALS, count: 14, size: 0.06 },
+  },
+  'obstacle.space-pigeons': {
+    all: 'still',
+    parts: { birds: 'gone', bubble: 'gone' },
+    debris: { colors: [0x8c97ab, 0x77839a, 0xfbf8f1, 0xbfe7f7], count: 60, size: 0.06 },
+  },
+  'obstacle.space-banner': {
+    all: 'hopped',
+    parts: { banner: 'dropped' },
+    debris: { colors: [0x2b3a7a, 0xffe9a8, 0xfbf8f1], count: 22, size: 0.07 },
   },
 };

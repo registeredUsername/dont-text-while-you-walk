@@ -16,6 +16,13 @@ export const GLASS = new MeshLambertMaterial({
   opacity: 0.45,
   depthWrite: false,
 });
+/** Un casque en verre : on doit reconnaître la tête qui est dedans. */
+export const BUBBLE = new MeshLambertMaterial({
+  ...toyMaterial,
+  transparent: true,
+  opacity: 0.26,
+  depthWrite: false,
+});
 
 /** URL → variantes du modèle (les nœuds racines du .glb). */
 const loaded = new Map<string, Object3D[]>();

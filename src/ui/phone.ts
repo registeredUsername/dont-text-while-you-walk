@@ -85,17 +85,25 @@ export class Phone {
 
   /** Le téléphone se baisse, et la main le reprend plus haut : la même pose qu'au début d'une partie. */
   async lower(duration = 260): Promise<void> {
-    if (getSettings().calm) duration = 1;
-    const timing: KeyframeAnimationOptions = { duration, easing: 'ease-in-out', fill: 'forwards' };
-    const slide = (element: Element, distance: number): Promise<Animation> =>
-      element.animate({ transform: ['none', `translateY(${distance}px)`] }, timing).finished;
     const hands = [...this.element.querySelectorAll('.hand')];
     await Promise.all([
-      slide(this.element, PHONE.downTop - PHONE.upTop),
-      ...hands.map((hand) => slide(hand, GRIP.down - GRIP.up)),
+      slide(this.element, PHONE.downTop - PHONE.upTop, duration),
+      ...hands.map((hand) => slide(hand, GRIP.down - GRIP.up, duration)),
     ]).catch(() => undefined);
   }
+
+  /** On le range : il quitte l'écran, avec la main. */
+  async leave(duration: number): Promise<void> {
+    await slide(this.element, VIEW.height, duration).catch(() => undefined);
+  }
 }
+
+/** Fait glisser un élément vers le bas (px, ms). « Moins de secousses » : il y est tout de suite. */
+const slide = (element: Element, distance: number, duration: number): Promise<Animation> =>
+  element.animate(
+    { transform: ['none', `translateY(${distance}px)`] },
+    { duration: getSettings().calm ? 1 : duration, easing: 'ease-in-out', fill: 'forwards' },
+  ).finished;
 
 /** L'en-tête d'une appli : son nom, et le retour à l'accueil. */
 export function appHeader(title: string, onBack: () => void): HTMLElement {

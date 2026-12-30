@@ -17,12 +17,19 @@ interface EndingOptions {
   places: number;
   /** Le joueur lève les yeux. */
   onLookUp: () => void;
+  /** Tout le monde est là. */
+  onReunion: () => void;
   onEnd: () => void;
 }
 
+/** Quand arrive chaque phrase, une fois les yeux levés (ms). La Terre met une douzaine de secondes. */
+const LINES_AT = [6200, 12600];
+/** Le temps de regarder, avant de conclure (ms). */
+const REST = 4200;
+
 /**
- * La fin, après le dernier niveau : plus de batterie, le téléphone s'éteint, et on lève les yeux. Il
- * y avait une ville, tout ce temps.
+ * La fin, après le dernier niveau : plus de batterie, le téléphone s'éteint, et on lève les yeux. Tout
+ * le monde était là, depuis le début.
  */
 export class Ending {
   readonly element: HTMLElement;
@@ -65,13 +72,17 @@ export class Ending {
     await wait(1500);
     if (this.over) return;
     this.options.onLookUp();
-    void this.phone.lower(1100);
-    await wait(1900);
-    for (const line of words.lines) {
+    void this.phone.leave(1300);
+    let elapsed = 0;
+    for (const [i, line] of words.lines.entries()) {
+      const at = LINES_AT[i] ?? elapsed;
+      await wait(at - elapsed);
+      elapsed = at;
       if (this.over) return;
-      this.lines.append(h('p', {}, line));
-      await wait(1700);
+      this.lines.replaceChildren(h('p', {}, line));
     }
+    this.options.onReunion();
+    await wait(REST);
     if (this.over) return;
     this.lines.replaceChildren(this.summary());
     playSfx('arrived');

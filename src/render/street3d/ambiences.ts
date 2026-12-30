@@ -1,4 +1,4 @@
-import type { Light } from '@/content/schemas';
+import type { CityDef, Light } from '@/content/schemas';
 
 /** L'heure et le temps qu'il fait : ciel, brume, lumières. Les modèles, eux, ne changent pas. */
 export interface Ambience {
@@ -71,9 +71,50 @@ const AMBIENCES: Readonly<Record<Exclude<Light, 'day'>, Ambience>> = {
   },
 };
 
+/** Le soleil de la Lune : rien ne l'adoucit, et le ciel reste noir. On allume donc à toute heure. */
+const AIRLESS: Ambience = {
+  sky: '#0b0e20',
+  fog: [44, 210],
+  sun: { color: 0xfffaf0, intensity: 2.5, from: [4, 5, 4] },
+  air: { above: 0xc9ccec, below: 0x8f8bb0, intensity: 1.35 },
+  lamp: 0,
+  tint: 0xffffff,
+  hands: 0xffffff,
+  glow: true,
+  rain: false,
+};
+
+/** Là où l'heure ne fait pas ce qu'elle fait ailleurs. */
+const PECULIAR: Readonly<Record<string, Partial<Record<Light, Ambience>>>> = {
+  moon: {
+    day: AIRLESS,
+    dusk: {
+      ...AIRLESS,
+      sky: '#170f2b',
+      sun: { color: 0xffc58c, intensity: 3, from: [5, 2.6, 3] },
+      air: { above: 0xc6bff2, below: 0x9a80b4, intensity: 1.6 },
+      tint: 0xf6dce4,
+      hands: 0xffe6d4,
+    },
+    night: {
+      ...AIRLESS,
+      sky: '#060814',
+      fog: [30, 170],
+      sun: { color: 0xa9b8ff, intensity: 0.95, from: [-2, 4, 5] },
+      air: { above: 0x7f8bd0, below: 0x4a4672, intensity: 1.5 },
+      lamp: 20,
+      tint: 0x7078b4,
+      hands: 0xb3bce6,
+    },
+  },
+};
+
 /** De jour, chaque ville a son ciel. */
-export const ambienceOf = (light: Light, citySky: string): Ambience =>
-  light === 'day' ? { ...DAY, sky: citySky } : AMBIENCES[light];
+export const ambienceOf = (
+  light: Light,
+  { id, colors }: Pick<CityDef, 'id' | 'colors'>,
+): Ambience =>
+  PECULIAR[id]?.[light] ?? (light === 'day' ? { ...DAY, sky: colors.sky } : AMBIENCES[light]);
 
 /** Les mondes des passages secrets ont chacun leur lumière, quelle que soit l'heure en ville. */
 export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
@@ -154,6 +195,17 @@ export const WORLD_AMBIENCES: Readonly<Record<string, Ambience>> = {
     lamp: 14,
     tint: 0xffffff,
     hands: 0xf0c891,
+    glow: true,
+    rain: false,
+  },
+  cheese: {
+    sky: '#e8a52e',
+    fog: [22, 150],
+    sun: { color: 0xfff6dc, intensity: 1.6, from: [2, 5, 4] },
+    air: { above: 0xfff0c8, below: 0xe0a24a, intensity: 1.7 },
+    lamp: 0,
+    tint: 0xffffff,
+    hands: 0xffe2ac,
     glow: true,
     rain: false,
   },

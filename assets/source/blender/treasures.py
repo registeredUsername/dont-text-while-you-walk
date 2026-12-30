@@ -1,7 +1,7 @@
 """Ce qu'on rapporte des mondes secrets : les gros lots, les cadeaux du bout, et les souvenirs de l'album.
 
 Tous flottent à hauteur de poitrine, comme les bonus : leur milieu est vers z = 1,05. Les petits objets,
-eux, sont avec leur monde (passages.py, lake.py, pixels.py, studio.py, stadium.py, tomb.py).
+eux, sont avec leur monde (passages.py, lake.py, pixels.py, studio.py, stadium.py, tomb.py, cheese.py).
 """
 
 import math
@@ -376,6 +376,49 @@ def papyrus():
     return [[p]]
 
 
+def caquelon():
+    """Le caquelon. La croûte du fond revient à qui le trouve."""
+    p, z = Part("body"), 0.78
+    red = 0xC63A32
+    p.lathe([(0.0, 0.0), (0.24, 0.0), (0.36, 0.12), (0.37, 0.3), (0.35, 0.36)], (0, 0, z), [shade(red, 0.7), shade(red, 0.85), red, shade(red, 1.15)], sides=16)
+    p.cyl(0.34, 0.02, (0, 0, z + 0.33), 0xFFC52E, sides=16)
+    p.tube([(0.34, 0, z + 0.24), (0.52, 0, z + 0.3)], 0.045, red, sides=7)
+    p.ball(0.05, (0.53, 0, z + 0.303), shade(red, 0.8))
+    p.front(0, z + 0.17, 0.2, 0.06, WHITE, y=-0.378)
+    p.front(0, z + 0.1, 0.06, 0.2, WHITE, y=-0.38)
+    for x, y, r in ((-0.14, -0.08, 0.05), (0.1, 0.06, 0.06), (0.02, -0.16, 0.035), (-0.05, 0.14, 0.04)):
+        p.ball(r, (x, y, z + 0.35), 0xFFDF7A, scale=(1, 1, 0.7))
+    for x, h in ((-0.2, 0.16), (0.12, 0.22)):  # ça déborde, sinon ce n'est pas une fondue
+        y = -math.sqrt(0.372**2 - x * x)
+        p.cyl(0.036, h, (x, y, z + 0.35 - h), 0xFFC52E, sides=6)
+        p.ball(0.042, (x, y - 0.004, z + 0.35 - h), 0xFFC52E)
+    for x, lean, tint in ((-0.1, -20, BLUE), (0.08, 16, 0x3FA66B)):
+        p.cyl(0.014, 0.42, (x, 0.02, z + 0.3), STEEL, sides=5, rot=(0, lean, 0))
+        top = (x + 0.42 * math.sin(math.radians(lean)), 0.02, z + 0.3 + 0.42 * math.cos(math.radians(lean)))
+        p.cyl(0.026, 0.14, top, tint, sides=6, rot=(0, lean, 0))
+    return [[p]]
+
+
+def moon_piece():
+    """Un bout de Lune, sous cloche. Il a un trou au milieu, et il sent un peu."""
+    p, z = Part("body"), 0.74
+    p.cyl(0.36, 0.07, (0, 0, z), WOOD, sides=16)
+    p.cyl(0.38, 0.03, (0, 0, z + 0.05), shade(WOOD, 1.15), sides=16)
+    wedge = [(-0.27, 0.0), (0.27, 0.0), (0.27, 0.3), (-0.27, 0.2)]
+    p.prism(wedge, 0.3, (0, -0.15, z + 0.08), 0xF7CE5B, side=0xFFDF85)
+    p.box(0.02, 0.31, 0.31, (0.275, -0.005, z + 0.08), 0xB9B7C8)  # la croûte est en poussière de Lune
+    for x, dz, r in ((-0.12, 0.1, 0.055), (0.1, 0.16, 0.075), (0.02, 0.06, 0.03), (0.2, 0.06, 0.035)):
+        p.cyl(r, 0.012, (x, -0.146, z + 0.08 + dz), 0xE0A23A, sides=11, rot=(90, 0, 0))
+        p.cyl(r * 0.7, 0.014, (x, -0.147, z + 0.09 + dz), 0x9C6318, sides=10, rot=(90, 0, 0))
+    for k in range(2):
+        a = math.pi * k / 2 + 0.5
+        c, s = 0.35 * math.cos(a), 0.35 * math.sin(a)
+        p.tube([(c, s, z + 0.08), (c, s, z + 0.36), (c * 0.7, s * 0.7, z + 0.54), (0, 0, z + 0.61), (-c * 0.7, -s * 0.7, z + 0.54), (-c, -s, z + 0.36), (-c, -s, z + 0.08)], 0.01, 0xE8FBFF, sides=4)
+    p.ball(0.045, (0, 0, z + 0.65), GOLD)
+    p.box(0.1, 0.015, 0.16, (-0.27, -0.2, z + 0.26), WHITE, rot=(-10, 0, 14))  # une étiquette, sans prix
+    return [[p]]
+
+
 MODELS = {
     "gifts/box": gift_box,
     "gifts/heart": gift_heart,
@@ -387,6 +430,7 @@ MODELS = {
     "gifts/clapperboard": clapperboard,
     "gifts/world-cup": world_cup,
     "gifts/cat-mask": cat_mask,
+    "gifts/caquelon": caquelon,
     "souvenirs/perch": perch,
     "souvenirs/rat": rat,
     "souvenirs/minitel": minitel,
@@ -394,4 +438,5 @@ MODELS = {
     "souvenirs/cow": cow,
     "souvenirs/turf": turf,
     "souvenirs/papyrus": papyrus,
+    "souvenirs/moon": moon_piece,
 }

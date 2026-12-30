@@ -433,7 +433,7 @@ export class GameScene extends Phaser.Scene {
           vibrate('medium');
           break;
         case 'honk':
-          playSfx('honk');
+          if (!event.obstacle.def.silent) playSfx('honk');
           vibrate('medium');
           break;
         case 'smeared':

@@ -36,11 +36,11 @@ export const STRINGS = {
   },
   locked: 'verrouillé',
   unlockCity: (previous: string): string => `Termine ${previous} pour y aller`,
-  moreCities: 'Le reste du monde arrive. À pied.',
+  moreCities: 'Plus loin, il n’y a plus de trottoir.',
   arrived: 'Arrivé !',
   /** Ce qui vient de s'ouvrir, annoncé au bilan. */
   news: {
-    city: (city: string): string => `Nouvelle ville : ${city}`,
+    city: (city: string): string => `Nouvelle destination : ${city}`,
     endless: (city: string): string => `${city} : mode infini ouvert`,
     boost: (name: string): string => `Nouveau boost : ${name}`,
     photo: (name: string): string => `Nouvelle photo : ${name}`,
@@ -117,12 +117,16 @@ export const STRINGS = {
       { sender: 'Maman', text: 'Réponds à ta mère', color: '#e76f51', sound: 'notif.family' },
     ],
   },
-  /** La fin du jeu, après le dernier métro. */
+  /** La fin du jeu, sur un banc, tout au bout de la Lune. */
   ending: {
-    time: '1:07',
+    time: '21:20',
     battery: 'Batterie : 1 %',
-    message: { sender: 'Maman', text: 'Écris-moi quand tu arrives.', color: '#e76f51' },
-    lines: ['Tiens.', 'Il y avait tout un monde, autour.'],
+    message: {
+      sender: 'Maman',
+      text: 'Lève la tête ! Je te fais signe avec ma lampe.',
+      color: '#e76f51',
+    },
+    lines: ['Tiens.', 'Tout le monde est là.'],
     title: 'Fin',
     summary: (distance: string, answered: string, grannies: number): string =>
       `${distance} de trottoir, ${answered} messages, ` +
@@ -140,7 +144,7 @@ export const STRINGS = {
       if (!last) return 'Tu as tout trouvé. Maintenant, va marcher.';
       return `Il te manque ${missing.length > 0 ? `${missing.join(', ')} et ${last}` : last}.`;
     },
-    go: 'Rallumer',
+    go: 'Rentrer à pied',
   },
   skipTutorial: 'Passer',
   tutorialEnd: 'À toi de jouer !',

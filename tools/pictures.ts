@@ -9,7 +9,7 @@ import { loadContent } from '@/content/loadContent';
 import { ASSET_MANIFEST, PHOTO_MANIFEST, type PhotoEntry } from '@/render/assetManifest';
 import { PHOTO, photoFile } from '@/render/photos';
 import { PhotoStudio } from '@/render/PhotoStudio';
-import { DAY, WORLD_AMBIENCES, type Ambience } from '@/render/street3d/ambiences';
+import { ambienceOf, WORLD_AMBIENCES, type Ambience } from '@/render/street3d/ambiences';
 import { getModel, loadModels, meshesOf, partName, TOY } from '@/render/street3d/models';
 import { Scenery } from '@/render/street3d/Scenery';
 import { sceneryModels, WORLDS, type Place } from '@/render/street3d/streetSets';
@@ -46,7 +46,7 @@ function takeView(place: Place, ambience: Ambience, from: Point, at: Point): HTM
 }
 
 function takePhoto(photo: PhotoEntry): HTMLCanvasElement {
-  const { model, from, at, fov, roll = 0, night = false, ...room } = photo;
+  const { model, from, at, fov, roll = 0, night = false, behind, ...room } = photo;
   const { width, height, radius } = PHOTO;
   const { canvas, ctx } = sheet(width, height);
   ctx.beginPath();
@@ -72,6 +72,17 @@ function takePhoto(photo: PhotoEntry): HTMLCanvasElement {
     camera.position.set(...from);
     camera.lookAt(...at);
     camera.rotateZ(roll);
+    const extra = behind && getModel(behind.model)?.clone();
+    if (extra) {
+      extra.position.set(...behind.at);
+      extra.scale.setScalar(behind.scale);
+      extra.rotation.y = behind.turn;
+      // La mise au point est sur le sujet : ce qui est derrière reste flou.
+      for (const mesh of meshesOf(extra)) mesh.material = TOY;
+      ctx.filter = 'blur(2.5px)';
+      ctx.drawImage(studio.shoot(extra, camera, width, height), 0, 0);
+      ctx.filter = 'none';
+    }
     ctx.drawImage(studio.shoot(subject, camera, width, height), 0, 0);
   }
   return canvas;
@@ -114,11 +125,11 @@ const souvenirs = cities.flatMap(({ passage }) => {
 });
 await loadModels([
   ...[...cities, ...Object.values(WORLDS)].flatMap(({ id }) => sceneryModels(id)),
-  ...Object.values(PHOTO_MANIFEST).map(({ model }) => model),
+  ...Object.values(PHOTO_MANIFEST).flatMap(({ model, behind }) => [model, behind?.model ?? model]),
   ...souvenirs.map(({ url }) => url),
 ]);
 for (const city of cities) {
-  const view = takeView(city, { ...DAY, sky: city.colors.sky }, [0.5, 3, 0], [1.5, 4.3, -20]);
+  const view = takeView(city, ambienceOf('day', city), [0.5, 3, 0], [1.5, 4.3, -20]);
   show(`assets/places/${city.id}.webp`, view);
 }
 for (const [id, place] of Object.entries(WORLDS)) {

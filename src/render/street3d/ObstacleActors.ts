@@ -24,7 +24,7 @@ import { clamp, METERS_PER_UNIT, type Projection } from '../layout';
 import { depthOf } from './camera';
 import { Debris } from './Debris';
 import { Falling, fallOf } from './falls';
-import { getModel, GLASS, LIT, meshesOf, partName, TOY, TOY_HIT } from './models';
+import { BUBBLE, getModel, GLASS, LIT, meshesOf, partName, TOY, TOY_HIT } from './models';
 import { paintedBox } from './Scenery';
 
 const FLASH_MS = 320;
@@ -76,7 +76,12 @@ const ALERT = new MeshBasicMaterial({ color: 0xffb300, side: DoubleSide });
 const CHEVRONS_AT = [2.1, 2.9, 3.8, 4.9];
 
 /** Les pièces qui ne réagissent pas à la lumière comme le reste. */
-const SPECIAL: Readonly<Record<string, Material>> = { glass: GLASS, flame: LIT };
+const SPECIAL: Readonly<Record<string, Material>> = {
+  glass: GLASS,
+  bubble: BUBBLE,
+  flame: LIT,
+  glow: LIT,
+};
 
 interface Actor {
   def: ObstacleDef;
@@ -110,12 +115,14 @@ export class ObstacleActors {
   /** Obstacles percutés : ils tombent, et ne reprennent plus leur place. */
   private readonly fallen = new Set<number>();
   private falls: Array<{ falling: Falling; actor: Actor }> = [];
-  private readonly debris = new Debris();
+  private readonly debris: Debris;
   private lastDistance = 0;
   /** Allure du joueur (m/s). */
   private speed = 0;
 
-  constructor() {
+  /** `gravity` : 1 sur Terre. En dessous, tout ce qu'on bouscule s'envole au ralenti. */
+  constructor(private readonly gravity = 1) {
+    this.debris = new Debris(gravity);
     this.root.add(this.debris.mesh);
   }
 
@@ -164,7 +171,7 @@ export class ObstacleActors {
 
     const fall = fallOf(def.assetKey);
     const side = -Math.sign(root.position.x) || actor.side;
-    const falling = new Falling(body, fall, root.position, side, this.speed);
+    const falling = new Falling(body, fall, root.position, side, this.speed, this.gravity);
     this.falls.push({ falling, actor });
     this.root.add(falling.root);
     actor.hitTimer = FLASH_MS;

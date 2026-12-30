@@ -7,7 +7,6 @@ import { loadCity } from '@/render/cityModels';
 import { VIEW } from '@/render/layout';
 import { photographHands } from '@/render/PhoneHands';
 import { loadPhotos } from '@/render/photos';
-import { PhotoStudio } from '@/render/PhotoStudio';
 import { getStage } from '@/render/street3d/Stage';
 import { GAME_FONT, loadGameFont, UI_FONT } from '@/render/ui';
 import { REGISTRY, SCENES, type GameSceneData } from './keys';
@@ -59,7 +58,7 @@ export class BootScene extends Phaser.Scene {
       loadPhotos(this.textures),
       loadGameFont(),
     ]).then(() => {
-      this.photographHands();
+      photographHands(this.textures);
       if (direct) this.scene.start(SCENES.game, direct);
       else this.scene.start(SCENES.menu);
     });
@@ -72,17 +71,6 @@ export class BootScene extends Phaser.Scene {
     this.add.rectangle(x, y, width, height, 0x3a3d45).setOrigin(0).setRounded(6);
     const fill = this.add.rectangle(x, y, height, height, 0xffc93c).setOrigin(0).setRounded(6);
     return (part) => void (fill.width = Math.max(height, width * part));
-  }
-
-  /** Les mains du joueur. Si c'est impossible, le jeu s'en passe. */
-  private photographHands(): void {
-    try {
-      const studio = new PhotoStudio();
-      photographHands(this.textures, studio);
-      studio.close();
-    } catch (error) {
-      console.error('Les mains ne peuvent pas être dessinées sur cet appareil', error);
-    }
   }
 
   private showError(error: unknown, title: string, lines: string[]): void {

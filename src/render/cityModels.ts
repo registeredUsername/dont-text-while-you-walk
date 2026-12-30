@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import { passageItems, type GameContent } from '@/content/loadContent';
 import type { ObstacleDef } from '@/content/schemas';
 import { ARRIVALS, ASSET_MANIFEST, GIFT_BOX } from './assetManifest';
+import { ENDING_MODELS } from './Lookout';
 import { HANDS_MODEL } from './PhoneHands';
 import { forgetModels, loadModels } from './street3d/models';
 import { LOST_PHONE_MODEL } from './street3d/PlayerFall';
@@ -35,7 +36,7 @@ function obstaclesOf({ cities, obstacles, tutorial }: GameContent, cityId: strin
   return [...obstacles.values()].filter(({ id, effect }) => ids.has(id) || effect?.boost);
 }
 
-/** Les modèles qu'il faut pour jouer dans une ville, monde secret compris. */
+/** Les modèles qu'il faut pour jouer dans une ville, monde secret compris. Et la fin, dans la dernière. */
 export function cityModels(content: GameContent, cityId: string): string[] {
   const city = content.cities.get(cityId);
   const world = city?.passage?.world;
@@ -43,6 +44,7 @@ export function cityModels(content: GameContent, cityId: string): string[] {
     ...new Set([
       ...sceneryModels(cityId),
       ...(world ? sceneryModels(world) : []),
+      ...(cityId === content.cityOrder.at(-1) ? ENDING_MODELS : []),
       ...(city?.levels ?? []).flatMap(({ arrival }) => ARRIVALS[`arrival.${arrival}`] ?? []),
       ...obstaclesOf(content, cityId).flatMap(({ assetKey }) => {
         const entry = ASSET_MANIFEST[assetKey];
