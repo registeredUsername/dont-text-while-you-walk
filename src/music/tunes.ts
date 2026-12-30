@@ -1,6 +1,7 @@
 import { ARCADE, BONUS } from './scores/bonus';
 import { CAIRO } from './scores/cairo';
 import { GENEVA } from './scores/geneva';
+import { MOON } from './scores/moon';
 import { MUMBAI } from './scores/mumbai';
 import { NEW_YORK } from './scores/new-york';
 import { PARIS } from './scores/paris';
@@ -56,6 +57,7 @@ export type Instrument =
   | 'choro'
   | 'cavaquinho'
   | 'oud'
+  | 'theremin'
   | 'chip'
   | 'chipBass';
 
@@ -71,6 +73,7 @@ export const TUNES: Readonly<Record<string, TuneDef>> = {
   mumbai: MUMBAI,
   rio: RIO,
   cairo: CAIRO,
+  moon: MOON,
   bonus: BONUS,
   arcade: ARCADE,
 };

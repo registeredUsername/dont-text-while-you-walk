@@ -116,6 +116,18 @@ const TIMBRES: Record<Instrument | 'clarinet' | 'sparkle' | 'ringtone', Timbre> 
       [3.01, 0.22, 0.12],
     ],
   },
+  // Un thérémine : deux voix presque à l'unisson, dont le battement fait trembler la note.
+  theremin: {
+    level: 0.024,
+    attack: 0.075,
+    held: true,
+    partials: [
+      [0.9955, 1, 0.24],
+      [1.0045, 0.8, 0.24],
+      [2, 0.14, 0.18],
+      [3, 0.05, 0.12],
+    ],
+  },
   // Une puce de console, qui ne sait faire que « bip ».
   chip: { level: 0.021, attack: 0.002, wave: 'square', held: true, partials: [[1, 1, 0.03]] },
   chipBass: { level: 0.05, attack: 0.002, wave: 'triangle', held: true, partials: [[1, 1, 0.03]] },
