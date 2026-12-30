@@ -137,15 +137,16 @@ export class Hud {
     });
   }
 
-  /** Texte qui monte et disparaît (points, « Ouf ! »...). */
+  /** Texte qui monte et disparaît (points, « Ouf ! »...). Il s'arrête sous un minuteur affiché. */
   popup(text: string, x: number, y: number, color = '#ffffff', size = 40): void {
+    const ceiling = this.timerLabel.text ? TIMER.y + (TIMER.height + size) / 2 + 6 : 0;
     const label = this.scene.add
       .text(x, y, text, { ...STYLE, fontSize: `${size}px`, color })
       .setOrigin(0.5)
       .setDepth(3100);
     this.scene.tweens.add({
       targets: label,
-      y: y - 120,
+      y: Math.min(y, Math.max(y - 120, ceiling)),
       alpha: 0,
       duration: 900,
       ease: 'Cubic.easeOut',
