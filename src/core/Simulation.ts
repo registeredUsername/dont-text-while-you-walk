@@ -947,14 +947,15 @@ export class Simulation implements TutorialStage {
 
   private pushNotification(def: NotificationDef, ttlScale: number): NotificationInstance | null {
     const s = this.state;
-    if (s.notifications.length >= this.config.phone.maxStack) {
+    const isCode = def.expected === 'code';
+    // La pile est pleine. Un code passe quand même : c'est là qu'on a le plus besoin de lui.
+    if (!isCode && s.notifications.length >= this.config.phone.maxStack) {
       s.stress += this.config.stress.overflowPenalty;
       this.events.push({ type: 'notificationOverflow' });
       this.checkStress();
       return null;
     }
     // Le temps d'un code est celui de l'accalmie : la vitesse n'y change rien.
-    const isCode = def.expected === 'code';
     const ttl = isCode ? def.ttl : def.ttl * ttlScale;
     const notification: NotificationInstance = {
       uid: this.nextUid++,

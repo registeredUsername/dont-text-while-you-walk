@@ -117,7 +117,11 @@ export class Director {
           player,
         );
         const street = [...others, ...candidate];
-        if (formsWall(street, player, this.lanes) || blocksTraffic(candidate, street, player)) {
+        if (
+          formsWall(street, player, this.lanes) ||
+          blocksTraffic(candidate, street, player) ||
+          walksOnAir(candidate, street, player)
+        ) {
           continue;
         }
         planned.push(...candidate);
@@ -292,6 +296,31 @@ export const blocksTraffic = (
   candidates.some((a) =>
     street.some((b) => a !== b && (runsOver(a, b, player) || runsOver(b, a, player))),
   );
+
+/** Vrai si quelqu'un devrait marcher sur un trou, ou s'y tenir, avant de croiser le joueur. */
+export const walksOnAir = (
+  candidates: readonly Placed[],
+  street: readonly Placed[],
+  player: PlayerMotion,
+): boolean =>
+  candidates.some((a) =>
+    street.some((b) => a !== b && (stepsOver(a, b, player) || stepsOver(b, a, player))),
+  );
+
+/** Un ballon rebondit où il veut, et un véhicule ne quitte pas sa route : seuls les autres comptent. */
+function stepsOver(walker: Placed, pit: Placed, player: PlayerMotion): boolean {
+  const { response, moves, width } = walker.def;
+  if (pit.def.kind !== 'hazard' || pit.def.length === 0) return false;
+  if (response !== 'dodge' || moves === 'bounces' || moves === 'behind') return false;
+  // Qui traverse passe par tous les couloirs.
+  const beside =
+    moves !== 'crosses' &&
+    (walker.lane >= pit.lane + pit.def.width || pit.lane >= walker.lane + width);
+  if (beside) return false;
+  return walker.z > pit.z - RIM && meetingPoint(walker, player) < pit.z + pit.def.length + RIM;
+}
+/** Le bord d'un trou (u) : on ne s'y tient pas non plus. */
+const RIM = 1.5;
 
 /**
  * Vrai si, à un moment, les obstacles « dodge » qui arrivent ensemble bouchent tous les couloirs.

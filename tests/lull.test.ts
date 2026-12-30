@@ -132,6 +132,18 @@ describe('un code', () => {
     }
   });
 
+  it('arrive même quand la pile est pleine : c’est là qu’on en a besoin', () => {
+    const sim = new Simulation(content, 'geneva', 1, QUIET);
+    for (let i = 0; i < phone.maxStack; i++) sim.spawnNotification('spam-prize');
+    sim.state.stress = 6;
+    const code = sim.spawnNotification('login-code');
+    expect(code).not.toBeNull();
+    expect(sim.state.stress).toBe(6);
+    raisePhone(sim);
+    for (const digit of code!.code!.digits) sim.pressKey(digit);
+    expect(sim.state.stress).toBe(0);
+  });
+
   it('passe devant les autres messages, sauf si on est en train d’y répondre', () => {
     const order = (reading: boolean): string[] => {
       const sim = new Simulation(content, 'geneva', 1, QUIET);

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import { parseContent, RAW_CONTENT } from '@/content/loadContent';
+import type { ObstacleDef } from '@/content/schemas';
 import { formsWall } from '@/core/Director';
+import { sightingOf } from '@/core/motion';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent } from '@/core/types';
 import { content, DT, QUIET, run } from './helpers';
@@ -86,6 +88,9 @@ describe('un cratère', () => {
   });
 });
 
+/** Une météorite rebondit où elle veut, et les mariés suivent leur route. */
+const floating = ({ moves }: ObstacleDef): boolean => moves === 'bounces' || moves === 'behind';
+
 describe('la rue, là-haut', () => {
   it('laisse le temps de retomber avant de devoir se baisser, ou sauter encore', () => {
     for (const level of moon.levels) {
@@ -102,6 +107,33 @@ describe('la rue, là-haut', () => {
           expect(formsWall(ahead, player, GAME_CONFIG.lanes), `${level.id}, graine ${seed}`).toBe(
             false,
           );
+        }
+      }
+    }
+  });
+
+  it('personne ne marche sur un trou', () => {
+    for (const level of [...moon.levels, undefined]) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const sim = new Simulation(content, 'moon', seed, GAME_CONFIG, { god: true, level });
+        for (let step = 0; step < 100 / DT && !sim.state.arrived; step++) {
+          sim.step(DT);
+          if (step % 10 !== 0) continue;
+          const { obstacles, distance } = sim.state;
+          const ahead = obstacles.filter((o) => o.z > distance && o.def.kind === 'hazard');
+          const pits = ahead.filter(({ def }) => def.length > 0);
+          const people = ahead.filter(({ def }) => def.response === 'dodge' && !floating(def));
+          for (const o of people) {
+            const left = o.lane + sightingOf(o, distance).side;
+            const under = pits.find(
+              (pit) =>
+                left + o.def.width > pit.lane + 0.2 &&
+                left < pit.lane + pit.def.width - 0.2 &&
+                o.z > pit.z &&
+                o.z < pit.z + pit.def.length,
+            );
+            expect(under, `${o.def.id}, ${level?.id ?? 'infini'}, graine ${seed}`).toBeUndefined();
+          }
         }
       }
     }
