@@ -20,6 +20,8 @@ const RELIEF = { color: 0x5ee6b0, seconds: 0.6 } as const;
 const TRIP = { x: 172, y: 40, width: 300, height: 14 } as const;
 /** Un boost ou un niveau bonus en cours : son nom, et le temps qu'il reste. */
 const TIMER = { y: 142, width: 300, height: 58 } as const;
+/** Le fond des jauges. Un filet clair le détache des ciels noirs, et ne se voit pas sur les autres. */
+const TRACK = { fill: 0x000000, alpha: 0.35, line: 0xffffff, lineAlpha: 0.3 } as const;
 /** Le dessin du bouton est discret, la zone à toucher est large. */
 const PAUSE = { size: 60, touch: 112 } as const;
 
@@ -155,7 +157,7 @@ export class Hud {
     this.stress = ratio;
     const g = this.stressBar.clear();
     const bar = (part: number): number => Math.max(16, STRESS_WIDTH * part);
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(this.stressX, 72, STRESS_WIDTH, 16, 8);
+    drawTrack(g, this.stressX, 72, STRESS_WIDTH, 16);
     if (this.relief > ratio) {
       g.fillStyle(RELIEF.color).fillRoundedRect(this.stressX, 72, bar(this.relief), 16, 8);
     }
@@ -170,7 +172,7 @@ export class Hud {
     const { y, width, height } = TRIP;
     const x = this.leftHanded ? VIEW.width - TRIP.x - width : TRIP.x;
     const g = this.trip.clear();
-    g.fillStyle(0x000000, 0.35).fillRoundedRect(x, y - height / 2, width, height, height / 2);
+    drawTrack(g, x, y - height / 2, width, height);
     const done = Math.max(height, width * progress);
     g.fillStyle(0xffc93c).fillRoundedRect(x, y - height / 2, done, height, height / 2);
     const flag = x + width;
@@ -185,8 +187,22 @@ export class Hud {
     const { size, touch } = PAUSE;
     const zone = this.scene.add.zone(0, 0, touch, touch);
     onTap(zone.setInteractive({ useHandCursor: true }), onPause);
-    const disc = this.scene.add.circle(0, 0, size / 2, 0x000000, 0.4);
+    const disc = this.scene.add
+      .circle(0, 0, size / 2, TRACK.fill, 0.4)
+      .setStrokeStyle(2, TRACK.line, TRACK.lineAlpha);
     const bars = [-9, 9].map((x) => this.scene.add.rectangle(x, 0, 8, 26, 0xffffff));
     return this.scene.add.container(0, 50, [disc, ...bars, zone]).setDepth(3000);
   }
+}
+
+function drawTrack(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  const radius = height / 2;
+  g.fillStyle(TRACK.fill, TRACK.alpha).fillRoundedRect(x, y, width, height, radius);
+  g.lineStyle(2, TRACK.line, TRACK.lineAlpha).strokeRoundedRect(x, y, width, height, radius);
 }

@@ -93,7 +93,7 @@ export class Director {
   /**
    * Patterns à faire apparaître pour remplir la rue jusqu'à `horizonZ`.
    * Les obstacles déjà présents sont pris en compte : un piéton qui marche vers le joueur
-   * ne doit pas former un mur avec un lampadaire placé plus loin. `keepClear` : les endroits où rien
+   * ne doit pas former un mur avec un étal placé plus loin. `keepClear` : les endroits où rien
    * ne doit croiser le joueur.
    */
   planObstacles(
