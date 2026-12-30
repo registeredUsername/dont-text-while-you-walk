@@ -720,8 +720,8 @@ def goal():
     p.ball(0.3, (0.0, 0.3, BEAM_Z + 2.02), WHITE, sub=2)
     for a, c in circle(5, 0.2, 0.3):
         p.ball(0.075, (a, 0.12, BEAM_Z + 2.02 + c), INK, scale=(1, 0.5, 1))
-    p.box(4.2, 0.12, 0.012, (0, 0.0, 0), WHITE)  # la ligne
-    p.box(4.2, 1.6, 0.008, (0, 0.9, 0), 0x5FB35A)
+    p.box(4.2, 0.12, 0.024, (0, 0.0, 0), WHITE)  # la ligne
+    p.box(4.2, 1.6, 0.018, (0, 0.9, 0), 0x5FB35A)  # par-dessus les vagues du trottoir
     return p
 
 
