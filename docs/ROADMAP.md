@@ -26,6 +26,7 @@ ceux qui y jouent.
 - Les entrées secrètes restent là tant qu'on marche dessus
 - Un tap donné juste avant de retomber compte pour le saut suivant
 - Le plan s'ouvre sur la ville où l'on en est
+- Le premier lancement est plus rapide, et une mise à jour se range tout de suite pour jouer sans réseau
 
 ## Fait dans la version 0.3
 
