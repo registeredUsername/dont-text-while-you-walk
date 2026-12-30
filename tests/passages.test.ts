@@ -541,6 +541,21 @@ describe('les cadeaux du niveau bonus', () => {
     expect(sim.state.score).toBeGreaterThan(500);
   });
 
+  it('en mode infini, le deuxième passage ne redonne pas le même souvenir', () => {
+    const sim = play('geneva', undefined, 2);
+    const kinds: boolean[] = [];
+    for (let visit = 0; visit < 2; visit++) {
+      enter(sim);
+      gather(sim);
+      const souvenir = giftsOf(sim).find(({ def }) => def.effect?.souvenir);
+      kinds.push(!!souvenir);
+      if (souvenir) goToLane(sim, souvenir.lane);
+      while (sim.state.bonus) sim.step(DT);
+    }
+    expect(kinds).toEqual([true, false]);
+    expect(sim.state.stats).toMatchObject({ passages: 2, souvenirs: 1 });
+  });
+
   it('laisse un souvenir, même si le trajet finit mal', () => {
     const run: RunSummary = {
       cityId: 'geneva',

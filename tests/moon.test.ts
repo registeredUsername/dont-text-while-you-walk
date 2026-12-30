@@ -4,6 +4,7 @@ import { parseContent, RAW_CONTENT } from '@/content/loadContent';
 import type { ObstacleDef } from '@/content/schemas';
 import { formsWall } from '@/core/Director';
 import { sightingOf } from '@/core/motion';
+import { BOOSTS } from '@/core/progress';
 import { Simulation } from '@/core/Simulation';
 import type { GameEvent } from '@/core/types';
 import { content, DT, QUIET, run } from './helpers';
@@ -134,6 +135,29 @@ describe('la rue, là-haut', () => {
             );
             expect(under, `${o.def.id}, ${level?.id ?? 'infini'}, graine ${seed}`).toBeUndefined();
           }
+        }
+      }
+    }
+  });
+
+  it('aucun boost ne flotte au-dessus d’un trou', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const options = { god: true, boosts: [...BOOSTS] };
+      const sim = new Simulation(content, 'moon', seed, GAME_CONFIG, options);
+      for (let step = 0; step < 200 / DT; step++) {
+        sim.step(DT);
+        if (step % 30 !== 0) continue;
+        const { obstacles } = sim.state;
+        const pits = obstacles.filter(({ def }) => def.kind === 'hazard' && def.length > 0);
+        for (const { lane, z, def } of obstacles.filter((o) => o.def.effect?.boost)) {
+          const under = pits.find(
+            (pit) =>
+              lane >= pit.lane &&
+              lane < pit.lane + pit.def.width &&
+              z >= pit.z &&
+              z <= pit.z + pit.def.length,
+          );
+          expect(under, `${def.id}, graine ${seed}`).toBeUndefined();
         }
       }
     }

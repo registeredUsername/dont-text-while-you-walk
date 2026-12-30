@@ -561,13 +561,14 @@ export class Simulation implements TutorialStage {
    */
   private chooseGifts({ souvenir }: PassageDef): ObstacleDef[] {
     const { boosts = [], hasSouvenir = false } = this.options;
+    const found = hasSouvenir || this.state.stats.souvenirs > 0;
     const { heart, points } = this.config.bonus.gifts;
     const { obstacles } = this.content;
     const boost = boosts.length > 0 ? this.rng.pick(boosts) : BOOSTS[0]!;
     return [
       obstacles.get(heart),
       this.boostItem(boost),
-      obstacles.get(hasSouvenir ? points : souvenir),
+      obstacles.get(found ? points : souvenir),
     ].filter((def) => def !== undefined);
   }
 

@@ -139,13 +139,14 @@ export class Director {
   }
 
   /**
-   * Un couloir où poser un bonus à cet endroit, sans rien d'autre à côté. undefined s'il n'y en a pas.
+   * Un couloir où poser un bonus à cet endroit, sans rien d'autre à côté, ni dessous. undefined s'il n'y
+   * en a pas.
    */
   freeLaneAt(z: number, clearance: number, existing: readonly Placed[]): number | undefined {
+    const isNear = (o: Placed): boolean =>
+      z > o.z - clearance && z < o.z + o.def.length + clearance;
     const lanes = Array.from({ length: this.lanes }, (_, lane) => lane).filter((lane) =>
-      existing.every(
-        (o) => lane < o.lane || lane >= o.lane + o.def.width || Math.abs(o.z - z) > clearance,
-      ),
+      existing.every((o) => lane < o.lane || lane >= o.lane + o.def.width || !isNear(o)),
     );
     return lanes.length > 0 ? this.rng.pick(lanes) : undefined;
   }
