@@ -79,6 +79,12 @@ export class Phone {
     this.setClock(this.fixedClock ?? currentTime());
   }
 
+  /** Fait défiler la page jusqu'à cet élément, juste sous l'en-tête. */
+  reveal(element: HTMLElement): void {
+    const header = this.page.querySelector<HTMLElement>('.app-header');
+    this.page.scrollTop = element.offsetTop - (header?.offsetHeight ?? 0) - 8;
+  }
+
   setClock(time: string): void {
     this.clock.textContent = time;
   }

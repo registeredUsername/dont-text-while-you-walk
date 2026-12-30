@@ -138,24 +138,26 @@ export class MenuScene extends Phaser.Scene {
     this.phone.show(installPage(() => this.home()));
   }
 
-  private map(): void {
+  /** Le plan, ouvert sur la ville où l'on en est, ou sur celle d'où l'on revient. */
+  private map(cityId = this.nextTrip().cityId): void {
     const access = this.access();
     saveNumber(seenKey('map'), access.cities.size - 1);
-    this.open(
-      STRINGS.apps.map,
-      citiesPage({
-        cities: this.cities(),
-        progress: getProgress(),
-        access,
-        onLevel: (city, level) => this.level(city, level),
-        onEndless: (city) => this.start({ cityId: city.id }),
-      }),
-    );
+    const cities = this.cities();
+    const page = citiesPage({
+      cities,
+      progress: getProgress(),
+      access,
+      onLevel: (city, level) => this.level(city, level),
+      onEndless: (city) => this.start({ cityId: city.id }),
+    });
+    this.open(STRINGS.apps.map, page);
+    const card = page.children[cities.findIndex(({ id }) => id === cityId)];
+    if (card instanceof HTMLElement) this.phone.reveal(card);
   }
 
   private level(city: CityDef, level: LevelDef): void {
     const start = (): void => this.start({ cityId: city.id, levelId: level.id });
-    this.open(city.name, levelPage(city, level, getProgress(), start), () => this.map());
+    this.open(city.name, levelPage(city, level, getProgress(), start), () => this.map(city.id));
   }
 
   private photos(): void {

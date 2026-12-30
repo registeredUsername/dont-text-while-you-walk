@@ -592,11 +592,17 @@
 
 /* ---------------------------------------------------------------- applis */
 
+/* Il reste en haut quand la page défile : le retour est toujours sous le pouce. */
 .app-header {
+  position: sticky;
+  z-index: 2;
+  top: -14px; /* la marge de la page */
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 18px -14px;
+  margin: -14px -34px 8px;
+  padding: 14px 34px 10px 20px;
+  background: var(--screen);
 }
 
 .app-header .back {
