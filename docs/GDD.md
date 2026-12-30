@@ -29,15 +29,18 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   le trottoir : un klaxon et des flèches au sol disent quel couloir quitter.
 - **Écran sali** : à Mumbai, la mousson, les bâches et les poudres de Holi couvrent l'écran. Un glissement
   sur le côté l'essuie, et d'ici là on ne peut pas répondre.
+- **La pesanteur** : sur la Lune, un saut dure 1,5 s au lieu de 0,7. On passe des cratères et des crevasses
+  d'un bond, à condition de viser avant de décoller : un rond au sol montre où l'on va retomber. Les mariés
+  qui doublent klaxonnent, mais dans le vide on ne les entend pas.
 - **3 vies**, perdues par collision ou par jauge de stress pleine (10). 1,5 s d'invulnérabilité
   après un choc, qui fait aussi baisser le téléphone.
 - **Notifications** : durée de vie, bonne réponse, stress si ignorée ou mauvaise réponse.
   5 en attente au maximum. Une vie regagnée toutes les 10 bonnes réponses d'affilée.
 - **Réponses en plusieurs temps** : une photo se like en deux taps rapprochés (0,4 s), un tap seul ne
-  compte pas. Un code se recopie chiffre par chiffre sur un pavé mélangé. Les chiffres justes restent
-  quand on baisse le téléphone pour esquiver, un chiffre faux efface tout, casse le combo et stresse.
-  Swiper un code revient à l'abandonner. « Batterie faible » : la bonne réponse est de ranger le
-  téléphone.
+  compte pas. « Batterie faible » : la bonne réponse est de ranger le téléphone.
+- **Code à recopier** : quatre chiffres sur un pavé mélangé. Il arrive avec une accalmie, la rue reste vide
+  environ six secondes. Le réussir remet le stress à zéro. Un chiffre faux oblige à recommencer, sans autre
+  punition. L'ignorer ou l'abandonner coûte 2 de stress.
 - **Score** : distance + notifs × combo (x1, x2, x3, x5) + bonus de frôlement (esquive au
   dernier moment).
 - **Difficulté** par ville (vitesse, densité, fréquence des notifs) sur une courbe de 2 à 3 min.
@@ -46,7 +49,7 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   ouvre le suivant, finir une ville ouvre la suivante et son mode infini.
 - **Grand final** au bout de chaque ville : l'Escalade à Genève, le marathon à New York, la manif à
   Paris, un matsuri à Tokyo, Holi à Mumbai, le carnaval à Rio, une noce au Caire. La foule change sur les
-  trente derniers pour cent du trajet.
+  trente derniers pour cent du trajet. Sur la Lune, c'est le rappel : tout le monde revient, en scaphandre.
 - **Messages qui se répondent** : une réponse peut en amener une autre, et certains messages réagissent
   aux habitudes (trois soirées acceptées, cinq spams supprimés, quatre photos likées).
 - **Boosts**, trouvés dans la rue une fois débloqués. Mode avion (2 étoiles, 8 s) : aucun message
@@ -57,9 +60,14 @@ Ces règles sont dans `src/core/` et couvertes par les tests du dossier `tests/`
   la flaque qui bouillonne, puis sauter encore pendant le rebond. New York : pousser à gauche dans la
   bouche de métro. Paris : se baisser au-dessus de la plaque d'égout. Tokyo : passer sur le code à scanner
   avec le téléphone levé. Mumbai : danser sur la piste, de couloir en couloir. Rio : reprendre le ballon
-  de la tête. Le Caire : suivre le chat dans ses virages. Il mène à vingt secondes sans messages ni danger,
-  où l'on ramasse des points, +200 si l'on prend tout. Le détour ne compte ni dans le chemin ni dans la
-  difficulté.
+  de la tête. Le Caire : suivre le chat dans ses virages. La Lune : retomber pile dans une empreinte.
+- **Niveau bonus**, derrière chaque passage : quinze secondes sans messages ni danger, de plus en plus
+  vite. Le parcours est tiré au sort, avec des objets en l'air et des gros lots. Il faut en ramasser assez
+  pour remplir la jauge. Au bout, trois cadeaux, et on n'en prend qu'un : un cœur (jusqu'à 5), un boost
+  pour la suite, ou un souvenir de la ville à garder dans l'album. Le détour ne compte ni dans le chemin ni
+  dans la difficulté.
+- **La fin**, après le dernier niveau de la Lune : plus de batterie, on lève les yeux, la Terre se lève, et
+  les villes du jeu s'allument une à une.
 - **Tutoriel** à la première partie : esquiver, se baisser, sauter, lever, répondre, baisser,
   esquiver encore. Un geste à la fois, la rue s'arrête tant qu'il n'est pas fait. Rien n'y compte, et
   la courbe de difficulté ne démarre qu'après.

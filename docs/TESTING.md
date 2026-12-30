@@ -115,6 +115,7 @@ const { sim } = window.__game.scene.getScene('Game');
 sim.spawnObstacle('scooter', 1, 20); // un boost, 20 u devant
 sim.spawnNotification('login-code');
 sim.passage.z = sim.state.distance + 40; // le passage secret, tout près
+sim.enterPassage(sim.passage); // directement dans le niveau bonus
 sim.state.distance = sim.state.trip.end - 60; // presque arrivé
 ```
 
@@ -137,7 +138,10 @@ npm run test:watch   # en continu
 - `tests/difficulty.test.ts` : la difficulté monte par petites marches, de ville en ville.
 - `tests/progress.test.ts` : classement, totaux, relecture d'une sauvegarde abîmée ou ancienne.
 - `tests/conversations.test.ts` : suites et déclencheurs des messages.
-- `tests/boosts.test.ts`, `tests/passages.test.ts` : boosts, passages secrets, niveaux bonus, finals.
+- `tests/boosts.test.ts`, `tests/passages.test.ts` : boosts, passages secrets, niveaux bonus, cadeaux,
+  finals.
+- `tests/lull.test.ts` : la rue vide devant un code, et le stress qui retombe.
+- `tests/moon.test.ts` : la pesanteur, les trous à sauter en entier, les atterrissages.
 - `tests/texts.test.ts` : typographie, accords, longueur des annonces.
 - `tests/music.test.ts` : partitions complètes et justes, ambiance selon l'état de la partie.
 - `tests/content.test.ts` : validité de tout le contenu JSON.

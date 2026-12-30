@@ -9,6 +9,7 @@ Chaque image, son, police ou musique ajouté au jeu doit figurer ici, dans la m�
 | bruitages (`src/platform/sfx.ts`)         | synthétisés                                            | ce repo                                            | celle du projet                                                           | Christophe |
 | icône (`public/icon.svg`, `public/icons`) | dessinée pour le jeu                                   | ce repo                                            | celle du projet                                                           | Christophe |
 | pictogrammes (`src/ui/icons.ts`)          | dessinés pour le jeu                                   | ce repo                                            | celle du projet                                                           | Christophe |
+| contours des continents (`ending.py`)     | tracés d'après Natural Earth, sur une grille de 2°     | [Natural Earth](https://www.naturalearthdata.com)  | domaine public                                                            | Christophe |
 | enseignes en arabe (`cairo.py`)           | mots en pixels d'après DejaVu Sans, corrigés à la main | [DejaVu Fonts](https://dejavu-fonts.github.io)     | [licence DejaVu](https://www.fontsquirrel.com/license/dejavu-sans), libre | Christophe |
 | police Fredoka                            | The Fredoka Project Authors                            | [Fontsource](https://fontsource.org/fonts/fredoka) | [OFL 1.1](https://openfontlicense.org)                                    | Christophe |
 

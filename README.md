@@ -4,9 +4,9 @@ Runner mobile à la première personne : tu marches dans la rue en gérant ton t
 Téléphone levé, tu réponds aux notifications mais tu ne vois plus la rue. Téléphone baissé,
 tu vois la grand-mère arriver mais les notifs s'accumulent. À toi de choisir, en permanence.
 
-> Statut : **version 0.3**, un tour du monde en sept villes et vingt et un niveaux, en 3D low-poly. Un
-> mode infini, des boosts, des passages secrets. Le jeu s'installe depuis le navigateur et marche sans
-> réseau. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
+> Statut : **version 0.4**, sept villes puis la Lune, vingt-quatre niveaux et une fin, en 3D low-poly. Un
+> mode infini, des boosts, des passages secrets et leurs souvenirs. Le jeu s'installe depuis le navigateur
+> et marche sans réseau. Voir [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Démarrer en 5 minutes
 
@@ -44,12 +44,15 @@ vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran 
 
 ## Ce qu'on y fait
 
-- **Vingt et un niveaux** dans sept villes, chacun avec une arrivée et trois étoiles : arriver entier,
-  s'occuper de ses messages, ne bousculer personne. Le dernier niveau d'une ville ouvre la suivante, et
-  se termine par un grand final.
+- **Vingt-quatre niveaux**, dans sept villes et sur la Lune, chacun avec une arrivée et trois étoiles :
+  arriver entier, s'occuper de ses messages, ne bousculer personne. Le dernier niveau d'une ville ouvre
+  la suivante, et se termine par un grand final. Le dernier de tous mène à la fin.
 - **Un mode infini** par ville, avec ses cinq meilleurs scores.
 - **Trois boosts** à débloquer avec les étoiles : mode avion, double expresso, trottinette.
-- **Un passage secret par ville**. Quand le réseau du téléphone faiblit, il est tout près.
+- **Un passage secret par ville**. Quand le réseau du téléphone faiblit, il est tout près. Au bout, un
+  parcours qui change à chaque visite, et trois cadeaux dont on ne prend qu'un : un cœur, un boost, ou
+  un souvenir à garder dans l'album.
+- **Un code à recopier** de temps en temps : la rue se vide, et le réussir remet le stress à zéro.
 - Tout est gardé sur l'appareil du joueur, sans compte ni serveur.
 
 | Ville    | Ce qu'elle a de nouveau                            | Grand final        |
@@ -61,6 +64,7 @@ vibrations, mode gaucher, moins de secousses) sont dans le menu et sur l'écran 
 | Mumbai   | la mousson mouille l'écran, il faut l'essuyer      | Holi               |
 | Rio      | des ballons qui rebondissent                       | le carnaval        |
 | Le Caire | ce qui arrive de derrière, après un coup de klaxon | une noce, sa zaffa |
+| La Lune  | la pesanteur : on saute loin, il faut viser        | tout le monde      |
 
 ## Scripts
 

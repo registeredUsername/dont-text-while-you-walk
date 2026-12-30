@@ -14,7 +14,7 @@ Décisions : la stack dans [adr/0001-tech-stack.md](adr/0001-tech-stack.md), la 
        │  Gesture                                 │  GameContent
        └───────────────┐            ┌─────────────┘
                        ▼            ▼
-                 src/core/Simulation  ◄── Director, Conversations, Passage, Rng (graine)
+                 src/core/Simulation  ◄── Director, Conversations, Passage, BonusRun, Rng (graine)
                        │
                        │  GameState + GameEvent[]   (pas fixe de 1/60 s)
                        ▼
@@ -108,9 +108,10 @@ dans la rue que ceux de `options.boosts`.
 
 **Passages secrets.** `src/core/Passage.ts` en place un par trajet, dans la partie du milieu, et vide la
 rue autour. `state.signal` perd une barre à chaque distance de `GAME_CONFIG.passages.signal` : c'est
-l'indice. Chaque ville a son geste, `passage.enter`. S'il est bon, `state.bonus` s'ouvre : pas de messages,
-pas d'obstacles, des files d'objets à ramasser. Au retour, `followBonus` décale l'arrivée et le directeur,
-pour que le détour ne compte ni dans le chemin ni dans la difficulté.
+l'indice. Chaque ville a son geste, `passage.enter`. L'entrée reste dans la rue tant que sa fin n'est pas
+passée (`length`), et le geste compte sur toute cette longueur. S'il est bon, `state.bonus` s'ouvre : ni
+messages ni obstacles. Au retour, `followBonus` décale l'arrivée et le directeur, pour que le détour ne
+compte ni dans le chemin ni dans la difficulté.
 
 | `enter`  | Le geste                                                          | Où       |
 | -------- | ----------------------------------------------------------------- | -------- |
@@ -121,9 +122,33 @@ pour que le détour ne compte ni dans le chemin ni dans la difficulté.
 | `dance`  | faire trois pas de côté dessus                                    | Mumbai   |
 | `header` | sauter dessous                                                    | Rio      |
 | `follow` | prendre les mêmes virages qu'un chat, qui trotte devant (`Chase`) | Le Caire |
+| `land`   | sauter, et retomber pile dessus                                   | La Lune  |
+
+**Niveaux bonus.** `src/core/BonusRun.ts` pose tout à l'entrée : des figures de `figures.json`, tirées au
+sort, puis trois cadeaux côte à côte. `bestPath` calcule ce que le meilleur des joueurs pourrait ramasser,
+et la jauge (`goal`) en demande une part : elle est donc toujours possible, quel que soit le tirage. Une
+fois pleine, les paquets s'ouvrent (`giftsOpened`) et on n'en prend qu'un, celui de son couloir. Le cœur
+passe le maximum habituel, jusqu'à `player.lifeCap`. Le boost attend d'être de retour en ville.
 
 **Grands finals.** Sur la fin du dernier niveau d'une ville, le `Director` pioche dans les patterns de
 `level.finale` au lieu de ceux de la ville.
+
+## L'accalmie devant un code
+
+On ne peut pas esquiver téléphone levé, et un code demande quatre touches. Le `Director` lui donne donc
+son propre minuteur : il choisit un bout de rue encore vide, au-delà du dernier pattern posé, et n'y met
+rien pendant `lull.seconds`. Les autres messages se taisent juste avant, et le code arrive quand le
+dernier obstacle est passé. `state.lull` dit ce qu'il reste d'accalmie, de 1 à 0. Il n'y en a ni pendant un
+grand final ni autour d'un passage secret. Bien recopié (`calms`), le code remet le stress à zéro.
+
+## La pesanteur
+
+Une ville peut avoir la sienne (`city.gravity`) : un saut y dure plus longtemps et monte plus haut. Rien
+d'autre ne change dans les règles, sauf que le `Director` tient compte du temps passé en l'air
+(`PlayerMotion.airtime`) : il espace un trou et un obstacle sous lequel se baisser, ou deux trous de suite.
+Un trou est un obstacle `jump` avec un `length` : il faut être en l'air du début à la fin
+(`motion.isAlongside`). Partout, un tap donné juste avant de retomber compte pour le saut suivant
+(`player.jumpBuffer`). Côté rue, `Landing` montre où l'on va retomber, et les chutes passent au ralenti.
 
 ## Ce qui ne vient pas tout droit
 
@@ -154,7 +179,10 @@ les mêmes mesures que pendant la partie : quand on touche « C'est parti », il
 où la partie le reprend. Chaque appli est une fonction de `src/ui/pages` qui reçoit des données et rend
 un élément. Les scènes font le lien : elles lisent la progression, choisissent la page, lancent la suite.
 
-`Intro` et `Ending` sont des petites mises en scène dans le même calque, par-dessus la vraie rue.
+`Intro` et `Ending` sont des petites mises en scène dans le même calque. L'intro joue par-dessus la vraie
+rue. La fin a son décor à elle, `src/render/Lookout.ts` : la foule du jeu vue de dos, et la Terre qui se
+lève. `EndingScene` leur donne la même horloge, pour que les phrases attendent les images. Avant la fin, le
+jeu ne montre jamais la Terre : juste une lueur au bout de la rue, et un coin bleu sur une photo mal cadrée.
 
 ## Installer, jouer sans réseau
 
@@ -200,7 +228,8 @@ le tout en gros carrés (la borne d'arcade de Tokyo).
 
 **Mains et photos.** Les mains sont modélisées en 3D, puis photographiées une fois au démarrage avec
 la lumière de la rue (`PhotoStudio.ts`). En jeu, ce sont de simples images Phaser autour du téléphone.
-En mode gaucher, elles sont dessinées dans un repère retourné (`PhoneHands.ts`).
+En mode gaucher, elles sont dessinées dans un repère retourné (`PhoneHands.ts`). Là où la pesanteur
+change, `dressHands` leur met des gants : les mêmes modèles, repeints.
 Les photos à liker (`PHOTO_MANIFEST`) et les vues des villes pour les menus sont tirées d'avance, avec la
 page `tools/pictures.html`, et rangées dans `public/assets`. Les fabriquer en jeu demanderait de charger
 toutes les villes.
@@ -214,6 +243,8 @@ toutes les villes.
 | `ambiences.ts`, `Rain.ts`        | lumière selon l'heure et le temps, pluie                     |
 | `ArrivalGate.ts`                 | l'arrivée d'un niveau                                        |
 | `Ride.ts`                        | guidon et traits de vitesse de la trottinette                |
+| `Landing.ts`                     | le rond qui dit où l'on va retomber, sur la Lune             |
+| `Bubbles.ts`                     | les bulles du fond du lac                                    |
 | `ObstacleActors.ts`              | obstacles et bonus : position, démarche, choc, placeholders  |
 | `fallList.ts`                    | la chute de chaque obstacle, et ses morceaux                 |
 | `falls.ts`, `Debris.ts`          | les mouvements des chutes, les morceaux projetés             |
@@ -295,7 +326,8 @@ notifications doivent se reconnaître à l'oreille. Il n'y a qu'un contexte audi
 - **Un boost** : son nom dans `boostSchema`, ses chiffres dans `GAME_CONFIG.boosts`, son objet dans
   `obstacles.json` (`effect.boost`), son effet dans `Simulation`, puis un test.
 - **Un monde secret** : deux tronçons et un horizon modélisés dans `assets/source/blender`, une entrée
-  dans `STREET_SETS`, `WORLDS` et `WORLD_AMBIENCES`.
+  dans `STREET_SETS`, `WORLDS` et `WORLD_AMBIENCES`, un gros lot et un souvenir (`treasures.py`).
+- **Une figure à ramasser** dans les mondes secrets : une entrée dans `figures.json`, sans code.
 - **Une trajectoire** (`moves`) : sa valeur dans `obstacleSchema`, son chemin dans `sightingOf`
   (`src/core/motion.ts`), puis un test.
 - **Une langue** : dupliquer `src/i18n/fr.ts`, puis traduire les `texts` des notifications et les
